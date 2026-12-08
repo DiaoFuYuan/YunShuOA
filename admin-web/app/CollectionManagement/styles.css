@@ -1,0 +1,265 @@
+/* 收集管理（蓝军收集 / 取证收集）页面样式 */
+
+.collection-page {
+  display: flex;
+  /* 父级 .dispatch-workspace 是 flex 行容器，不写 flex:1 会按内容宽度收缩，
+     导致表格右侧出现大片留白 */
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.collection-page > * {
+  min-width: 0;
+}
+
+.collection-page > .data-report-page {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 工具栏右侧的统计文案（共 N 条记录） */
+.collection-page__hint {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.collection-toast {
+  background: rgba(26, 102, 255, 0.08);
+  border: 1px solid rgba(26, 102, 255, 0.24);
+  border-radius: 10px;
+  color: #1a4fbf;
+  font-size: 13px;
+  padding: 8px 14px;
+}
+
+/* ── 状态标签 ── */
+.collection-badge {
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.collection-badge.is-submitted {
+  background: rgba(244, 122, 35, 0.12);
+  color: #b45a12;
+}
+
+.collection-badge.is-reviewed {
+  background: rgba(32, 178, 107, 0.14);
+  color: #12824c;
+}
+
+.collection-badge.is-type {
+  background: rgba(90, 99, 90, 0.12);
+  color: #46503f;
+}
+
+/* ── 表格 ── */
+.collection-table td.collection-table__actions {
+  white-space: nowrap;
+}
+
+.collection-table__ellipsis {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 信息简述（≤1000 字）用稍窄的列宽，保持其余列可读 */
+.collection-table__ellipsis.is-brief {
+  max-width: 240px;
+}
+
+/* 拆列后的业务字段：单行省略，长文本列略宽（列多时表格横向滚动） */
+.collection-table__ellipsis.is-cell {
+  max-width: 160px;
+}
+
+.collection-table__ellipsis.is-cell-long {
+  max-width: 240px;
+}
+
+/* ── 取证收集列表（单类型页面）：表头与内容居中 ── */
+/* 双类名提高特异性，覆盖 DataReports/css 里
+   .data-admin-table th/td 的 text-align: left 与 0 16px 内边距 */
+.collection-table.collection-table--flat th,
+.collection-table.collection-table--flat td {
+  padding: 0 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* 省略号单元格是 display: block，需显式居中；列宽上限保留 */
+.collection-table--flat .collection-table__ellipsis {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+/* 所属部门：4 级部门树全路径，需更宽以容纳「A / B / C / D」 */
+.collection-table__ellipsis.is-branch {
+  max-width: 300px;
+}
+
+/* ── 详情区块标题（附件查看弹窗仍在用） ── */
+.collection-detail__section-title {
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+
+/* ── 取证详情弹窗（只读，字段随 type 变化） ── */
+.collection-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.collection-detail__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.collection-detail__grid {
+  display: grid;
+  gap: 10px 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.collection-detail__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* 长文本 / 部门全路径跨两列 */
+.collection-detail__item.is-wide {
+  grid-column: 1 / -1;
+}
+
+.collection-detail__item dt {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.collection-detail__item dd {
+  color: var(--color-text);
+  font-size: 13px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.collection-detail__attachments {
+  align-items: center;
+  display: flex;
+}
+
+@media (max-width: 720px) {
+  .collection-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── 列表「查看附件」按钮 ── */
+.collection-attach-btn {
+  align-items: center;
+  background: rgba(26, 102, 255, 0.08);
+  border: 1px solid rgba(26, 102, 255, 0.24);
+  border-radius: 6px;
+  color: #1a4fbf;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  gap: 4px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.collection-attach-btn:hover {
+  background: rgba(26, 102, 255, 0.16);
+}
+
+.collection-attach-btn.is-empty {
+  background: none;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+  padding: 4px 0;
+}
+
+.collection-attach-btn__count {
+  background: #1a66ff;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 5px;
+}
+
+/* ── 查看附件弹窗内部 ── */
+.collection-attach-modal .ui-modal__body {
+  max-height: 84vh;
+  overflow: auto;
+}
+
+.collection-attach-videos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.collection-attach-video {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collection-attach-docs {
+  margin-top: 16px;
+}
+
+.collection-attach-doc {
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  text-decoration: none;
+}
+
+.collection-attach-doc:hover {
+  border-color: var(--color-primary);
+}
+
+.collection-attach-doc__name {
+  flex: 1;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-attach-doc__meta {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}

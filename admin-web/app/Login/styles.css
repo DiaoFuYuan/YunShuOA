@@ -1,0 +1,992 @@
+.health-login-page,
+.health-login-page * {
+  box-sizing: border-box;
+}
+
+.health-login-page {
+  --login-blue: #2688ec;
+  --login-blue-dark: #1979dd;
+  --login-ink: #2d3239;
+  align-items: center;
+  background: linear-gradient(to bottom, #1e4877 0%, #4584b4 58%, #2e5f8f 100%);
+  display: flex;
+  font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 32px;
+  position: relative;
+}
+
+.health-login-webgl {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.health-login-webgl canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.health-login-card {
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 20px 55px rgba(38, 96, 151, 0.2);
+  display: grid;
+  grid-template-columns: 44.7% 55.3%;
+  height: min(520px, calc(100vh - 64px));
+  max-height: 520px;
+  max-width: 900px;
+  min-height: 500px;
+  overflow: hidden;
+  position: relative;
+  width: min(900px, calc(100vw - 64px));
+  z-index: 2;
+}
+
+.health-login-copyright {
+  bottom: 14px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+  left: 50%;
+  letter-spacing: 0.4px;
+  line-height: 20px;
+  margin: 0;
+  position: absolute;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(12, 48, 82, 0.45);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.health-login-brand {
+  background: #2e92ec;
+  overflow: hidden;
+  position: relative;
+}
+
+.health-login-brand__content {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 94% auto;
+  inset: 0;
+  position: absolute;
+}
+
+.health-login-brand__motto {
+  bottom: 34px;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: "STKaiti", "KaiTi", "FangSong", serif;
+  font-size: 17px;
+  font-weight: 400;
+  left: 0;
+  letter-spacing: 5px;
+  line-height: 1.5;
+  margin: 0;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(5, 63, 116, 0.42);
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.health-login-form {
+  align-self: center;
+  margin: 0 auto;
+  width: min(82%, 410px);
+}
+
+.health-login-heading {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  margin: 0 0 20px;
+}
+
+.health-login-heading__logo {
+  display: block;
+  height: 70px;
+  object-fit: contain;
+  width: 76px;
+}
+
+.health-login-heading__copy {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  justify-content: space-between;
+}
+
+.health-login-heading h1 {
+  color: var(--login-ink);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1;
+  margin: 0;
+  text-align: left;
+}
+
+.health-login-heading p {
+  color: #7a8794;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.health-login-fields {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(60, 60, 67, 0.13);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+
+.health-login-field {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #a7b0bc;
+  display: flex;
+  height: 52px;
+  padding: 0 18px;
+  position: relative;
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.health-login-fields > * + * {
+  border-top: 1px solid rgba(60, 60, 67, 0.1);
+}
+
+.health-login-field:focus-within {
+  background: rgba(10, 132, 255, 0.035);
+  box-shadow: none;
+  color: #0a84ff;
+  z-index: 1;
+}
+
+.health-login-field > svg {
+  flex: 0 0 auto;
+  transition: color 180ms ease;
+}
+
+.health-login-field input:not([type="checkbox"]) {
+  background: transparent;
+  border: 0;
+  color: #1d1d1f;
+  flex: 1;
+  font: inherit;
+  font-size: 16px;
+  height: 100%;
+  min-width: 0;
+  outline: 0;
+  padding: 0 0 0 13px;
+}
+
+.health-login-field input::placeholder {
+  color: #a1a1a6;
+}
+
+.health-login-options {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.health-login-options--end {
+  justify-content: flex-end;
+}
+
+.health-login-remember {
+  align-items: center;
+  color: #8c939c;
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  gap: 8px;
+}
+
+.health-login-remember input {
+  accent-color: var(--login-blue);
+  height: 17px;
+  margin: 0;
+  width: 17px;
+}
+
+.health-login-forgot {
+  background: transparent;
+  border: 0;
+  color: var(--login-blue);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 0;
+}
+
+.health-login-forgot:hover {
+  color: var(--login-blue-dark);
+}
+
+.health-login-error {
+  background: #fff1f0;
+  border: 1px solid #ffccc7;
+  border-radius: 5px;
+  color: #cf3b35;
+  font-size: 13px;
+  margin-top: 14px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.health-login-submit {
+  background: linear-gradient(180deg, #3a91ed 0%, #2784e4 100%);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(32, 130, 232, 0.2);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  height: 50px;
+  letter-spacing: 5px;
+  margin-top: 18px;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+  width: 100%;
+}
+
+.health-login-submit:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(32, 130, 232, 0.26);
+  transform: translateY(-1px);
+}
+
+.health-login-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.health-login-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.health-login-account-tip {
+  color: #8793a0;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+.secure-captcha-overlay {
+  align-items: center;
+  background: rgba(15, 23, 42, 0.34);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 16px;
+  position: fixed;
+  z-index: 1000;
+}
+
+.secure-captcha-dialog {
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.2);
+  color: #2f3b4a;
+  max-width: 382px;
+  padding: 10px 12px 12px;
+  position: relative;
+  width: 100%;
+}
+
+.secure-captcha-dialog__header {
+  align-items: center;
+  display: flex;
+  min-height: 28px;
+  padding: 0 30px 8px 6px;
+}
+
+.secure-captcha-prompt {
+  color: #1f2937;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  text-align: center;
+}
+
+.secure-captcha-prompt__char {
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.secure-captcha-icon-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #6b7280;
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  width: 28px;
+}
+
+.secure-captcha-icon-button:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.secure-captcha-stage {
+  background: #edf2f7;
+  border: 1px solid #d8e1ea;
+  border-radius: 6px;
+  cursor: default;
+  display: block;
+  height: 205px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+
+.secure-captcha-stage:disabled {
+  cursor: not-allowed;
+  opacity: 0.76;
+}
+
+.secure-captcha-stage--loading {
+  align-items: center;
+  color: #667085;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 12px;
+  justify-content: center;
+}
+
+.secure-captcha-loading__spinner {
+  animation: secure-captcha-spin 900ms linear infinite;
+  border: 2px solid rgba(37, 99, 235, 0.16);
+  border-radius: 50%;
+  border-top-color: #2563eb;
+  height: 24px;
+  width: 24px;
+}
+
+@keyframes secure-captcha-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.secure-captcha-stage img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  width: 100%;
+}
+
+.secure-captcha-marker {
+  align-items: center;
+  background: #16b26b;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(14, 116, 75, 0.22);
+  color: #fff;
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  height: 24px;
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+}
+
+.secure-captcha-error {
+  background: #fff1f0;
+  border: 1px solid #ffccc7;
+  border-radius: 6px;
+  color: #cf3b35;
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 7px 8px;
+}
+
+.secure-captcha-dialog__footer {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  min-height: 24px;
+}
+
+.secure-captcha-refresh {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #667085;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 12px;
+  gap: 4px;
+  height: 24px;
+  justify-content: center;
+  padding: 0 2px;
+}
+
+.secure-captcha-refresh:hover {
+  color: #1d4ed8;
+}
+
+.secure-captcha-expire {
+  color: #98a2b3;
+  font-size: 12px;
+}
+
+.secure-captcha-expire.is-expiring {
+  color: #b54708;
+}
+
+.secure-captcha-refresh:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ── 滑动拼图验证码（极验风格） ── */
+
+.geetest-overlay {
+  align-items: center;
+  background: rgba(31, 41, 55, 0.45);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 16px;
+  position: fixed;
+  z-index: 1000;
+}
+
+.geetest-panel {
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.18);
+  color: #45494c;
+  max-width: 380px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.geetest-panel__header {
+  align-items: center;
+  border-bottom: 1px solid #e4e7eb;
+  display: flex;
+  height: 48px;
+  padding: 0 12px 0 16px;
+}
+
+.geetest-panel__title {
+  color: #45494c;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.geetest-panel__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  color: #8a8f99;
+  cursor: pointer;
+  display: flex;
+  height: 26px;
+  justify-content: center;
+  padding: 0;
+  transition: color 120ms ease;
+  width: 26px;
+}
+
+.geetest-panel__close:hover {
+  color: #45494c;
+}
+
+.geetest-panel__body {
+  padding: 10px 12px 12px;
+}
+
+.geetest-stage {
+  background: #edf2f7;
+  border-radius: 2px;
+  line-height: 0;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+}
+
+.geetest-stage__bg {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  width: 100%;
+}
+
+.geetest-stage__piece {
+  cursor: grab;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+  height: auto;
+  pointer-events: none;
+  position: absolute;
+  transition: none;
+  user-select: none;
+}
+
+.geetest-stage__tools {
+  display: flex;
+  gap: 2px;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+
+.geetest-stage__tool {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 0;
+  border-radius: 50%;
+  color: #565b66;
+  cursor: pointer;
+  display: flex;
+  height: 26px;
+  justify-content: center;
+  padding: 0;
+  transition: background 120ms ease;
+  width: 26px;
+}
+
+.geetest-stage__tool:hover {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.geetest-stage__tool:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.geetest-stage--loading {
+  align-items: center;
+  color: #8a8f99;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 10px;
+  height: 180px;
+  justify-content: center;
+  line-height: 1.6;
+}
+
+.geetest-spinner {
+  animation: geetest-spin 900ms linear infinite;
+  border: 2px solid rgba(31, 108, 214, 0.16);
+  border-radius: 50%;
+  border-top-color: #1f6cd6;
+  height: 22px;
+  width: 22px;
+}
+
+@keyframes geetest-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.geetest-track {
+  background: #fff;
+  border: 1px solid #e4e7eb;
+  border-radius: 2px;
+  height: 48px;
+  margin-top: 10px;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+
+.geetest-track__hint {
+  align-items: center;
+  color: #7c8493;
+  display: flex;
+  font-size: 13px;
+  inset: 0 0 0 56px;
+  justify-content: center;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 140ms ease;
+  z-index: 1;
+}
+
+/* 拖动 / 校验 / 完成时隐藏提示文字，让绿色进度条保持干净 */
+.geetest-track.is-dragging .geetest-track__hint,
+.geetest-track.is-verifying .geetest-track__hint,
+.geetest-track.is-success .geetest-track__hint,
+.geetest-track.is-expired .geetest-track__hint {
+  opacity: 0;
+}
+
+/* 拖动进度填充：随滑块左移而伸长 */
+.geetest-track__fill {
+  background: transparent;
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  top: 0;
+  transition: background 140ms ease;
+  z-index: 2;
+}
+
+.geetest-track.is-dragging .geetest-track__fill,
+.geetest-track.is-verifying .geetest-track__fill,
+.geetest-track.is-success .geetest-track__fill {
+  background: #1ca35b;
+}
+
+.geetest-track__handle {
+  align-items: center;
+  background: #fff;
+  border-right: 1px solid #e4e7eb;
+  color: #45494c;
+  cursor: grab;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  left: 0;
+  position: absolute;
+  top: 0;
+  touch-action: none;
+  transition: background 120ms ease, color 120ms ease;
+  user-select: none;
+  width: 52px;
+  z-index: 3;
+}
+
+.geetest-track__handle:hover {
+  background: #f5f9ff;
+}
+
+.geetest-track.is-dragging .geetest-track__handle {
+  border-right-color: #1ca35b;
+  color: #1ca35b;
+  cursor: grabbing;
+}
+
+.geetest-track.is-verifying .geetest-track__handle {
+  cursor: progress;
+}
+
+.geetest-track.is-success .geetest-track__handle {
+  background: #1ca35b;
+  border-right-color: #1ca35b;
+  color: #fff;
+}
+
+.geetest-track.is-success .geetest-track__hint {
+  color: #1ca35b;
+}
+
+.geetest-track.is-expired .geetest-track__hint {
+  color: #d4553f;
+}
+
+.geetest-track__handle[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.geetest-panel__error {
+  background: #fef2f2;
+  border-radius: 2px;
+  color: #d4553f;
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 6px 8px;
+}
+
+@media (max-width: 480px) {
+  .geetest-panel {
+    max-width: 100%;
+  }
+
+  .geetest-track {
+    height: 44px;
+  }
+
+  .geetest-track__handle {
+    width: 46px;
+  }
+
+  .geetest-track__hint {
+    left: 46px;
+    right: 0;
+  }
+}
+
+
+.mfa-dialog {
+  background: #fff;
+  border: 1px solid rgba(119, 156, 190, 0.26);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(6, 35, 64, 0.28);
+  color: #39424d;
+  max-width: 420px;
+  padding: 24px;
+  width: 100%;
+}
+
+.mfa-dialog__header {
+  align-items: flex-start;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: auto 1fr auto;
+  margin-bottom: 24px;
+}
+
+.mfa-dialog__icon {
+  align-items: center;
+  background: #eaf4ff;
+  border-radius: 10px;
+  color: #2585e8;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+.mfa-dialog__header h2 {
+  color: #24384d;
+  font-size: 20px;
+  margin: 1px 0 5px;
+}
+
+.mfa-dialog__header p {
+  color: #728196;
+  font-size: 13px;
+  margin: 0;
+}
+
+.mfa-dialog__field {
+  color: #536579;
+  display: grid;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.mfa-dialog__field > div {
+  align-items: center;
+  background: #f4f8fc;
+  border: 1px solid #d9e4ee;
+  border-radius: 8px;
+  color: #8ca0b4;
+  display: flex;
+  height: 52px;
+  padding: 0 14px;
+}
+
+.mfa-dialog__field > div:focus-within {
+  border-color: #7db8ef;
+  box-shadow: 0 0 0 3px rgba(38, 136, 236, 0.1);
+  color: #2585e8;
+}
+
+.mfa-dialog__field input {
+  background: transparent;
+  border: 0;
+  color: #34495e;
+  flex: 1;
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: 2px;
+  min-width: 0;
+  outline: 0;
+  padding: 0 0 0 11px;
+}
+
+.mfa-dialog__meta {
+  align-items: center;
+  color: #718096;
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.mfa-dialog__meta .is-expiring {
+  color: #d96d2e;
+}
+
+.mfa-dialog__meta button {
+  background: transparent;
+  border: 0;
+  color: #2585e8;
+  cursor: pointer;
+  font: inherit;
+  padding: 3px 0;
+}
+
+.mfa-dialog__submit {
+  background: #2585e8;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  height: 46px;
+  margin-top: 18px;
+  width: 100%;
+}
+
+.mfa-dialog__submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.sr-only {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .health-login-page {
+    padding: 20px 20px 52px;
+  }
+
+  .health-login-card {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    width: min(440px, calc(100vw - 40px));
+  }
+
+  .health-login-brand {
+    min-height: 150px;
+  }
+
+  .health-login-brand__content {
+    background-size: min(88%, 390px) auto;
+  }
+
+  .health-login-brand__motto {
+    bottom: 12px;
+    font-size: 13px;
+    letter-spacing: 3px;
+  }
+
+  .health-login-form {
+    padding: 30px 0 32px;
+    width: calc(100% - 48px);
+  }
+
+  .health-login-heading {
+    gap: 13px;
+    margin-bottom: 22px;
+  }
+
+  .health-login-heading__logo {
+    height: 55px;
+    width: 60px;
+  }
+
+  .health-login-heading__copy {
+    height: 46px;
+  }
+
+  .health-login-heading h1 {
+    font-size: 23px;
+  }
+
+  .health-login-heading p {
+    font-size: 10px;
+  }
+
+  .secure-captcha-dialog {
+    padding: 10px 12px 12px;
+  }
+
+  .secure-captcha-stage {
+    height: min(205px, 52vw);
+  }
+
+  .mfa-dialog {
+    padding: 19px;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 721px) {
+  .health-login-page {
+    padding: 18px 18px 52px;
+  }
+
+  .health-login-card {
+    height: calc(100vh - 70px);
+    min-height: 0;
+  }
+
+  .health-login-heading {
+    margin-bottom: 20px;
+  }
+
+  .health-login-fields {
+    gap: 10px;
+  }
+
+  .health-login-options {
+    margin-top: 12px;
+  }
+
+  .health-login-submit {
+    margin-top: 18px;
+  }
+}

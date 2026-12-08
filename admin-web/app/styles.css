@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-brand-dark: #1C2E1E;
+  --color-brand-muted: #5A635A;
+  --color-brand-soft: #EAECE9;
+  --color-brand-border: #F1F3F1;
+  --color-brand-bg: #FAFBF9;
+  --color-brand-accent: #4D6D47;
+  --animate-blink: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Global */
+@import "../common/Layout/css/styles.css";
+@import "../common/Button/styles.css";
+@import "../common/Modal/styles.css";
+@import "../common/DeleteConfirmModal/styles.css";
+@import "../common/ModalForm/styles.css";
+@import "../common/SearchInput/styles.css";
+@import "../common/SegmentedControl/styles.css";
+@import "../common/ModuleOverview/styles.css";
+@import "../common/FormDataView/styles.css";
+@import "../common/VideoPreviewPlayer/styles.css";
+@import "./DataReports/css/styles.css";
+@import "./PermissionManagement/styles.css";
+@import "./UserManagement/styles.css";
+@import "./MapManagement/MapManagement.css";
+@import "./MapManagement/report/MapDataReport.css";
+@import "./MapManagement/drawingTool.css";
+@import "./MapManagement/import/BatchImportModal.css";
+@import "./MapManagement/customMarker/CustomMarkerModal.css";
+@import "./MapManagement/wifi/OperatorFilter.css";
+@import "./MapManagement/serviceCenter/ServiceCenterToggle.css";
+@import "./MapManagement/dispatch/DispatchUserDrawer.css";
+@import "./MapManagement/MapResponsive.css";
+
+:root {
+  --color-primary: #1a66ff;
+  --color-primary-hover: #4287ff;
+  --color-primary-soft: rgba(26, 102, 255, 0.08);
+  --color-danger: #ff4b4b;
+  --color-warning: #f47a23;
+  --color-success: #20b26b;
+  --color-text: rgba(0, 0, 0, 0.9);
+  --color-text-secondary: rgba(0, 0, 0, 0.6);
+  --color-text-muted: rgba(0, 0, 0, 0.4);
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-surface: #fff;
+  --color-page: #f6f7f8;
+  --shadow-panel: 0 3px 12px rgba(0, 0, 0, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+  color: var(--color-text);
+  background: var(--color-page);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app-loading {
+  align-items: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(26, 102, 255, 0.08), transparent 34%),
+    linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  padding: 24px;
+  width: 100%;
+}
+
+.app-loading__card {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(26, 102, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.07);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 260px;
+  padding: 30px 36px;
+  transform: translateY(-4vh);
+}
+
+.app-loading__spinner {
+  animation: app-loading-spin 900ms linear infinite;
+  border: 3px solid rgba(26, 102, 255, 0.14);
+  border-radius: 50%;
+  border-top-color: var(--color-primary);
+  height: 36px;
+  width: 36px;
+}
+
+.app-loading__card h1 {
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+}
+
+@keyframes app-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}

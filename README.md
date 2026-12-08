@@ -18,11 +18,11 @@ YunShuOA 是一套企业办公协同平台，业务覆盖：首页办公入口�
 | 板块 | 目录 | 说明 | 状态 |
 | --- | --- | --- | --- |
 | **云枢OA 小程序前端** | [`miniprogram/`](miniprogram/README.md) | 微信小程序原生 + TDesign，一线人员日常使用 | ✅ 已开源 |
-| **云枢OA 小程序后端** | [`miniprogram-server/`](miniprogram-server/README.md) | 小程序 API 服务，含会话加密与权限校验 | 🚧 规划中 |
-| **云枢OA 管理端前端** | [`admin-web/`](admin-web/README.md) | 管理后台 Web，账号/权限/工单/公告/看板 | 🚧 规划中 |
-| **云枢OA 管理端后端** | [`admin-server/`](admin-server/README.md) | 管理端 API 服务，RBAC 与业务审核流转 | 🚧 规划中 |
+| **云枢OA 小程序后端** | [`miniprogram-server/`](miniprogram-server/README.md) | 小程序 API 服务，含会话加密与权限校验 | ✅ 已开源 |
+| **云枢OA 管理端前端** | [`admin-web/`](admin-web/README.md) | 管理后台 Web，账号/权限/工单/公告/看板 | ✅ 已开源 |
+| **云枢OA 管理端后端** | [`admin-server/`](admin-server/README.md) | 管理端 API 服务，RBAC 与业务审核流转 | ✅ 已开源 |
 
-> 当前仓库公开的是「小程序前端」的完整代码；其余三个板块以目录骨架 + 接口契约的形式预留，后续逐步放出。
+> 四个板块现已全部开源，均可独立部署。各板块的启动方式见其目录下的 README。
 
 ## 界面预览
 
@@ -61,9 +61,9 @@ YunShuOA
 │   ├── tests/            # Node 级回归测试
 │   ├── openapi.json      # 小程序后端接口契约
 │   └── POST.md           # 接口调用说明
-├── miniprogram-server/   # 云枢OA 小程序后端（规划中）
-├── admin-web/            # 云枢OA 管理端前端（规划中）
-├── admin-server/         # 云枢OA 管理端后端（规划中）
+├── miniprogram-server/   # 云枢OA 小程序后端（FastAPI）
+├── admin-web/            # 云枢OA 管理端前端（React + Vite）
+├── admin-server/         # 云枢OA 管理端后端（FastAPI）
 └── docs/screenshots/     # 项目截图
 ```
 
@@ -80,7 +80,28 @@ npm install
 3. 把 `utils/network/request.js`、`pages/login/index.js`、`pages/home/index.js`、`utils/map/mobileMap.js` 里的 `example.com` 占位域名换成你的服务地址，并在小程序后台配置 request 合法域名。
 4. 运行自测：`npm test`。
 
-后端与管理端启动方式见各目录 README（规划中）。
+## 快速开始（后端与管理端）
+
+三个后端/管理端板块均已开源，启动前请先复制 `.env.example` 为 `.env`，并按实际环境填写数据库、Redis 与密钥：
+
+| 板块 | 目录 | 启动命令 |
+| --- | --- | --- |
+| 小程序后端 | `miniprogram-server/` | `pip install -e . && python check_config.py && gunicorn app.main:app --config gunicorn.conf.py` |
+| 管理端后端 | `admin-server/` | `pip install -e . && python app.py --env=prod` |
+| 管理端前端 | `admin-web/` | `npm install && npm run build` |
+
+各板块的详细说明见其目录下的 README：
+
+- [`miniprogram-server/README.md`](miniprogram-server/README.md)
+- [`admin-server/README.md`](admin-server/README.md)
+- [`admin-web/README.md`](admin-web/README.md)
+
+### 数据库要求
+
+- MySQL 8.0.4+（用到 `JSON_TABLE`）
+- 字符集 `utf8mb4`
+- 建议分库：`biz_CoreData`（业务）与 `sys_AppData`（系统/权限）
+- 建表与变更脚本见 `miniprogram-server/migrations/` 与 `admin-server/config/db_bootstrap/`
 
 ## 功能一览（小程序端）
 
@@ -107,10 +128,17 @@ npm install
 | 公司 / 个人署名 | `YunShuOA Contributors`、`示例企业 OA 运维团队` | 登录页、关于页、个人中心 |
 | 本机绝对路径 | 已清空 | `miniprogram/project.miniapp.json`（图标 / 启动图） |
 | 截图中的组织名 | `示例团队` / `我们` | `docs/screenshots/*.png` |
+| 数据库 / Redis 密码 | `change-me` | 各板块 `.env.example` |
+| AES / JWT / 限流 / TOTP 密钥 | `change-me-*` | 各板块 `.env.example` |
+| 示例姓名 | `张三` / `李四` | 测试与文档 |
+| 示例身份证号 | `110101199001011234` | 测试与文档 |
+| 示例内网 IP | `203.0.113.x`（RFC 5737 文档段） | `admin-server/config/security_config.py` 等 |
+| 本机部署路径 | `/opt/yunshuoa` | 启动脚本与文档 |
 
 说明：
 
 - 仓库内不包含任何真实密钥、私钥、证书、Token 或用户数据；登录、加密与地图 Key 均由后端接口下发。
+- 各板块**不提供 `.env` 实体文件**，请从 `.env.example` 复制后填写；`.env`、`*.pem`、`*.key` 等已在 `.gitignore` 中排除。
 - 示例 POI / 企业名称为公开地图地名与虚构占位，用于列表兜底展示。
 - 发现遗漏的敏感信息，欢迎提 Issue 或 PR。
 

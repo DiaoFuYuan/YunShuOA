@@ -1,0 +1,111 @@
+.mobile-route-dock {
+  position: absolute; z-index: 34; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px)); max-width: 360px; margin: 0 auto;
+  padding: 4px 10px 8px; border-radius: 12px; background: #fafafa; color: #1c1c1e; box-shadow: 0 6px 24px #0002;
+}
+.mobile-route-dock, .mobile-route-dialog { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+.mobile-route-toggle {
+  position: absolute;
+  z-index: 36;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(154px + env(safe-area-inset-bottom));
+  display: flex;
+  width: 58px;
+  min-height: 44px;
+  padding: 5px 7px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #dce7f5;
+  border-radius: 12px;
+  background: #fff;
+  color: #007aff;
+  font: 600 11px/16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.16);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-route-toggle:active { transform: scale(0.96); background: #edf5ff; }
+.mobile-route-toggle:focus-visible { outline: 2px solid #007aff; outline-offset: 2px; }
+.mobile-route-toggle--open { border-color: #9dc8ff; background: #edf5ff; }
+.mobile-route-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; }
+.mobile-route-heading strong { font-size: 14px; font-weight: 600; }
+.mobile-route-heading span { color: #636366; font-size: 11px; font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.mobile-route-dock p { margin: 0 0 8px; font-size: 11px; line-height: 16px; color: #636366; }
+.mobile-route-dock button, .mobile-route-dialog button { min-width: 44px; min-height: 44px; padding: 6px 10px; border: 0; background: transparent; color: #007aff; font: inherit; font-size: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mobile-route-dock button:active, .mobile-route-dialog button:active { background: #e5e5ea; }
+.mobile-route-dock button:disabled, .mobile-route-dialog button:disabled { color: #aeaeb2; cursor: default; }
+.mobile-route-dock button:focus-visible, .mobile-route-dialog button:focus-visible { outline: 2px solid #007aff; outline-offset: -3px; }
+.mobile-route-actions { display: flex; gap: 6px; }
+.mobile-route-actions > button { flex: 1; border-radius: 8px; background: #ededf0; }
+.mobile-route-actions > .mobile-route-primary { background: #007aff; color: white; font-weight: 600; }
+.mobile-route-actions > .mobile-route-primary:disabled { background: #e5e5ea; }
+.mobile-route-dock .mobile-route-summary { color: #1c1c1e; font-size: 14px; line-height: 20px; font-weight: 600; }
+.mobile-route-backdrop { position: fixed; z-index: 90; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: #0005; touch-action: none; }
+.mobile-route-dialog { display: flex; flex-direction: column; width: 280px; max-width: 100%; max-height: 100%; overflow: hidden; border-radius: 12px; background: #fafafa; color: #1c1c1e; box-shadow: 0 8px 32px #0003; }
+.mobile-route-dialog header { flex-shrink: 0; padding: 10px 10px 6px; text-align: center; }
+.mobile-route-dialog h2 { margin: 0; font-size: 14px; font-weight: 600; line-height: 21px; }
+.mobile-route-dialog header p { margin: 3px 0 0; font-size: 11px; line-height: 16px; color: #636366; }
+.mobile-route-mode { display: flex; flex-shrink: 0; gap: 2px; padding: 2px; margin: 0 10px 4px; border-radius: 8px; background: #e9e9eb; }
+.mobile-route-mode button { display: flex; flex: 1; justify-content: center; align-items: center; gap: 4px; border-radius: 6px; color: #636366; }
+.mobile-route-mode button[aria-pressed="true"] { background: #fff; color: #1c1c1e; font-weight: 600; box-shadow: 0 1px 4px #0002; }
+/* Compact controls keep a transparent extension for touch input. */
+.mobile-route-dialog .mobile-route-mode button,
+.mobile-route-dock .mobile-route-actions--compact > button { position: relative; min-height: 32px; padding: 3px 8px; line-height: 18px; }
+.mobile-route-mode button::after,
+.mobile-route-actions--compact > button::after { content: ""; position: absolute; inset: -6px 0; }
+.mobile-route-list { margin: 0; padding: 0 10px; list-style: none; min-height: 0; overflow-y: auto; max-height: 24vh; max-height: 24dvh; touch-action: pan-y; overscroll-behavior: contain; }
+.mobile-route-list li { display: flex; min-height: 44px; gap: 6px; align-items: center; border-bottom: 1px solid #e5e5ea; }
+.mobile-route-list li:last-child { border-bottom: 0; }
+.mobile-route-number { display: grid; place-items: center; flex: 0 0 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 600; background: #e6f0ff; color: #0066d6; }
+.mobile-route-list li > div { min-width: 0; flex: 1; }
+.mobile-route-list strong, .mobile-route-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-route-list strong { font-size: 12px; font-weight: 500; line-height: 18px; }
+.mobile-route-list small { font-size: 11px; line-height: 15px; color: #636366; }
+.mobile-route-dialog .mobile-route-icon { display: grid; place-items: center; width: 44px; flex-shrink: 0; padding: 0; color: #8e8e93; }
+.mobile-route-dialog--planner { padding-top: 8px; }
+.mobile-route-planning-hint { margin: 0 10px 6px; color: #636366; font-size: 11px; line-height: 16px; }
+.mobile-route-dialog--planner > .mobile-route-list { margin-bottom: 8px; }
+.mobile-route-dialog footer .mobile-route-start { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.mobile-route-count { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 18px; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 50%; font-size: 11px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mobile-route-dialog footer { display: flex; flex-shrink: 0; border-top: 1px solid #3c3c432e; }
+.mobile-route-dialog footer button { flex: 1; min-height: 44px; font-size: 12px; }
+.mobile-route-dialog footer button + button { border-left: 1px solid #3c3c432e; font-weight: 600; }
+.mobile-route-planning { display: flex; min-height: 84px; padding: 8px 10px 10px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.mobile-route-planning .mobile-map-loading__spinner { width: 20px; height: 20px; margin: 0 0 4px; }
+.mobile-route-planning p { margin: 0; font-size: 12px; line-height: 18px; }
+.mobile-route-planning small { color: #636366; font-size: 11px; line-height: 16px; }
+.mobile-route-dock .mobile-route-error, .mobile-route-error { margin: 6px 12px 8px; color: #c9342c; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.mobile-route-dock .mobile-route-error { margin-left: 0; margin-right: 0; }
+.mobile-route-dock .mobile-route-list { padding: 0; margin-bottom: 8px; }
+.mobile-route-current { display: flex; flex-direction: column; gap: 3px; padding: 8px 0 12px; }
+.mobile-route-current strong { font-size: 12px; line-height: 19px; font-weight: 600; }
+.mobile-route-current span { font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.mobile-route-dock .mobile-route-navigation-note { margin: 8px 0 0; }
+.mobile-route-secondary { display: flex; justify-content: space-between; gap: 8px; }
+.mobile-route-secondary button { padding: 6px 0; font-size: 12px; }
+.mobile-route-list li[aria-current="step"] { background: #edf5ff; }
+.mobile-route-dock { max-height: calc(100% - 24px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+.mobile-route-marker { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #007aff; border: 2px solid #fff; color: #fff; font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; box-shadow: 0 2px 5px #0005; }
+.mobile-task-map__control[aria-pressed="true"] { color: #007aff; }
+.mobile-task-map__control[aria-pressed="true"]::before { border-color: #b6d5ff; background: #edf5ff; }
+@media (max-height: 480px) { .mobile-route-dialog header { padding: 10px 12px 8px; } .mobile-route-list { max-height: 22vh; max-height: 22dvh; } }
+.mobile-route-guide { margin: 8px 0; padding: 8px 10px; background: #f0f2f5; border-radius: 10px; color: #1c1c1e; }
+.mobile-route-guide > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.mobile-route-guide strong { font-size: 12px; line-height: 18px; font-weight: 600; }
+.mobile-route-guide span { font-size: 12px; line-height: 20px; font-weight: 600; color: #0068d9; font-variant-numeric: tabular-nums; }
+.mobile-route-guide p { margin: 4px 0 0; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.mobile-route-guide button { min-height: 44px; border: 0; background: transparent; color: #0068d9; font-size: 12px; padding: 0 10px; cursor: pointer; }
+.mobile-route-dock.mobile-route-sheet { left: 0; right: 0; bottom: 0; max-width: 400px; max-height: 50%; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding: 6px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-radius: 16px 16px 0 0; animation: mobile-route-sheet-in 240ms ease-out; }
+.mobile-route-sheet > * { flex-shrink: 0; }
+.mobile-route-sheet-handle { width: 32px; height: 4px; border-radius: 2px; background: #c7c7cc; margin: 0 auto 4px; }
+.mobile-route-sheet .mobile-route-areas { min-height: 0; flex-shrink: 1; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-bottom: 8px; }
+.mobile-route-sheet .mobile-route-area { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; text-align: left; border-top: 1px solid #e5e5ea; }
+.mobile-route-area > strong { min-width: 0; flex: 1; overflow-wrap: anywhere; color: #1c1c1e; font-size: 12px; font-weight: 500; line-height: 20px; }
+.mobile-route-area-count { color: #636366; font-size: 12px; font-weight: 400; white-space: nowrap; }
+.mobile-route-sheet .mobile-route-area-locate { flex-shrink: 0; padding: 6px 0; border-radius: 999px; }
+.mobile-route-area-locate > span { display: block; padding: 3px 10px; border-radius: 999px; background: #e6f0ff; color: #0066d6; line-height: 20px; }
+.mobile-route-area-locate:disabled > span { background: #ededf0; color: #8e8e93; }
+.mobile-route-sheet .mobile-route-actions--compact > button { min-height: 44px; }
+.mobile-route-sheet .mobile-route-actions--compact > button::after { display: none; }
+@keyframes mobile-route-sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .mobile-route-dock.mobile-route-sheet { animation: none; } }

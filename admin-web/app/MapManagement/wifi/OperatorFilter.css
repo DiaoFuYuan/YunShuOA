@@ -1,0 +1,555 @@
+/* ---------- 点位筛选按钮 + 弹窗 ---------- */
+
+.operator-filter {
+  position: absolute;
+  right: 30px;
+  bottom: 64px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* 触发按钮 */
+.operator-filter__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.operator-filter__btn:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+}
+
+.operator-filter__btn:disabled {
+  opacity: 0.46;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: not-allowed;
+}
+
+.operator-filter__btn:disabled:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.operator-filter__btn svg {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+/* 未全选时的小红点 */
+.operator-filter__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  color: #fff;
+  background: #ff3b47;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* 弹窗面板 */
+.operator-filter__popup {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 0;
+  width: 220px;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: visible;
+  animation: operatorFilterFadeIn 0.15s ease-out;
+}
+
+@keyframes operatorFilterFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 指向按钮的三角箭头 */
+.operator-filter__arrow {
+  position: absolute;
+  bottom: 16px;
+  right: -6px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 6px solid rgba(255, 255, 255, 0.98);
+}
+
+/* 弹窗标题 */
+.operator-filter__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 6px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.operator-filter__body {
+  max-height: min(520px, calc(100vh - 150px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.operator-filter__hint {
+  padding: 0 16px 8px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+}
+
+.operator-filter__section-title {
+  padding: 3px 16px 1px;
+  color: rgba(0, 0, 0, 0.48);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.operator-filter__section-title--divided {
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.operator-filter__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: rgba(0, 0, 0, 0.35);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.operator-filter__close:hover {
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* 选项列表 */
+.operator-filter__list {
+  padding: 4px 0 8px;
+}
+
+.operator-filter__empty {
+  padding: 8px 16px 12px;
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* 单行选项 */
+.operator-filter__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.operator-filter__item:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* 运营商图标 */
+.operator-filter__icon {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+}
+
+.operator-filter__quality-dot {
+  width: 13px;
+  height: 13px;
+  margin: 0 7px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.operator-filter__quality-dot--normal {
+  background: #22a06b;
+}
+
+.operator-filter__quality-dot--warning {
+  background: #e5a000;
+}
+
+.operator-filter__quality-dot--danger {
+  background: #e5484d;
+}
+
+/* 运营商名称 */
+.operator-filter__label {
+  flex: 1;
+  color: rgba(0, 0, 0, 0.85);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* 自定义开关 */
+.operator-filter__toggle {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.operator-filter__item.is-checked .operator-filter__toggle {
+  background: var(--color-primary);
+}
+
+/* 开关滑块 */
+.operator-filter__toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+.operator-filter__item.is-checked .operator-filter__toggle-knob {
+  transform: translateX(16px);
+}
+
+.operator-filter__connection-range {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 16px 12px;
+}
+
+.operator-filter__connection-range input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  color: rgba(0, 0, 0, 0.85);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 5px;
+  outline: none;
+  font-size: 12px;
+}
+
+.operator-filter__connection-range input:focus {
+  border-color: var(--color-primary);
+}
+
+.operator-filter__connection-range span {
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+}
+
+/* 底部操作按钮 */
+.operator-filter__actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.operator-filter__reset-btn {
+  flex: 1;
+  height: 28px;
+  color: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.04);
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.operator-filter__reset-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.operator-filter__confirm-btn {
+  flex: 1;
+  height: 28px;
+  color: #fff;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.operator-filter__confirm-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ---------- 标记信息弹窗 + 侧边详情 ---------- */
+
+.marker-info-wrapper {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  /* 给点位图标和标签预留足够间距，详情面板不能压住当前选中的点位。 */
+  transform: translate(-50%, calc(-100% - 34px));
+  animation: markerInfoFadeIn 0.12s ease-out;
+}
+
+/* 标记在顶部时弹窗翻转到下方 */
+.marker-info-wrapper.is-below {
+  transform: translate(-50%, 14px);
+  animation: markerInfoFadeInBelow 0.12s ease-out;
+}
+
+@keyframes markerInfoFadeIn {
+  from { opacity: 0; transform: translate(-50%, calc(-100% - 28px)); }
+  to { opacity: 1; transform: translate(-50%, calc(-100% - 34px)); }
+}
+
+@keyframes markerInfoFadeInBelow {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 14px); }
+}
+
+.marker-info-popup {
+  min-width: 210px;
+  max-width: 280px;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.marker-info-popup__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+  background-color: rgb(237, 237, 237);
+}
+
+.marker-info-popup__header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.marker-info-popup__title {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.marker-info-popup__status {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.marker-info-popup__status--pending {
+  color: #6b7280;
+  background: #f3f4f6;
+}
+
+.marker-info-popup__status--progress {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.marker-info-popup__status--reserved {
+  color: #1677ff;
+  background: #eaf3ff;
+}
+
+.marker-info-popup__status--done {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.marker-info-popup__status--danger {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.marker-info-popup__close {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.35);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.marker-info-popup__close:hover {
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.marker-info-popup__loading {
+  padding: 16px 14px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.35);
+  font-size: 10px;
+}
+
+.marker-info-popup__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.marker-info-popup__table tr + tr {
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.marker-info-popup__label {
+  padding: 2px 8px 2px 8px;
+  color: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.marker-info-popup__value {
+  padding: 2px 8px 2px 0;
+  color: rgba(0, 0, 0, 0.85);
+  word-break: break-all;
+  vertical-align: top;
+}
+
+/* 可点击查看详情的行 */
+.marker-info-popup__table tr.is-clickable {
+  cursor: pointer;
+}
+
+.marker-info-popup__table tr.is-clickable:hover {
+  background: rgba(26, 102, 255, 0.04);
+}
+
+.marker-info-popup__hint {
+  color: var(--color-primary);
+  font-size: 9px;
+  margin-left: 2px;
+}
+
+/* ---------- 侧边详情子面板 ---------- */
+
+.marker-info-detail {
+  width: 220px;
+  max-height: 180px;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  animation: detailFadeIn 0.1s ease-out;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+@keyframes detailFadeIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.marker-info-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 2px 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+.marker-info-detail__title {
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.45);
+  font-weight: 500;
+}
+
+.marker-info-detail__close {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.35);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.marker-info-detail__close:hover {
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.marker-info-detail__body {
+  padding: 6px 8px;
+  font-size: 10px;
+  line-height: 14px;
+  color: rgba(0, 0, 0, 0.85);
+  word-break: break-all;
+  overflow-y: auto;
+  flex: 1;
+}

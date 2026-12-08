@@ -1,0 +1,25 @@
+.segmented-control {
+  display: flex;
+  gap: 2px;
+  margin: 12px 12px 8px;
+  padding: 3px;
+  background: #f6f7f8;
+  border-radius: 10px;
+}
+
+.segmented-control__item {
+  flex: 1;
+  height: 30px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.segmented-control__item.is-active {
+  color: var(--color-primary);
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-weight: 700;
+}

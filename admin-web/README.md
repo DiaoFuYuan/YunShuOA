@@ -4,7 +4,23 @@
 
 [← 返回项目总览](../README.md)
 
-**状态：🚧 规划中** —— 本目录暂未放出实现代码，先固定页面范围与接口边界，后续按此补齐。
+**状态：✅ 已开源** —— React 18 + TypeScript + Vite + ECharts 实现的管理后台前端。
+
+## 快速开始
+
+```bash
+cd admin-web
+npm install
+cp .env.example .env
+npm run dev        # 本地开发，默认 127.0.0.1:3296
+npm run build      # 生产构建，产物在 dist/
+```
+
+构建后的 `dist/` 交由 Nginx 或任意静态服务器托管；接口前缀默认 `/prod-api`，
+需在网关层反代到 [`admin-server/`](../admin-server/README.md)。
+
+- 环境变量说明见 [`.env.example`](.env.example)
+- 数据库结构说明见 [`database.md`](database.md)，接口说明见 [`fastapi.md`](fastapi.md)
 
 ## 定位
 

@@ -1,0 +1,867 @@
+/* ===================================================================
+ * PermissionManagement/styles.css — 身份授权管理页面样式
+ *
+ * 设计系统：遵循 SC 前端 CSS 变量体系，BEM 命名规范。
+ * 布局：全高左右分栏（左侧菜单树 + 右侧配置区）。
+ * =================================================================== */
+
+/* ---- 页面容器 ---- */
+
+.perm-mgmt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  padding: 18px;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-panel);
+}
+
+/* ---- 页面头部 ---- */
+
+.perm-mgmt__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.perm-mgmt__header-left h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.perm-mgmt__header-left p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.perm-mgmt__header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.perm-mgmt__identity-select {
+  min-width: 180px;
+  height: 34px;
+  padding: 0 10px;
+  background: #f6f7f8;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.perm-mgmt__identity-select:focus {
+  border-color: rgba(26, 102, 255, 0.35);
+  box-shadow: 0 0 0 3px rgba(26, 102, 255, 0.08);
+}
+
+.perm-mgmt__identity-label {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ---- 主体内容区（左右分栏） ---- */
+
+.perm-mgmt__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin-top: 1px;
+}
+
+/* ---- 左侧菜单树 ---- */
+
+.perm-mgmt__nav {
+  width: 240px;
+  min-width: 240px;
+  border-right: 1px solid var(--color-border);
+  background: #f9fafb;
+  overflow-y: auto;
+}
+
+.perm-mgmt__nav-title {
+  padding: 12px 14px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.perm-mgmt__nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  user-select: none;
+}
+
+.perm-mgmt__nav-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.perm-mgmt__nav-item.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-left-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.perm-mgmt__nav-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perm-mgmt__nav-status {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.perm-mgmt__nav-status--enabled {
+  background: rgba(32, 178, 107, 0.1);
+  color: var(--color-success);
+}
+
+.perm-mgmt__nav-status--disabled {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--color-text-muted);
+}
+
+/* ---- 右侧配置区 ---- */
+
+.perm-mgmt__content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- 配置卡片通用 ---- */
+
+.perm-mgmt__card {
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.perm-mgmt__card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.perm-mgmt__card-header h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perm-mgmt__card-body {
+  padding: 14px 16px;
+}
+
+/* ---- 数据范围卡片 ---- */
+
+.perm-mgmt__card--scope {
+  border-color: rgba(99, 102, 241, 0.2);
+  background: rgba(99, 102, 241, 0.03);
+}
+
+.perm-mgmt__card--scope .perm-mgmt__card-header {
+  background: rgba(99, 102, 241, 0.06);
+  border-color: rgba(99, 102, 241, 0.15);
+}
+
+.perm-mgmt__card--scope .perm-mgmt__card-header h4 {
+  color: #4338ca;
+}
+
+/* 数据范围类型选择器 */
+.perm-mgmt__scope-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.perm-mgmt__scope-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  font-size: 13px;
+}
+
+.perm-mgmt__scope-type:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(99, 102, 241, 0.03);
+}
+
+.perm-mgmt__scope-type.is-selected {
+  background: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.4);
+  color: #4338ca;
+}
+
+.perm-mgmt__scope-type input[type="radio"] {
+  accent-color: #6366f1;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.perm-mgmt__scope-type-label {
+  font-weight: 500;
+}
+
+.perm-mgmt__scope-type-desc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* 区县勾选列表 */
+.perm-mgmt__district-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.perm-mgmt__district-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.perm-mgmt__district-item:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.perm-mgmt__district-item.is-checked {
+  background: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.35);
+  color: #4338ca;
+  font-weight: 500;
+}
+
+.perm-mgmt__district-item input[type="checkbox"] {
+  accent-color: #6366f1;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.perm-mgmt__district-select-all {
+  font-size: 12px;
+  color: #6366f1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  user-select: none;
+}
+
+/* 保存按钮 */
+.perm-mgmt__btn-save {
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #6366f1;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.perm-mgmt__btn-save:hover {
+  background: #4f46e5;
+}
+
+.perm-mgmt__btn-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 刷新按钮 */
+.perm-mgmt__btn-refresh {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.perm-mgmt__btn-refresh:hover {
+  background: #f9fafb;
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+.perm-mgmt__btn-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- 电话赋权卡片 ---- */
+
+.perm-mgmt__card--phone {
+  border-color: rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.03);
+}
+
+.perm-mgmt__card--phone .perm-mgmt__card-header {
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(16, 185, 129, 0.15);
+}
+
+.perm-mgmt__card--phone .perm-mgmt__card-header h4 {
+  color: #047857;
+}
+
+.perm-mgmt__phone-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.perm-mgmt__phone-input {
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.perm-mgmt__phone-input:focus {
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.08);
+}
+
+.perm-mgmt__btn-search {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #10b981;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.12s;
+}
+
+.perm-mgmt__btn-search:hover {
+  background: #059669;
+}
+
+.perm-mgmt__btn-search:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 用户结果卡片 */
+.perm-mgmt__user-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.perm-mgmt__user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #047857;
+  flex-shrink: 0;
+}
+
+.perm-mgmt__user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.perm-mgmt__user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.perm-mgmt__user-meta {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.perm-mgmt__user-role-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  background: rgba(26, 102, 255, 0.08);
+  color: var(--color-primary);
+}
+
+.perm-mgmt__user-dept-select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 12px;
+  outline: none;
+  min-width: 100px;
+}
+
+.perm-mgmt__user-dept-select:focus {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+/* ---- 权限配置区 ---- */
+
+.perm-mgmt__tab-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  transition: background 0.12s;
+}
+
+.perm-mgmt__tab-toggle.is-enabled {
+  background: rgba(26, 102, 255, 0.04);
+  border-color: rgba(26, 102, 255, 0.18);
+}
+
+.perm-mgmt__tab-toggle.is-disabled {
+  background: #f9fafb;
+}
+
+.perm-mgmt__tab-info h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.perm-mgmt__tab-key {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--color-text-muted);
+}
+
+.perm-mgmt__tab-info p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.perm-mgmt__tab-status {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.perm-mgmt__tab-status--on {
+  color: var(--color-primary);
+}
+
+.perm-mgmt__tab-status--off {
+  color: var(--color-text-muted);
+}
+
+/* Toggle Switch */
+.perm-mgmt__toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.perm-mgmt__toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.perm-mgmt__toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #d1d5db;
+  border-radius: 24px;
+  transition: background 0.2s;
+}
+
+.perm-mgmt__toggle-slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.perm-mgmt__toggle input:checked + .perm-mgmt__toggle-slider {
+  background: var(--color-primary);
+}
+
+.perm-mgmt__toggle input:checked + .perm-mgmt__toggle-slider::before {
+  transform: translateX(20px);
+}
+
+.perm-mgmt__toggle input:disabled + .perm-mgmt__toggle-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 表单操作权限网格 */
+.perm-mgmt__form-actions {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.perm-mgmt__form-actions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #f9fafb;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.perm-mgmt__form-actions-body {
+  padding: 14px;
+}
+
+.perm-mgmt__form-group {
+  margin-bottom: 14px;
+}
+
+.perm-mgmt__form-group:last-child {
+  margin-bottom: 0;
+}
+
+.perm-mgmt__form-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.perm-mgmt__form-group-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.perm-mgmt__form-group-key {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--color-text-muted);
+}
+
+/* 三级选项卡显示开关（每组表单右侧） */
+.perm-mgmt__form-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+.perm-mgmt__form-toggle-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.perm-mgmt__form-toggle-label.is-on {
+  color: var(--color-primary);
+}
+
+/* 开关比页面级 toggle 略小，避免抢视觉焦点 */
+.perm-mgmt__form-toggle .perm-mgmt__toggle {
+  width: 38px;
+  height: 20px;
+}
+
+.perm-mgmt__form-toggle .perm-mgmt__toggle-slider {
+  border-radius: 20px;
+}
+
+.perm-mgmt__form-toggle .perm-mgmt__toggle-slider::before {
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+}
+
+.perm-mgmt__form-toggle .perm-mgmt__toggle input:checked + .perm-mgmt__toggle-slider::before {
+  transform: translateX(18px);
+}
+
+.perm-mgmt__action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.perm-mgmt__action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.perm-mgmt__action-item:hover {
+  border-color: rgba(26, 102, 255, 0.25);
+}
+
+.perm-mgmt__action-item.is-checked {
+  background: rgba(26, 102, 255, 0.04);
+  border-color: rgba(26, 102, 255, 0.25);
+}
+
+.perm-mgmt__action-item.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #f9fafb;
+}
+
+.perm-mgmt__action-item input[type="checkbox"] {
+  accent-color: var(--color-primary);
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.perm-mgmt__action-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.perm-mgmt__action-desc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.perm-mgmt__action-item.is-checked .perm-mgmt__action-label {
+  color: var(--color-primary);
+}
+
+/* ---- 空状态/占位 ---- */
+
+.perm-mgmt__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.perm-mgmt__empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  opacity: 0.3;
+}
+
+.perm-mgmt__empty h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.perm-mgmt__empty p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  max-width: 360px;
+}
+
+/* ---- 加载状态 ---- */
+
+.perm-mgmt__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  gap: 8px;
+}
+
+.perm-mgmt__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(26, 102, 255, 0.15);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: perm-mgmt-spin 0.7s linear infinite;
+}
+
+@keyframes perm-mgmt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- 未接入提示 ---- */
+
+.perm-mgmt__not-connected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  border: 2px dashed var(--color-border);
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.perm-mgmt__not-connected h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.perm-mgmt__not-connected p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* ---- 专业管理员数据范围只读说明 ---- */
+
+.perm-mgmt__scope-note {
+  padding: 12px 16px;
+  border: 1px solid var(--color-warning, #f59e0b);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.perm-mgmt__scope-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.perm-mgmt__scope-note p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}

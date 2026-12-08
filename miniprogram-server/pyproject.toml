@@ -1,0 +1,76 @@
+# ─────────────────────────────────────────────────────────────
+# 本项目所有 Python 依赖使用 conda 环境 yunshuoa 管理
+# 环境路径：/opt/conda/envs/yunshuoa
+# 安装依赖前请先：conda activate yunshuoa
+# 安装命令：pip install -e .
+# 生产部署（含 gunicorn）：pip install -e ".[prod]"
+# ─────────────────────────────────────────────────────────────
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wxapp-backend"
+version = "1.0.0"
+description = "WXApp 核心业务功能后端"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+dependencies = [
+    # ── 核心框架 ──
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+
+    # ── 数据库 ──
+    "sqlalchemy[asyncio]",
+    "pymysql",
+
+    # ── 缓存 ──
+    "redis",
+    "fastapi-cache2",
+
+    # ── 安全/鉴权 ──
+    "python-jose",
+    "passlib[bcrypt]",
+    "pycryptodome",
+    "python-dotenv",
+
+    # ── HTTP 客户端 ──
+    "httpx",
+    "requests==2.32.5",
+
+    # ── AI / LLM ──
+    "openai>=1.0.0",
+
+    # ── 数据处理 ──
+    "pandas",
+    "openpyxl",
+
+    # ── OCR / 图像处理（版本严格锁定，PaddleOCR 生态兼容性敏感）──
+    "paddlepaddle==3.3.1",
+    "paddleocr==3.7.0",
+    "paddlex==3.7.2",
+    "opencv-python==4.12.0.88",
+    "numpy==2.1.2",
+    "Pillow==11.0.0",
+    # HEIC/HEIF 解码（iPhone 默认照片格式）。
+    # 注意：pillow-heif 1.x 要求 pillow>=11.1.0，与上面锁定的 Pillow==11.0.0 冲突，
+    # 故固定在 0.22.0（要求 pillow>=10.1.0，实测兼容）。升级需同步评估 Pillow 版本。
+    "pillow-heif==0.22.0",
+
+    # ── 工具 ──
+    "pypinyin",
+    "attrs",
+    "chardet==5.2.0",
+]
+
+# 生产部署可选依赖（gunicorn 仅在命令行启动时使用）
+[project.optional-dependencies]
+prod = [
+    "gunicorn",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

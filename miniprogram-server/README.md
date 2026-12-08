@@ -4,7 +4,31 @@
 
 [← 返回项目总览](../README.md)
 
-**状态：🚧 规划中** —— 本目录暂未放出实现代码，先固定接口契约与横切约定，后续按此补齐。
+**状态：✅ 已开源** —— FastAPI + SQLAlchemy 2.x（async）+ Redis，含会话加密、限流、OCR 自动审核与定时任务。
+
+## 快速开始
+
+```bash
+cd miniprogram-server
+python -m venv .venv && source .venv/bin/activate
+pip install -e .                      # 或按 pyproject.toml 自行安装
+cp .env.example .env                  # 填写数据库 / Redis / 密钥
+python check_config.py                # 配置自检
+gunicorn app.main:app --config gunicorn.conf.py   # 生产启动
+```
+
+开发调试可用 uvicorn：
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 36474
+```
+
+- 环境变量说明见 [`.env.example`](.env.example)
+- 数据库变更脚本见 [`migrations/`](migrations/)
+- 接口文档见 [`api.md`](api.md)，工程说明见 [`REMEAD.md`](REMEAD.md)
+
+> OCR 能力依赖 PaddleOCR 模型权重，首次使用时会自动下载到 `~/.paddlex/official_models/`；
+> 若需离线部署，请按 PaddleOCR 官方文档预先放置模型并设置 `PADDLEX_HOME`。
 
 ## 职责边界
 

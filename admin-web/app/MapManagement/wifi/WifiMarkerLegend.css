@@ -1,0 +1,127 @@
+.wifi-marker-legend {
+  position: absolute;
+  right: 30px;
+  bottom: 110px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.wifi-marker-legend__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(255, 255, 255, 0.96);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.wifi-marker-legend__button:hover,
+.wifi-marker-legend__button[aria-expanded="true"] {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+}
+
+.wifi-marker-legend__button:focus-visible {
+  outline: 2px solid rgba(26, 102, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.wifi-marker-legend__panel {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 0;
+  width: 160px;
+  color: rgba(0, 0, 0, 0.85);
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: visible;
+  animation: wifiMarkerLegendFadeIn 0.15s ease-out;
+}
+
+@keyframes wifiMarkerLegendFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.wifi-marker-legend__arrow {
+  position: absolute;
+  right: -6px;
+  bottom: 14px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 6px solid rgba(255, 255, 255, 0.98);
+}
+
+.wifi-marker-legend__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 6px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wifi-marker-legend__title strong {
+  font-weight: 500;
+}
+
+.wifi-marker-legend__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: rgba(0, 0, 0, 0.35);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.wifi-marker-legend__close:hover {
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.wifi-marker-legend__list {
+  display: grid;
+  gap: 2px;
+  padding: 2px 10px 10px;
+}
+
+.wifi-marker-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.wifi-marker-legend__icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}

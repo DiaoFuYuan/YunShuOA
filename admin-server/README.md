@@ -4,7 +4,22 @@
 
 [← 返回项目总览](../README.md)
 
-**状态：🚧 规划中** —— 本目录暂未放出实现代码，先固定职责与接口边界，后续按此补齐。
+**状态：✅ 已开源** —— FastAPI + SQLAlchemy 2.x（async）+ APScheduler，RBAC、数据范围与 AES-GCM 通道加密。
+
+## 快速开始
+
+```bash
+cd admin-server
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
+cp .env.example .env               # 填写数据库 / Redis / 密钥
+python app.py --env=prod           # 默认监听 127.0.0.1:9099
+```
+
+首次启动会自动建表并同步基础角色数据（`config/db_bootstrap/`）。
+
+- 环境变量说明见 [`.env.example`](.env.example)
+- 工程说明见 [`REMEAD.md`](REMEAD.md)
 
 ## 职责边界
 

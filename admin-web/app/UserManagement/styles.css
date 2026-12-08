@@ -1,0 +1,204 @@
+.user-management-page {
+  position: relative;
+}
+
+.user-management-filter .form-data-control {
+  width: 230px;
+}
+
+.user-management-filter input:disabled {
+  color: #334155;
+  background: #f8fafc;
+}
+
+.user-management-table {
+  width: 100%;
+}
+
+.user-management-table td strong {
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.user-management-table tbody tr.is-selected td {
+  background: #f5f8ff;
+}
+
+.user-management-table tbody tr:hover td {
+  background: #fafcff;
+}
+
+.user-management-table tbody tr.is-selected:hover td {
+  background: #eef4ff;
+}
+
+.user-management-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  color: #fff;
+  background: #6b8eea;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.user-management-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-management-import-input {
+  display: none;
+}
+
+.user-role-options {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 38px;
+}
+
+.user-role-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #d8e0eb;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.user-role-option:has(input:checked) {
+  color: var(--color-primary);
+  background: #f1f5ff;
+  border-color: rgba(26, 102, 255, 0.35);
+}
+
+.user-role-option input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-primary);
+}
+
+.user-role-options__empty {
+  align-self: center;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.user-management-table .data-admin-table__action-cell {
+  width: 56px;
+  min-width: 56px;
+  text-align: center;
+}
+
+.user-management-toast {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  z-index: 80;
+  padding: 9px 14px;
+  color: #fff;
+  background: #334155;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+  font-size: 12px;
+  /* 导入结果含多行（完成摘要 / 跳过原因 / 明细），必须保留换行并限制高度 */
+  white-space: pre-wrap;
+  line-height: 1.5;
+  max-width: min(560px, 92vw);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.user-edit-modal {
+  width: min(760px, 92vw);
+}
+
+.user-edit-modal__title-icon {
+  width: 18px;
+  height: 18px;
+  color: #111111;
+  flex: 0 0 auto;
+}
+
+.user-password-modal {
+  width: min(520px, 92vw);
+}
+
+.user-password-modal__title-icon {
+  width: 18px;
+  height: 18px;
+  color: #111111;
+  flex: 0 0 auto;
+}
+
+.change-password-modal__title-icon {
+  color: #111111;
+}
+
+.user-password-modal .modal-form__grid {
+  grid-template-columns: 1fr;
+}
+
+.user-form-error {
+  margin: 14px 20px 0;
+  padding: 8px 10px;
+  color: #b42318;
+  background: #fff1f1;
+  border: 1px solid #ffd6d6;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.edit-form-modal .modal-form__field input:disabled,
+.edit-form-modal .modal-form__field select:disabled {
+  color: #64748b;
+  background: #f5f7fa;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .user-management-filter .form-data-control {
+    width: 190px;
+  }
+}
+
+@media (max-width: 640px) {
+  .user-edit-modal .modal-form__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 无权限用户的复选框和操作按钮样式 */
+.user-management-table .data-admin-table__check input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.user-management-table .data-admin-action-trigger[title] {
+  opacity: 0.45;
+}
+
+.user-management-table .data-admin-action-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 市场管理员创建时区县选择器禁用态提示 */
+.department-cascade__select:disabled {
+  color: #64748b;
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
