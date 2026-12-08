@@ -1,0 +1,12 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "蓝军收集",
+  "disableScroll": true,
+  "enablePullDownRefresh": false,
+  "backgroundColor": "#f4f6fa",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "action-sheet": "/components/collection/action-sheet/index",
+    "receipt-modal": "/components/collection/receipt-modal/index"
+  }
+}

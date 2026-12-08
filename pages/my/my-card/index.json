@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "change-password-popup": "/components/change-password-popup/index"
+  }
+}

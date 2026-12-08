@@ -1,0 +1,163 @@
+<custom-header title="办公终端维护申请" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" />
+
+<view class="container theme-{{theme}}">
+  <view class="content">
+    <view class="form-header">
+      <text class="title">办公终端维护申请</text>
+      <view class="subtitle">
+        <text>请如实填写终端故障信息，便于快速支撑</text>
+      </view>
+    </view>
+
+    <view class="form-main">
+      <view class="form-section">
+        <view class="section-title">基础信息</view>
+        <t-cell-group class="card-group">
+          <t-input
+            label="姓名"
+            value="{{formData.applicant_name}}"
+            align="right"
+            disabled
+            class="custom-input"
+          />
+          <t-cell
+            title="日期"
+            note="{{formData.record_date || '请选择'}}"
+            arrow
+            class="custom-cell"
+            bind:click="onDatePickerClick"
+          />
+          <t-cell
+            title="市/区县"
+            note="{{formData.city_district || '请选择'}}"
+            data-key="city_district"
+            arrow
+            class="custom-cell"
+            bind:click="onPickerClick"
+          />
+          <t-input
+            label="办公地点"
+            placeholder="例如：XX大楼 3F 机房/工位"
+            value="{{formData.office_location}}"
+            data-key="office_location"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+        </t-cell-group>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">终端信息</view>
+        <t-cell-group class="card-group">
+          <t-cell
+            title="终端类型"
+            note="{{formData.terminal_type || '请选择'}}"
+            data-key="terminal_type"
+            arrow
+            class="custom-cell"
+            bind:click="onPickerClick"
+          />
+          <t-cell
+            title="终端系统"
+            note="{{formData.os_type || '请选择'}}"
+            data-key="os_type"
+            arrow
+            class="custom-cell"
+            bind:click="onPickerClick"
+          />
+          <t-input
+            label="资产编号"
+            placeholder="请输入资产编号（如有）"
+            value="{{formData.asset_no}}"
+            data-key="asset_no"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+          <t-input
+            label="联系电话"
+            placeholder="便于联系处理"
+            value="{{formData.contact_phone}}"
+            data-key="contact_phone"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+        </t-cell-group>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">故障描述</view>
+        <t-cell-group class="card-group">
+          <t-input
+            label="故障概述"
+            placeholder="例如：无法开机/网络异常/蓝屏"
+            value="{{formData.issue_title}}"
+            data-key="issue_title"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+          <view class="textarea-cell">
+            <view class="textarea-label">详细描述</view>
+            <t-textarea
+              value="{{formData.issue_description}}"
+              placeholder="请补充：现象、是否可复现、报错提示等..."
+              data-key="issue_description"
+              maxlength="500"
+              indicator
+              bordered
+              disableDefaultPadding
+              class="custom-textarea"
+              bind:change="onInputChange"
+            />
+          </view>
+          <view class="upload-cell">
+            <view class="upload-label">故障图片/视频 (图片小于5M, 视频小于200M)</view>
+            <t-upload
+              media-type="{{['image', 'video']}}"
+              files="{{fileList}}"
+              gridConfig="{{ { column: 3 } }}"
+              max="{{9}}"
+              bind:add="onAddFile"
+              bind:remove="onRemoveFile"
+              bind:click="onPreviewFile"
+            />
+          </view>
+        </t-cell-group>
+      </view>
+    </view>
+
+    <view class="submit-footer">
+      <button class="submit-btn" loading="{{submitting}}" bind:tap="onSubmit">
+        提交申请
+      </button>
+    </view>
+  </view>
+</view>
+
+<t-picker
+  visible="{{pickerVisible}}"
+  value="{{pickerValue}}"
+  title="{{pickerTitle}}"
+  cancelBtn="取消"
+  confirmBtn="确认"
+  bind:confirm="onPickerConfirm"
+  bind:cancel="onPickerCancel"
+>
+  <t-picker-item options="{{pickerOptions}}" />
+</t-picker>
+
+<t-date-time-picker
+  visible="{{datePickerVisible}}"
+  value="{{formData.record_date}}"
+  format="YYYY-MM-DD HH:mm:ss"
+  title="选择日期"
+  mode="second"
+  bind:confirm="onDateConfirm"
+  bind:cancel="onDateCancel"
+/>
+
+<t-toast id="t-toast" />
+<t-message id="t-message" />

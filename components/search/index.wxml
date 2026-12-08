@@ -1,0 +1,19 @@
+<view class="common-search-container">
+  <view class="search-wrapper">
+    <t-search
+      placeholder="{{placeholder}}"
+      shape="round"
+      value="{{value}}"
+      bind:change="onChange"
+      bind:focus="onFocus"
+      bind:blur="onBlur"
+      center="{{center}}"
+      t-class="custom-search"
+      t-class-left="custom-left-icon"
+      t-class-clear="custom-clear-icon"
+      t-class-input-container="{{isFocused ? 'custom-input-container is-focused' : 'custom-input-container'}}"
+      t-class-input="custom-input-text"
+    />
+  </view>
+  <text wx:if="{{showCancel}}" class="cancel-text" bindtap="onCancel">取消</text>
+</view>

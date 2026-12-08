@@ -1,0 +1,379 @@
+<view class="page">
+  <custom-header title="取证收集" showAvatar="{{false}}" bind:back="onNavBack" />
+
+  <scroll-view
+    class="screen"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-into-view="{{scrollInto}}"
+    scroll-with-animation
+  >
+    <view class="collection-access" wx:if="{{!accessAllowed}}" role="status">
+      <text>{{checkingAccess ? '正在验证应用权限…' : accessMessage}}</text>
+      <button wx:if="{{!checkingAccess}}" bindtap="onRetryAccess">重新验证</button>
+    </view>
+    <!-- 取证类型切换 -->
+    <view class="card">
+      <view class="card-title">
+        <text>选择取证类型</text>
+      </view>
+      <view class="segmented">
+        <view
+          class="seg-item {{form.type === 'propaganda' ? 'active' : ''}}"
+          data-value="propaganda"
+          bindtap="onSwitchType"
+        >宣传取证</view>
+        <view
+          class="seg-item {{form.type === 'handling' ? 'active' : ''}}"
+          data-value="handling"
+          bindtap="onSwitchType"
+        >办理取证</view>
+        <view
+          class="seg-item {{form.type === 'violation' ? 'active' : ''}}"
+          data-value="violation"
+          bindtap="onSwitchType"
+        >违规取证</view>
+      </view>
+    </view>
+
+    <!-- 信息填写（融合为一块，标题随类型变化） -->
+    <view class="card">
+      <view class="card-title">
+        <text wx:if="{{form.type === 'propaganda'}}">宣传取证信息填写</text>
+        <text wx:elif="{{form.type === 'handling'}}">办理取证信息填写</text>
+        <text wx:elif="{{form.type === 'violation'}}">违规取证信息填写</text>
+      </view>
+
+      <!-- 公共：取证时间 -->
+      <view class="field field--row {{errors.collectedAt ? 'error' : ''}}" id="f-collectedAt">
+        <view class="label">
+          <text>取证时间</text>
+          <text class="req">*</text>
+        </view>
+        <view class="select {{form.collectedAt ? '' : 'placeholder'}}" bindtap="openPicker">
+          <text class="select-value">{{form.collectedAt || '请选择取证时间'}}</text>
+          <view class="arrow ic ic-chevron-down"></view>
+        </view>
+        <view class="err-msg" wx:if="{{errors.collectedAt}}">{{errors.collectedAt}}</view>
+      </view>
+
+      <!-- ===== 宣传取证 ===== -->
+      <block wx:if="{{form.type === 'propaganda'}}">
+        <view class="field field--row {{errors.category ? 'error' : ''}}" id="f-category">
+          <view class="label">
+            <text>类别</text>
+            <text class="req">*</text>
+          </view>
+          <view class="select {{form.category ? '' : 'placeholder'}}" bindtap="openCategorySheet">
+            <text class="select-value">{{form.category === '__custom__' ? (form.categoryCustom || '请选择或填写类别') : (form.category || '请选择类别（也可自行填写）')}}</text>
+            <view class="arrow ic ic-chevron-down"></view>
+          </view>
+          <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            wx:if="{{form.category === '__custom__'}}"
+            class="input input--inline"
+            value="{{form.categoryCustom}}"
+            maxlength="32"
+            placeholder="请自行填写类别"
+            placeholder-class="input-placeholder"
+            data-field="categoryCustom"
+            bindinput="onInput"
+          />
+          <view class="err-msg" wx:if="{{errors.category}}">{{errors.category}}</view>
+        </view>
+
+        <view class="field {{errors.location ? 'error' : ''}}" id="f-location">
+          <view class="label">
+            <text>取证点</text>
+            <text class="req">*</text>
+          </view>
+          <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            class="input"
+            value="{{form.location}}"
+            maxlength="100"
+            placeholder="请填写取证地点"
+            placeholder-class="input-placeholder"
+            data-field="location"
+            bindinput="onInput"
+          />
+          <view class="hint">示例：XXX地点发现LT低价号卡宣传，内容39元/月=300分钟通话+450G流量（300G省内，150G全国）</view>
+          <view class="err-msg" wx:if="{{errors.location}}">{{errors.location}}</view>
+        </view>
+      </block>
+
+      <!-- ===== 办理取证 ===== -->
+      <block wx:if="{{form.type === 'handling'}}">
+        <view class="field field--row {{errors.reportedFrom ? 'error' : ''}}" id="f-reportedFrom">
+          <view class="label"><text>举报对象</text><text class="req">*</text></view>
+          <view class="select {{form.reportedFrom ? '' : 'placeholder'}}" bindtap="openFromSheet">
+            <text class="select-value">{{form.reportedFrom || '请选择（DX/LT）'}}</text>
+            <view class="arrow ic ic-chevron-down"></view>
+          </view>
+          <view class="err-msg" wx:if="{{errors.reportedFrom}}">{{errors.reportedFrom}}</view>
+        </view>
+
+        <view class="field field--row {{errors.reportType ? 'error' : ''}}" id="f-reportType">
+          <view class="label"><text>举报类型</text><text class="req">*</text></view>
+          <view class="select {{form.reportType ? '' : 'placeholder'}}" bindtap="openReportTypeSheet">
+            <text class="select-value">{{form.reportType === '__custom__' ? (form.reportTypeCustom || '请选择或填写举报类型') : (form.reportType || '请选择（也可自行填写）')}}</text>
+            <view class="arrow ic ic-chevron-down"></view>
+          </view>
+          <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            wx:if="{{form.reportType === '__custom__'}}"
+            class="input input--inline"
+            value="{{form.reportTypeCustom}}"
+            maxlength="32"
+            placeholder="请自行填写举报类型"
+            placeholder-class="input-placeholder"
+            data-field="reportTypeCustom"
+            bindinput="onInput"
+          />
+          <view class="err-msg" wx:if="{{errors.reportType}}">{{errors.reportType}}</view>
+        </view>
+
+        <view class="field field--row {{errors.appealNumber ? 'error' : ''}}" id="f-appealNumber">
+          <view class="label"><text>申诉号码</text><text class="req">*</text></view>
+          <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            class="input"
+            value="{{form.appealNumber}}"
+            maxlength="32"
+            placeholder="请输入申诉号码"
+            placeholder-class="input-placeholder"
+            data-field="appealNumber"
+            bindinput="onInput"
+          />
+          <view class="err-msg" wx:if="{{errors.appealNumber}}">{{errors.appealNumber}}</view>
+        </view>
+
+        <view class="field {{errors.reportProblem ? 'error' : ''}}" id="f-reportProblem">
+          <view class="label"><text>举报问题</text><text class="req">*</text></view>
+          <view class="textarea-wrap">
+            <textarea disabled="{{submitting || submittedRecord || !accessAllowed}}"
+              class="input textarea"
+              value="{{form.reportProblem}}"
+              maxlength="500"
+              placeholder="请描述举报问题"
+              placeholder-class="input-placeholder"
+              cursor-spacing="24"
+              show-confirm-bar="{{false}}"
+              data-field="reportProblem"
+              bindinput="onInput"
+            ></textarea>
+            <text class="counter">{{counters.reportProblem || form.reportProblem.length}}/500</text>
+          </view>
+          <view class="err-msg" wx:if="{{errors.reportProblem}}">{{errors.reportProblem}}</view>
+        </view>
+
+        <view class="field {{errors.evidencePoint ? 'error' : ''}}" id="f-evidencePoint">
+          <view class="label"><text>证据要点</text><text class="req">*</text></view>
+          <view class="textarea-wrap">
+            <textarea disabled="{{submitting || submittedRecord || !accessAllowed}}"
+              class="input textarea"
+              value="{{form.evidencePoint}}"
+              maxlength="500"
+              placeholder="请描述证据要点"
+              placeholder-class="input-placeholder"
+              cursor-spacing="24"
+              show-confirm-bar="{{false}}"
+              data-field="evidencePoint"
+              bindinput="onInput"
+            ></textarea>
+            <text class="counter">{{counters.evidencePoint || form.evidencePoint.length}}/500</text>
+          </view>
+          <view class="err-msg" wx:if="{{errors.evidencePoint}}">{{errors.evidencePoint}}</view>
+        </view>
+
+        <view class="field">
+          <view class="label"><text>相关条例</text><text class="opt">选填</text></view>
+          <view class="select {{relatedClauseArr.length ? '' : 'placeholder'}}" bindtap="openClauseSheet">
+            <text class="select-value">{{relatedClauseArr.length ? '已选择 ' + relatedClauseArr.length + ' 条（点击修改）' : '点此选择相关条例（可多选）'}}</text>
+            <view class="arrow ic ic-chevron-down"></view>
+          </view>
+          <view class="clause-result" wx:if="{{relatedClauseArr.length}}">
+            <view class="clause-result__item" wx:for="{{relatedClauseArr}}" wx:key="index">
+              <view class="clause-result__badge">{{index + 1}}</view>
+              <text class="clause-result__text">{{item}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- ===== 违规取证 ===== -->
+      <block wx:if="{{form.type === 'violation'}}">
+        <view class="field field--row {{errors.reportedFrom ? 'error' : ''}}" id="f-reportedFrom">
+          <view class="label"><text>举报对象</text><text class="req">*</text></view>
+          <view class="select {{form.reportedFrom ? '' : 'placeholder'}}" bindtap="openFromSheet">
+            <text class="select-value">{{form.reportedFrom || '请选择（DX/LT）'}}</text>
+            <view class="arrow ic ic-chevron-down"></view>
+          </view>
+          <view class="err-msg" wx:if="{{errors.reportedFrom}}">{{errors.reportedFrom}}</view>
+        </view>
+
+        <view class="field field--row {{errors.reportType ? 'error' : ''}}" id="f-reportType">
+          <view class="label"><text>举报类型</text><text class="req">*</text></view>
+          <view class="select {{form.reportType ? '' : 'placeholder'}}" bindtap="openReportTypeSheet">
+            <text class="select-value">{{form.reportType === '__custom__' ? (form.reportTypeCustom || '请选择或填写举报类型') : (form.reportType || '请选择（也可自行填写）')}}</text>
+            <view class="arrow ic ic-chevron-down"></view>
+          </view>
+          <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            wx:if="{{form.reportType === '__custom__'}}"
+            class="input input--inline"
+            value="{{form.reportTypeCustom}}"
+            maxlength="32"
+            placeholder="请自行填写举报类型"
+            placeholder-class="input-placeholder"
+            data-field="reportTypeCustom"
+            bindinput="onInput"
+          />
+          <view class="err-msg" wx:if="{{errors.reportType}}">{{errors.reportType}}</view>
+        </view>
+
+        <view class="field field--row {{errors.appealNumber ? 'error' : ''}}" id="f-appealNumber">
+          <view class="label"><text>申诉号码</text><text class="req">*</text></view>
+          <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            class="input"
+            value="{{form.appealNumber}}"
+            maxlength="32"
+            placeholder="请输入申诉号码"
+            placeholder-class="input-placeholder"
+            data-field="appealNumber"
+            bindinput="onInput"
+          />
+          <view class="err-msg" wx:if="{{errors.appealNumber}}">{{errors.appealNumber}}</view>
+        </view>
+
+        <view class="field {{errors.reportProblem ? 'error' : ''}}" id="f-reportProblem">
+          <view class="label"><text>举报问题</text><text class="req">*</text></view>
+          <view class="textarea-wrap">
+            <textarea disabled="{{submitting || submittedRecord || !accessAllowed}}"
+              class="input textarea"
+              value="{{form.reportProblem}}"
+              maxlength="500"
+              placeholder="请描述举报问题"
+              placeholder-class="input-placeholder"
+              cursor-spacing="24"
+              show-confirm-bar="{{false}}"
+              data-field="reportProblem"
+              bindinput="onInput"
+            ></textarea>
+            <text class="counter">{{counters.reportProblem || form.reportProblem.length}}/500</text>
+          </view>
+          <view class="err-msg" wx:if="{{errors.reportProblem}}">{{errors.reportProblem}}</view>
+        </view>
+
+        <view class="field {{errors.evidencePoint ? 'error' : ''}}" id="f-evidencePoint">
+          <view class="label"><text>证据要点</text><text class="req">*</text></view>
+          <view class="textarea-wrap">
+            <textarea disabled="{{submitting || submittedRecord || !accessAllowed}}"
+              class="input textarea"
+              value="{{form.evidencePoint}}"
+              maxlength="500"
+              placeholder="请描述证据要点"
+              placeholder-class="input-placeholder"
+              cursor-spacing="24"
+              show-confirm-bar="{{false}}"
+              data-field="evidencePoint"
+              bindinput="onInput"
+            ></textarea>
+            <text class="counter">{{counters.evidencePoint || form.evidencePoint.length}}/500</text>
+          </view>
+          <view class="err-msg" wx:if="{{errors.evidencePoint}}">{{errors.evidencePoint}}</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 凭证附件 -->
+    <view class="card card--attachments" id="f-attachments">
+      <view class="card-title">
+        <text>凭证附件</text>
+      </view>
+
+      <view class="attachment-body">
+      <view class="tip">
+        <text wx:if="{{form.type === 'propaganda'}}">宣传取证仅支持照片；图片 ≤5 张（单张 ≤10MB）</text>
+        <text wx:else>凭证支持图片和视频；图片 ≤5 张、视频 ≤500MB；总数 ≤5 个</text>
+      </view>
+
+      <view class="upload-actions">
+        <button disabled="{{submitting || submittedRecord || !accessAllowed}}" class="upload-btn" bindtap="onCamera">
+          <view class="upload-btn__icon ic ic-camera"></view>
+          <text>拍照添加</text>
+        </button>
+        <button disabled="{{submitting || submittedRecord || !accessAllowed}}" class="upload-btn" bindtap="onAlbum">
+          <view class="upload-btn__icon ic ic-album"></view>
+          <text>相册选择</text>
+        </button>
+        <button wx:if="{{form.type === 'handling' || form.type === 'violation'}}" disabled="{{submitting || submittedRecord || !accessAllowed}}" class="upload-btn" bindtap="onVideo">
+          <view class="upload-btn__icon video-add-icon">▶</view>
+          <text>添加视频</text>
+        </button>
+      </view>
+
+      <view class="thumbs" wx:if="{{attachments.length}}">
+        <view class="thumb" wx:for="{{attachments}}" wx:key="id">
+          <image wx:if="{{item.type === 'image'}}" data-list="attachments" data-id="{{item.id}}" bindtap="onPreview" class="thumb__img" src="{{item.remote.preview_url || item.cover || item.localPath}}" binderror="onMediaError" mode="aspectFill"></image>
+          <video wx:else class="thumb__video" src="{{item.remote.preview_url || item.localPath}}" poster="{{item.cover}}" data-list="attachments" data-id="{{item.id}}" binderror="onMediaError" controls />
+          <view class="collection-upload-state" wx:if="{{item.status === 'uploading' || item.status === 'failed'}}">{{item.status === 'uploading' ? item.progress + '%' : '上传失败，提交时重试'}}</view>
+          <view wx:if="{{!submittedRecord}}" class="thumb__del" data-id="{{item.id}}" catchtap="onRemove">×</view>
+        </view>
+      </view>
+
+      <view class="empty" wx:if="{{!attachments.length}}">暂无凭证，请添加{{form.type === 'propaganda' ? '照片' : '照片或视频'}}</view>
+      <view class="err-msg" wx:if="{{errors.attachments}}">{{errors.attachments}}</view>
+      </view>
+    </view>
+    <view class="form-actions">
+      <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting || !accessAllowed}}" bindtap="onSubmit">
+        <text>{{submitting ? '提交中' : (submittedRecord ? '查看回执' : '提交')}}</text>
+      </button>
+    </view>
+    <view class="page_text">
+      <text>本页面由全业务 </text><text class="page_text__name">赵启伦</text><text> 提供。</text>
+    </view>
+  </scroll-view>
+
+  <!-- 通用弹层组件 -->
+  <action-sheet visible="{{fromSheetVisible}}" title="选择举报对象" options="{{fromOptions}}" current="{{form.reportedFrom}}" bind:pick="onFromPick" bind:close="closeFromSheet" />
+  <action-sheet visible="{{categorySheetVisible}}" title="选择类别" options="{{categoryOptions}}" bind:pick="onCategoryPick" bind:close="closeCategorySheet" />
+  <action-sheet visible="{{reportTypeSheetVisible}}" title="选择举报类型" options="{{reportTypeOptions}}" bind:pick="onReportTypePick" bind:close="closeReportTypeSheet" />
+
+  <!-- 相关条例多选弹层 -->
+  <view wx:if="{{clauseSheetVisible}}" class="sheet-mask" bindtap="closeClauseSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">选择相关条例（可多选）</view>
+      <scroll-view class="sheet-body" scroll-y enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{clauses}}"
+          wx:key="index"
+          class="clause-item {{item.checked ? 'active' : ''}}"
+          data-index="{{index}}"
+          bindtap="toggleClause"
+        >
+          <view class="clause-check {{item.checked ? 'checked' : ''}}">
+            <view wx:if="{{item.checked}}" class="clause-check__inner"></view>
+          </view>
+          <text class="clause-text">{{item.text}}</text>
+        </view>
+      </scroll-view>
+      <view class="sheet-tip">已选 {{clauseCount}} 条</view>
+      <view class="sheet-actions">
+        <button class="sheet-btn sheet-btn--ghost" bindtap="closeClauseSheet">取消</button>
+        <button class="sheet-btn" bindtap="confirmClause">确定</button>
+      </view>
+    </view>
+  </view>
+
+  <date-time-picker visible="{{pickerVisible}}" value="{{form.collectedAt}}" bind:confirm="onTimeConfirm" bind:cancel="closePicker" />
+
+  <receipt-modal
+    visible="{{receipt.visible}}"
+    title="提交成功"
+    subtitle="回执编号"
+    receipt-no="{{receipt.no}}"
+    time="{{receipt.time}}"
+    primary-text="继续填报"
+    secondary-text="返回"
+    bind:primary="onContinue"
+    bind:secondary="onCloseReceipt"
+  />
+</view>

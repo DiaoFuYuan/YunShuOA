@@ -1,0 +1,303 @@
+<view class="form-main">
+  <!-- ── 号码信息 Section ── -->
+  <view class="form-section">
+    <view class="section-title"><text>号码信息</text></view>
+    <view class="qjgl-field-group">
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>本网号码</text><text class="required">*</text>
+        </view>
+        <input
+          class="qjgl-input" type="number" maxlength="11"
+          placeholder="请输入本网手机号"
+          value="{{formData.local_number}}"
+          bindinput="onInputChange" data-key="local_number"
+        />
+        <text wx:if="{{localNumberDuplicate}}" class="phone-duplicate-hint">该号码已存在</text>
+      </view>
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>异网号码</text><text class="required">*</text>
+        </view>
+        <input
+          class="qjgl-input" type="number" maxlength="11"
+          placeholder="请输入异网手机号"
+          value="{{formData.remote_number}}"
+          bindinput="onInputChange" data-key="remote_number"
+        />
+        <text wx:if="{{remoteNumberDuplicate}}" class="phone-duplicate-hint">该号码已存在</text>
+      </view>
+      <view class="qjgl-field qjgl-field--stack">
+        <view class="qjgl-field__label">
+          <text>异网归属</text><text class="required">*</text>
+        </view>
+        <radio-group class="carrier-group" bindchange="onCarrierChange">
+          <label
+            class="carrier-item {{formData.remote_attribution === item ? 'carrier-item--active' : ''}}"
+            wx:for="{{carrierOptions}}" wx:key="item"
+          >
+            <radio value="{{item}}" checked="{{formData.remote_attribution === item}}" color="#198aff" />
+            <image class="carrier-item__icon" src="{{carrierIcons[item]}}" mode="aspectFit" />
+            <text>{{item}}</text>
+          </label>
+        </radio-group>
+      </view>
+    </view>
+  </view>
+
+  <!-- ── 客户信息 Section ── -->
+  <view class="form-section">
+    <view class="section-title"><text>客户信息</text></view>
+    <view class="qjgl-field-group">
+      <!-- 办理主体 -->
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>办理主体</text><text class="required">*</text>
+        </view>
+        <input
+          class="qjgl-input" placeholder="当前登录用户"
+          value="{{formData.handling_entity}}"
+          disabled
+        />
+      </view>
+
+      <!-- 客户身份证 -->
+      <view class="photo-checkin-field">
+        <view class="photo-checkin-head">
+          <view class="photo-checkin-label">
+            <text>客户身份证</text><text class="required">*</text>
+          </view>
+          <text wx:if="{{!formData.id_card_image_temp_path}}" class="photo-checkin-placeholder">未上传</text>
+          <view wx:elif="{{idCardStatus === 'ready'}}" class="id-card-start-btn" catchtap="startRecognize">
+            <t-icon name="scan" size="32rpx" color="#198aff" />
+            <text>开始识别</text>
+          </view>
+        </view>
+        <view class="photo-checkin-value id-card-upload-area">
+          <!-- 空闲：显示占位图 -->
+          <view wx:if="{{!formData.id_card_image_temp_path}}" class="id-card-placeholder" bindtap="chooseIdCardImage">
+            <image class="id-card-placeholder__img" src="/pages/app/sc/QJGL/img/sfz.png" mode="aspectFit" />
+            <view class="id-card-placeholder__overlay">
+              <t-icon name="add" size="48rpx" color="#198aff" />
+              <text class="id-card-placeholder__text">点击上传身份证</text>
+            </view>
+          </view>
+          <!-- 已选图：显示预览 + 状态覆盖层 -->
+          <view wx:else class="id-card-preview">
+            <image class="id-card-preview__img" src="{{formData.id_card_image_temp_path}}" mode="aspectFit" />
+            <!-- 等待识别 -->
+            <view wx:if="{{idCardStatus === 'ready'}}" class="id-card-preview__overlay id-card-preview__overlay--dim"></view>
+            <!-- 识别中 -->
+            <view wx:elif="{{idCardStatus === 'recognizing'}}" class="id-card-preview__overlay id-card-preview__overlay--loading">
+              <t-icon name="loading" size="48rpx" color="#ffffff" class="id-card-spin" />
+              <text class="id-card-placeholder__text">识别中，请稍等...</text>
+            </view>
+            <!-- 识别失败 -->
+            <view wx:elif="{{idCardStatus === 'failed'}}" class="id-card-preview__overlay id-card-preview__overlay--failed" catchtap="startRecognize">
+              <t-icon name="close-circle" size="48rpx" color="#ffffff" />
+              <text class="id-card-placeholder__text">识别失败，点击重试</text>
+            </view>
+            <!-- 删除按钮（识别完成后显示） -->
+            <view wx:if="{{idCardStatus !== 'recognizing'}}" class="id-card-preview__delete" catchtap="removeIdCardImage">
+              <t-icon name="close" size="24rpx" color="#ffffff" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>客户姓名</text><text class="required">*</text>
+        </view>
+        <input
+          class="qjgl-input" placeholder="请输入客户姓名"
+          value="{{formData.customer_name}}"
+          bindinput="onInputChange" data-key="customer_name"
+        />
+      </view>
+
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>身份证号</text><text class="required">*</text>
+        </view>
+        <input
+          class="qjgl-input" type="idcard" maxlength="18"
+          placeholder="请输入18位身份证号"
+          value="{{formData.id_number}}"
+          bindinput="onInputChange" data-key="id_number"
+        />
+      </view>
+
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>住址</text><text class="required">*</text>
+        </view>
+        <input
+          class="qjgl-input"
+          placeholder="请输入住址"
+          value="{{formData.address}}"
+          bindinput="onInputChange" data-key="address"
+        />
+      </view>
+
+      <view class="qjgl-field">
+        <view class="qjgl-field__label">
+          <text>性别</text><text class="required">*</text>
+        </view>
+        <picker
+          class="qjgl-picker"
+          mode="selector"
+          range="{{genderOptions}}"
+          value="{{genderPickerIndex}}"
+          bindchange="onGenderPickerChange"
+          bindtap="onGenderPickerTap"
+        >
+          <view class="qjgl-picker__value {{formData.gender ? '' : 'is-placeholder'}}">
+            <text>{{formData.gender || '请选择性别'}}</text>
+            <t-icon name="chevron-down" size="30rpx" color="#a76f78" />
+          </view>
+        </picker>
+      </view>
+
+      <view class="qjgl-field">
+        <view class="qjgl-field__label ckxs-field__label--muted">
+          <text>民族</text>
+        </view>
+        <input
+          class="qjgl-input" placeholder="请输入民族"
+          value="{{formData.ethnicity}}"
+          bindinput="onInputChange" data-key="ethnicity"
+        />
+      </view>
+      <view class="qjgl-field qjgl-field--intention">
+        <view class="qjgl-field__label">
+          <text>客户意向</text><text class="required">*</text>
+        </view>
+        <checkbox-group class="intention-group" bindchange="onIntentionChange">
+          <label class="intention-item {{formData.customer_intention === '高' ? 'intention-item--active intention-item--high' : ''}}">
+            <checkbox value="高" checked="{{formData.customer_intention === '高'}}" color="#198aff" />
+            <text>高</text>
+          </label>
+          <label class="intention-item {{formData.customer_intention === '中' ? 'intention-item--active intention-item--mid' : ''}}">
+            <checkbox value="中" checked="{{formData.customer_intention === '中'}}" color="#198aff" />
+            <text>中</text>
+          </label>
+          <label class="intention-item {{formData.customer_intention === '低' ? 'intention-item--active intention-item--low' : ''}}">
+            <checkbox value="低" checked="{{formData.customer_intention === '低'}}" color="#198aff" />
+            <text>低</text>
+          </label>
+        </checkbox-group>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title"><text>打标资源</text></view>
+    <view class="qjgl-field-group resource-fields">
+      <view class="qjgl-field">
+        <view class="qjgl-field__label"><text>一级科目</text></view>
+        <picker class="qjgl-picker" mode="selector" range="{{resourceSubjects}}" range-key="name" bindchange="onResourcePrimaryChange">
+          <view class="qjgl-picker__value {{formData.resourcePrimary ? '' : 'is-placeholder'}}">
+            <text>{{formData.resourcePrimary || '请选择一级科目'}}</text>
+            <t-icon name="chevron-down" size="30rpx" />
+          </view>
+        </picker>
+      </view>
+      <view class="qjgl-field" wx:if="{{formData.resourcePrimary}}">
+        <view class="qjgl-field__label"><text>二级科目</text></view>
+        <picker class="qjgl-picker" mode="selector" range="{{secondarySubjects}}" range-key="name" bindchange="onResourceSecondaryChange">
+          <view class="qjgl-picker__value {{formData.resourceSecondary ? '' : 'is-placeholder'}}">
+            <text>{{formData.resourceSecondary || '请选择二级科目'}}</text>
+            <t-icon name="chevron-down" size="30rpx" />
+          </view>
+        </picker>
+      </view>
+      <view class="qjgl-field" wx:if="{{formData.resourcePrimary}}">
+        <view class="qjgl-field__label"><text>目标库</text></view>
+        <view class="qjgl-picker__value {{formData.resourceTertiary ? '' : 'is-placeholder'}}">
+          <text>{{formData.resourceTertiary || '请先选择二级科目'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ── 现场资料 Section ── -->
+  <view class="form-section">
+    <view class="section-title"><text>现场资料</text></view>
+    <view class="qjgl-field-group">
+      <view class="photo-checkin-field">
+        <view class="photo-checkin-head">
+          <view class="photo-checkin-label"><text>上传A/B的APP视频</text></view>
+          <text class="photo-checkin-placeholder">{{formData.video_temp_path ? '已选择' : returnedEditor && detailRecord.video_path ? '沿用原视频' : '未上传'}}</text>
+        </view>
+        <view class="photo-checkin-value {{formData.video_temp_path ? 'photo-checkin-value--has-video' : ''}}">
+          <block wx:if="{{!formData.video_temp_path}}">
+            <button
+              class="photo-checkin-add qjgl-video-add"
+              bindtap="chooseVideo"
+              aria-label="添加视频"
+              hover-class="qjgl-video-add--pressed"
+              disabled="{{submitting || uploading}}"
+            >
+              <t-icon name="camera" size="46rpx" color="var(--main-color)" aria-hidden="{{true}}" />
+            </button>
+            <view class="photo-checkin-tip">
+              <text class="photo-checkin-tip__title">选择或录制视频</text>
+              <text class="photo-checkin-tip__desc">注意：视频最大500MB，上传规范见示例</text>
+              <button class="qjgl-video-example" bindtap="showVideoUploadExample">查看上传示例</button>
+            </view>
+          </block>
+          <view wx:else class="photo-checkin-preview photo-checkin-preview--video-full" bindtap="previewVideo">
+            <image
+              wx:if="{{formData.video_thumb_path}}"
+              class="photo-checkin-preview__image photo-checkin-preview__image--video-cover"
+              src="{{formData.video_thumb_path}}" mode="aspectFill"
+            />
+            <view wx:else class="photo-checkin-video-thumb">
+              <view class="photo-checkin-video-thumb__cover">
+                <view class="photo-checkin-video-thumb__play">
+                  <t-icon name="play-circle" size="58rpx" color="#ffffff" />
+                </view>
+              </view>
+              <view class="photo-checkin-video-thumb__meta">
+                <text class="photo-checkin-video-thumb__title">现场视频</text>
+                <text class="photo-checkin-video-thumb__desc">{{formData.video_name || '点击预览视频'}}</text>
+              </view>
+            </view>
+            <view wx:if="{{formData.video_thumb_path}}" class="photo-checkin-preview__play-badge">
+              <t-icon name="play-circle" size="54rpx" color="#ffffff" />
+            </view>
+            <view wx:if="{{!submitting && !uploading}}" class="photo-checkin-preview__delete" catchtap="removeVideo">
+              <t-icon name="close" size="24rpx" color="#ffffff" />
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{formData.video_temp_path}}" class="qjgl-video-example-row">
+          <button class="qjgl-video-example" bindtap="showVideoUploadExample">查看上传示例</button>
+        </view>
+      </view>
+
+      <!-- 补充信息 -->
+      <view class="textarea-block">
+        <view class="textarea-block__label">补充信息</view>
+        <textarea
+          class="qjgl-textarea" placeholder="如有补充信息，请输入"
+          value="{{formData.supplementary_info}}"
+          bindinput="onInputChange" data-key="supplementary_info"
+          maxlength="500"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- Submit -->
+  <view class="submit-footer">
+    <button
+      class="submit-btn" bindtap="handleSubmit"
+      loading="{{saving || editUploading || submitting || uploading || localNumberChecking || remoteNumberChecking}}"
+      disabled="{{saving || editUploading || submitting || uploading || localNumberChecking || remoteNumberChecking || localNumberDuplicate || remoteNumberDuplicate}}"
+    >
+      {{localNumberChecking || remoteNumberChecking ? '号码查重中...' : uploading || editUploading ? uploadStatus : saving || submitting ? '正在提交…' : returnedEditor ? '重新提交' : '提交报备'}}
+    </button>
+  </view>
+</view>

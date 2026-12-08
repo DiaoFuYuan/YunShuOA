@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "存量运营",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

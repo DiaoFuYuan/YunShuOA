@@ -1,0 +1,988 @@
+.sjxs-redirect {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #edf5ff 0%, #f7fbff 18%, #f4f6fa 100%);
+}
+
+.sjxs-redirect__text {
+  font-size: 28rpx;
+  color: #607089;
+}
+
+/** 1. 页面头部样式 */
+.form-header {
+  margin: 24rpx 24rpx 16rpx;
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  border: 1rpx solid rgba(162, 195, 234, 0.55);
+  box-shadow: 0 16rpx 36rpx rgba(15, 85, 173, 0.08);
+}
+
+.form-header__top {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #0f2746;
+  letter-spacing: 1rpx;
+}
+
+.subtitle {
+  font-size: 24rpx;
+  color: #607089;
+  display: flex;
+  align-items: center;
+  line-height: 1.7;
+}
+
+.form-header__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-header__action {
+  flex-shrink: 0;
+  height: 64rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(25, 138, 255, 0.2);
+  color: #198aff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.form-header__record {
+  width: 100%;
+  padding: 18rpx 20rpx;
+  border-radius: 18rpx;
+  background: rgba(25, 138, 255, 0.08);
+}
+
+.form-header__record-label {
+  display: block;
+  font-size: 22rpx;
+  color: #6b7a90;
+}
+
+.form-header__record-value {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  color: #0f2746;
+  font-weight: 600;
+}
+
+/** 2. 表单主体样式 */
+.form-main {
+  padding: 16rpx 24rpx;
+}
+
+.form-section {
+  background-color: #ffffff;
+  margin-bottom: 24rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+  padding: 32rpx 32rpx 16rpx;
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #198aff;
+  letter-spacing: 1rpx;
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #f8f9fa;
+  margin-bottom: 8rpx;
+}
+
+.section-title::before {
+  content: "";
+  background-color: #198aff;
+  width: 8rpx;
+  height: 32rpx;
+  margin-right: 16rpx;
+  border-radius: 4rpx;
+  padding-top: 0;
+}
+
+/** 3. 覆盖 TDesign 组件样式 */
+.custom-cell,
+.custom-input,
+.custom-picker {
+  --td-cell-font-size: 28rpx;
+  --td-input-font-size: 28rpx;
+  --td-cell-title-color: #323233;
+  --td-input-label-color: #323233;
+  --td-input-label-max-width: 320rpx;
+  --td-cell-title-width: 320rpx;
+  --td-cell-note-color: #969799;
+  --td-input-text-color: #323233;
+  --td-input-placeholder-color: #c8c9cc;
+  --td-input-disabled-color: #969799;
+  --td-cell-description-color: #969799;
+  --td-cell-horizontal-padding: 32rpx;
+  --td-input-horizontal-padding: 32rpx;
+  --td-cell-vertical-padding: 24rpx;
+  --td-input-vertical-padding: 24rpx;
+}
+
+.custom-cell::after,
+.custom-input::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 32rpx !important;
+  right: 32rpx !important;
+  height: 1px;
+  background-color: #f0f0f0;
+  display: block !important;
+  z-index: 1;
+}
+
+.custom-input.t-input,
+.custom-input .t-input {
+  padding: 24rpx 32rpx !important;
+}
+
+.custom-cell .t-cell__title,
+.custom-input .t-input__label {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+  min-width: 320rpx !important;
+  max-width: 320rpx !important;
+  flex: none !important;
+}
+
+.custom-input .t-input__label:not(:empty) {
+  font-size: 28rpx !important;
+  font-weight: bold !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  word-wrap: normal !important;
+}
+
+.custom-cell .t-cell__title-text {
+  font-size: 28rpx !important;
+  font-weight: bold !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+
+/** 4. 文本域与复选框特殊处理 */
+.textarea-cell {
+  padding: 12rpx 32rpx;
+  background-color: #ffffff;
+}
+
+.checkbox-container {
+  padding: 24rpx 32rpx;
+  background-color: #ffffff;
+}
+
+.checkbox-content {
+  padding: 20rpx 24rpx;
+  background-color: #f7f8fa; /* 浅灰色背景 */
+  border-radius: 12rpx;
+  border: 1rpx solid #ebedf0;
+}
+
+.checkbox-label--sub {
+  margin-top: 20rpx;
+}
+
+.operator-editing {
+  margin-left: 12rpx;
+  font-size: 24rpx;
+  color: #969799;
+  font-weight: normal;
+}
+
+.operator-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+}
+
+.operator-tab {
+  height: 72rpx;
+  border-radius: 36rpx;
+  border: 1rpx solid #ebedf0;
+  background-color: #f7f8fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.operator-tab__text {
+  font-size: 26rpx;
+  color: #646566;
+}
+
+.operator-tab--active {
+  border-color: #198aff;
+  background-color: #f0f7ff;
+}
+
+.operator-tab--active .operator-tab__text {
+  color: #198aff;
+  font-weight: bold;
+}
+
+.operator-hint {
+  padding: 20rpx 24rpx;
+  background-color: #f7f8fa;
+  border-radius: 12rpx;
+  border: 1rpx solid #ebedf0;
+  color: #969799;
+  font-size: 28rpx;
+  text-align: center;
+}
+
+.operator-summary {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  background-color: #f7f8fa;
+  border-radius: 12rpx;
+  border: 1rpx solid #ebedf0;
+}
+
+.operator-summary__item {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.6;
+  font-size: 26rpx;
+  color: #323233;
+}
+
+.operator-summary__item + .operator-summary__item {
+  margin-top: 12rpx;
+}
+
+.operator-summary__name {
+  color: #198aff;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.operator-summary__value {
+  flex: 1;
+  color: #646566;
+}
+
+.operator-detail-group {
+  margin-top: 20rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  border: 1rpx solid #ebedf0;
+}
+
+.textarea-label, .checkbox-label {
+  font-size: 28rpx !important;
+  color: #323233 !important;
+  margin-bottom: 24rpx;
+  font-weight: bold !important;
+  text-align: left !important;
+  display: flex;
+  align-items: center;
+}
+
+.title-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+  display: block;
+  background-color: #198aff; /* 这里设置图标的颜色 */
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.opportunity-list {
+  padding: 0 24rpx;
+}
+
+.opportunity-card {
+  margin-bottom: 24rpx;
+  padding: 24rpx 24rpx 20rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(229, 231, 235, 0.95);
+  box-shadow: 0 4rpx 10rpx rgba(15, 23, 42, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card:active {
+  transform: scale(0.99);
+  box-shadow: 0 2rpx 6rpx rgba(16, 38, 73, 0.06);
+}
+
+.opportunity-card--active {
+  border-color: rgba(25, 138, 255, 0.5);
+  box-shadow: 0 10rpx 22rpx rgba(25, 138, 255, 0.14);
+}
+
+.opportunity-card--closed {
+  opacity: 0.82;
+}
+
+.opportunity-ribbon-wrapper {
+  width: 170rpx;
+  height: 170rpx;
+  overflow: hidden;
+  position: absolute;
+  top: -6rpx;
+  right: -6rpx;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.opportunity-ribbon {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  transform: rotate(45deg);
+  position: relative;
+  padding: 14rpx 0;
+  left: -10rpx;
+  top: 30rpx;
+  width: 240rpx;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+.opportunity-ribbon--open {
+  background: #fb923c;
+  box-shadow: 0 4rpx 8rpx rgba(251, 146, 60, 0.3);
+}
+
+.opportunity-ribbon--closed {
+  background: #10b981;
+  box-shadow: 0 4rpx 8rpx rgba(16, 185, 129, 0.3);
+}
+
+.opportunity-card__header {
+  margin-bottom: 8rpx;
+  padding-right: 104rpx;
+}
+
+.opportunity-card__header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.opportunity-card__identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.opportunity-card__reporter {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.2;
+}
+
+.opportunity-card__title {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #4b5563;
+  line-height: 1.5;
+  padding-right: 12rpx;
+}
+
+.opportunity-scene-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 12rpx;
+  border-radius: 8rpx;
+  background: #eef4ff;
+  color: #5f8fff;
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.opportunity-scene-badge__icon {
+  margin-right: 6rpx;
+  color: #5f8fff;
+}
+
+.opportunity-card__body {
+  margin-top: 8rpx;
+}
+
+.opportunity-card__summary {
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #b5bdca;
+  font-weight: 400;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.opportunity-card__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(229, 231, 235, 0.7);
+}
+
+.opportunity-chip {
+  max-width: 100%;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: rgba(95, 143, 255, 0.1);
+  color: #5f8fff;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.opportunity-chip--subtle {
+  background: #f5f7fb;
+  color: #6b7280;
+}
+
+.opportunity-card__footer {
+  margin-top: 8rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(229, 231, 235, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.opportunity-card__footer-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.opportunity-card__time-icon {
+  color: #9ca3af;
+  margin-right: 8rpx;
+  flex-shrink: 0;
+}
+
+.opportunity-card__time {
+  font-size: 22rpx;
+  color: #9ca3af;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.opportunity-type-badge {
+  max-width: 220rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 8rpx;
+  background: rgba(95, 143, 255, 0.12);
+  color: #4f83ff;
+  font-size: 22rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.opportunity-card__footer-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.opportunity-amount {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.opportunity-amount__label {
+  font-size: 22rpx;
+  color: #7a8aa2;
+}
+
+.opportunity-amount__value {
+  font-size: 24rpx;
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.opportunity-card__action-circle {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: rgba(95, 143, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 720rpx) {
+  .opportunity-card__footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .opportunity-card__footer-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+.opportunity-empty {
+  margin-top: 24rpx;
+  padding: 80rpx 40rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx dashed rgba(188, 201, 220, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.opportunity-loading {
+  margin-top: 24rpx;
+  padding: 64rpx 40rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx dashed rgba(188, 201, 220, 0.9);
+  text-align: center;
+}
+
+.opportunity-loading__text {
+  font-size: 28rpx;
+  color: #5f6f87;
+}
+
+.opportunity-empty__title {
+  margin-top: 20rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #22324a;
+}
+
+.opportunity-empty__desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6d7a8d;
+}
+
+.section-toolbar {
+  padding: 0 32rpx 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.section-toolbar__desc {
+  flex: 1;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6d7a8d;
+}
+
+.section-toolbar__action {
+  flex-shrink: 0;
+  min-width: 152rpx;
+  height: 64rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(25, 138, 255, 0.18);
+  background: #f3f8ff;
+  color: #198aff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.product-list {
+  padding: 0 24rpx 24rpx;
+}
+
+.product-item {
+  display: flex;
+  align-items: stretch;
+  gap: 16rpx;
+}
+
+.product-item + .product-item {
+  margin-top: 20rpx;
+}
+
+.product-item__index {
+  width: 56rpx;
+  flex-shrink: 0;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, #198aff 0%, #54a7ff 100%);
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-item__body {
+  flex: 1;
+  border-radius: 18rpx;
+  overflow: hidden;
+  border: 1rpx solid #edf1f7;
+  background: #ffffff;
+}
+
+.product-item__remove {
+  width: 72rpx;
+  flex-shrink: 0;
+  border-radius: 18rpx;
+  background: #fff4f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-empty {
+  padding: 44rpx 32rpx;
+  border-radius: 20rpx;
+  border: 1rpx dashed #cad4e2;
+  background: #fbfdff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.product-empty__title {
+  margin-top: 18rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #203049;
+}
+
+.product-empty__desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #6d7a8d;
+}
+
+@media (max-width: 480px) {
+  .mode-overview__head,
+  .section-toolbar,
+  .opportunity-card__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-header__top {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .mode-overview__action,
+  .section-toolbar__action {
+    width: 100%;
+  }
+
+  .mode-overview__actions {
+    width: 100%;
+  }
+
+  .mode-overview__icon-action {
+    width: 68rpx;
+    flex-shrink: 0;
+  }
+
+  .form-header__action {
+    width: auto;
+    min-width: 164rpx;
+  }
+
+  .opportunity-card__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-overview__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12rpx;
+  }
+
+  .overview-stat {
+    padding: 18rpx 12rpx;
+    border-radius: 18rpx;
+  }
+
+  .overview-stat__value {
+    font-size: 38rpx;
+  }
+
+  .overview-stat__label {
+    font-size: 20rpx;
+  }
+
+  .product-item {
+    flex-direction: column;
+  }
+
+  .product-item__index,
+  .product-item__remove {
+    width: 100%;
+    height: 72rpx;
+  }
+}
+
+.custom-textarea {
+  --td-textarea-background-color: #f9f9f9 !important;
+  --td-textarea-font-size: 28rpx !important;
+  --td-textarea-text-color: #323233 !important;
+  --td-textarea-placeholder-color: #c8c9cc !important;
+  border-radius: 12rpx !important;
+  border: 1rpx solid #eeeeee !important;
+  padding: 24rpx !important;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/** 一行三列网格布局 */
+.grid-3-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 20rpx;
+  column-gap: 0;
+  width: 100%;
+}
+
+/** 一行四列网格布局 */
+.grid-4-columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 16rpx;
+  column-gap: 0;
+  width: 100%;
+}
+
+.custom-checkbox {
+  --td-checkbox-font-size: 28rpx;
+  --td-checkbox-icon-color: #198aff;
+}
+
+/** 强制 checkbox 内部布局为垂直/紧凑，并处理文字过长情况 */
+.grid-3-columns .custom-checkbox,
+.grid-4-columns .custom-checkbox {
+  margin-right: 0 !important;
+  padding: 8rpx 0 !important;
+  border: none !important;
+  --td-checkbox-icon-size: 32rpx;
+}
+
+.grid-3-columns .custom-checkbox::after,
+.grid-4-columns .custom-checkbox::after {
+  display: none !important;
+}
+
+.grid-3-columns .t-checkbox,
+.grid-4-columns .t-checkbox {
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  width: 100% !important;
+  min-height: 48rpx !important;
+  height: 48rpx !important;
+  background: transparent !important;
+}
+
+.grid-3-columns .custom-checkbox:nth-child(3n + 1) .t-checkbox {
+  justify-content: flex-start !important;
+}
+
+.grid-3-columns .custom-checkbox:nth-child(3n) .t-checkbox {
+  justify-content: flex-end !important;
+}
+
+.grid-4-columns .custom-checkbox:nth-child(4n + 1) .t-checkbox {
+  justify-content: flex-start !important;
+}
+
+.grid-4-columns .custom-checkbox:nth-child(4n) .t-checkbox {
+  justify-content: flex-end !important;
+}
+
+.grid-3-columns .t-checkbox__container,
+.grid-4-columns .t-checkbox__container {
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.grid-3-columns .t-checkbox__icon,
+.grid-4-columns .t-checkbox__icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  width: 32rpx !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+  transform: translateY(-4rpx) !important;
+}
+
+.grid-3-columns .t-checkbox__content,
+.grid-4-columns .t-checkbox__content {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
+  margin-left: 4rpx !important;
+  overflow: visible !important;
+  flex: 1 !important;
+}
+
+.grid-3-columns .t-checkbox__label,
+.grid-4-columns .t-checkbox__label {
+  font-size: 28rpx !important;
+  line-height: 48rpx !important;
+  display: flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.grid-3-columns .t-checkbox__title,
+.grid-4-columns .t-checkbox__title {
+  font-size: 28rpx !important;
+  line-height: 48rpx !important;
+  height: 48rpx !important;
+  display: flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: initial !important;
+}
+
+/** 5. 操作按钮样式 */
+.submit-footer {
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  margin-bottom: 40rpx;
+}
+
+.submit-btn {
+  background-color: #198aff;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 500;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 12rpx;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+/** 6. 搜索弹窗样式 */
+.search-popup {
+  background-color: #ffffff;
+  border-top-left-radius: 24rpx;
+  border-top-right-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+}
+
+.search-header {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.search-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #323233;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.search-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 400rpx;
+  max-height: 60vh;
+}
+
+.search-empty {
+  padding: 100rpx 0;
+  text-align: center;
+  color: #969799;
+  font-size: 28rpx;
+}
+
+.search-footer {
+  padding: 32rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: #666;
+  border-top: 1rpx solid #f0f0f0;
+  background-color: #f8f8f8;
+}
+
+.selected-item {
+  --td-cell-title-color: #0052d9 !important;
+  background-color: #f0f7ff !important;
+}

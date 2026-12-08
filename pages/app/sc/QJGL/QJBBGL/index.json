@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "弃降报备管理",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

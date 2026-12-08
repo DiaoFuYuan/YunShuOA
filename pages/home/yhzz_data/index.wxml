@@ -1,0 +1,273 @@
+<nav-bar title="隐患整治分析" background="#ffffff" color="#000000" back="{{true}}" useHeroicons="{{true}}"></nav-bar>
+
+<view class="container" style="padding-top: {{navBarHeight}}px;">
+  <!-- Tab Bar -->
+  <view class="tab-bar">
+    <view class="tab-items">
+      <view 
+        class="tab-item {{currentTab === index ? 'active' : ''}}" 
+        wx:for="{{tabs}}" 
+        wx:key="key"
+        bindtap="onTabChange"
+        data-index="{{index}}"
+      >
+        <hero-icon class="tab-icon" name="{{item.icon}}" size="36rpx" color="{{currentTab === index ? '#4080FF' : '#64748b'}}" />
+        <text>{{item.title}}</text>
+        <view class="tab-indicator" wx:if="{{currentTab === index}}"></view>
+      </view>
+    </view>
+    <view class="date-filter" wx:if="{{currentTab === 0 || currentTab === 2}}">
+      <picker mode="date" value="{{filterStartDate}}" bindchange="onStartDateChange">
+        <view class="date-field {{filterStartDate ? 'has-value' : ''}}">
+          <hero-icon name="calendar" size="32rpx" color="#64748b" style="margin-right: 8rpx;" />
+          <text>{{filterStartDate || '开始日期'}}</text>
+        </view>
+      </picker>
+      <view class="date-separator">至</view>
+      <picker mode="date" value="{{filterEndDate}}" bindchange="onEndDateChange">
+        <view class="date-field {{filterEndDate ? 'has-value' : ''}}">
+          <hero-icon name="calendar" size="32rpx" color="#64748b" style="margin-right: 8rpx;" />
+          <text>{{filterEndDate || '截止日期'}}</text>
+        </view>
+      </picker>
+      <view class="date-reset" bindtap="onResetDateFilter">重置</view>
+    </view>
+  </view>
+
+
+  <!-- Compass Table Section -->
+  <view class="section-container" wx:if="{{currentTab === 0}}">
+    <!-- Charts (Moved from Tab 2) -->
+    <view class="section-header">
+      <text class="section-title">隐患整治情况</text>
+    </view>
+    <view class="chart-section glass-section">
+        <view class="chart-container">
+          <!-- Conic Gradient for Donut Chart - Supporting 3 segments -->
+        <view class="donut-chart" style="background: conic-gradient(#4080FF 0% {{pieStop1}}%, #FF9500 {{pieStop1}}% {{pieStop2}}%, #10B981 {{pieStop2}}% 100%);">
+          <view class="center-hole">
+            <view class="center-label">隐患总量</view>
+            <view class="center-value">{{total}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Stats List Section -->
+    <view class="stats-container">
+      <view class="stat-item glass-card card-blue" bindtap="onStatClick" data-tab="2">
+        <view class="stat-left">
+          <view class="icon-box">
+            <hero-icon class="stat-icon" name="task-checked" size="28rpx" color="#4080FF" />
+          </view>
+          <text class="label">整治中</text>
+        </view>
+        <text class="value">{{accepted}}</text>
+      </view>
+
+      <view class="stat-item glass-card card-orange" bindtap="onStatClick" data-tab="1">
+        <view class="stat-left">
+          <view class="icon-box">
+            <hero-icon class="stat-icon" name="time" size="28rpx" color="#FF9500" />
+          </view>
+          <text class="label">待接单</text>
+        </view>
+        <text class="value">{{unaccepted}}</text>
+      </view>
+
+      <view class="stat-item glass-card card-green" bindtap="onStatClick" data-tab="3">
+        <view class="stat-left">
+          <view class="icon-box">
+            <hero-icon class="stat-icon" name="check-circle" size="28rpx" color="#10B981" />
+          </view>
+          <text class="label">已闭环</text>
+        </view>
+        <text class="value">{{closed}}</text>
+      </view>
+    </view>
+
+    <view class="section-header">
+      <text class="section-title">隐患整治罗盘表</text>
+    </view>
+    <view class="table-container glass-section">
+      <view class="table-header">
+        <view class="th col-1">责任区域</view>
+        <view class="th col-2">隐患 / 闭环 / 高风险</view>
+        <view class="th col-3">闭环率</view>
+      </view>
+      <view class="table-body">
+        <view class="tr {{index % 2 === 1 ? 'alternate-row' : ''}}" wx:for="{{regionStats}}" wx:key="name">
+          <view class="td col-1 name-text">{{item.name}}</view>
+          <view class="td col-2 stats-cell">
+            <view class="stats-row">
+              <text class="stats-label">隐患:</text>
+              <text class="stats-value">{{item.total}}</text>
+              <text class="stats-label ml-20">已闭环:</text>
+              <text class="stats-value">{{item.closed}}</text>
+            </view>
+            <view class="stats-row mt-1">
+              <text class="stats-label overdue-label">高风险:</text>
+              <text class="stats-value overdue-value">{{item.overdue}}</text>
+            </view>
+          </view>
+          <view class="td col-3 rate-text {{item.rateClass}}">{{item.completionRate}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Calendar Section -->
+  <view class="section-container" wx:if="{{currentTab === 1}}">
+    <view class="section-header">
+      <text class="section-title">隐患台历</text>
+    </view>
+    <view class="region-grid">
+      <view
+        class="region-card glass-card {{item.bgClass}}"
+        wx:for="{{regionCards}}"
+        wx:key="key"
+      >
+        <view class="region-info">
+          <text class="region-name">{{item.name}}</text>
+          <text class="region-count">{{item.count}}</text>
+        </view>
+        <image class="region-icon" src="{{item.icon}}" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="calendar-section glass-section">
+      <view class="calendar-header">
+        <view class="nav-arrow" bindtap="handlePrevMonth">
+          <hero-icon name="chevron-left" size="32rpx" color="#64748b" />
+        </view>
+        <view class="calendar-title-group">
+          <hero-icon name="calendar" size="32rpx" color="#1e293b" style="margin-right: 12rpx;" />
+          <text class="calendar-title">{{currentMonthStr}}</text>
+        </view>
+        <view class="nav-arrow" bindtap="handleNextMonth">
+          <hero-icon name="chevron-right" size="32rpx" color="#64748b" />
+        </view>
+      </view>
+      
+      <view class="week-header">
+        <view class="week-day" wx:for="{{weekDays}}" wx:key="*this">{{item}}</view>
+      </view>
+      
+      <view class="calendar-grid">
+        <view class="day-cell {{item.empty ? 'empty' : ''}} cal-heat-{{item.heatLevel}} {{item.isToday ? 'today' : ''}}" 
+              wx:for="{{calendarDays}}" 
+              wx:key="index">
+          <text class="day-number" wx:if="{{!item.empty}}">{{item.day}}</text>
+          <text class="day-count" wx:if="{{!item.empty && item.count > 0}}">+{{item.count}}</text>
+          <view class="today-dot" wx:if="{{item.isToday}}"></view>
+        </view>
+      </view>
+
+      <view class="calendar-legend">
+        <text class="calendar-legend-label">少</text>
+        <view class="calendar-legend-levels">
+          <view class="calendar-legend-block cal-heat-0"></view>
+          <view class="calendar-legend-block cal-heat-1"></view>
+          <view class="calendar-legend-block cal-heat-2"></view>
+          <view class="calendar-legend-block cal-heat-3"></view>
+          <view class="calendar-legend-block cal-heat-4"></view>
+        </view>
+        <text class="calendar-legend-label">多</text>
+      </view>
+    </view>
+
+    <view class="section-header">
+      <text class="section-title">隐患类型概览</text>
+    </view>
+    <view class="product-overview glass-section">
+      <view class="overview-legend">
+        <view class="legend-item">
+          <view class="legend-dot legend-standard"></view>
+          <text class="legend-text">连接件/端口</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot legend-it"></view>
+          <text class="legend-text">光缆</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot legend-ct"></view>
+          <text class="legend-text">客户端/设备</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot legend-ict"></view>
+          <text class="legend-text">其他/不明</text>
+        </view>
+      </view>
+
+      <view class="overview-list">
+        <view class="overview-row" wx:for="{{regionCategoryStats}}" wx:key="name">
+          <view class="overview-header">
+            <text class="overview-title">{{item.name}}</text>
+            <text class="overview-total">总计: {{item.totalText}}</text>
+          </view>
+          <view class="overview-bar">
+            <view class="overview-segment segment-standard" style="width: {{item.standardPercent}}%">
+              <text class="segment-text" wx:if="{{item.standardPercent > 0}}">{{item.standardPercent}}%</text>
+            </view>
+            <view class="overview-segment segment-it" style="width: {{item.itPercent}}%">
+              <text class="segment-text" wx:if="{{item.itPercent > 0}}">{{item.itPercent}}%</text>
+            </view>
+            <view class="overview-segment segment-ct" style="width: {{item.ctPercent}}%">
+              <text class="segment-text" wx:if="{{item.ctPercent > 0}}">{{item.ctPercent}}%</text>
+            </view>
+            <view class="overview-segment segment-ict" style="width: {{item.ictPercent}}%">
+              <text class="segment-text segment-text-dark" wx:if="{{item.ictPercent > 0}}">{{item.ictPercent}}%</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="overview-axis">
+        <text class="axis-label">0%</text>
+        <text class="axis-label">25%</text>
+        <text class="axis-label">50%</text>
+        <text class="axis-label">75%</text>
+        <text class="axis-label">100%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Personnel Ranking Section -->
+  <view class="section-container" wx:if="{{currentTab === 2}}">
+    <view class="section-header ranking-section-header">
+      <text class="section-title">整治人员排名</text>
+      <text class="ranking-view-all">查看全部</text>
+    </view>
+    <view class="ranking-list">
+      <view class="ranking-cards">
+        <view class="ranking-card" wx:for="{{personStats}}" wx:key="name" hover-class="ranking-card-hover" hover-stay-time="100">
+          <view class="ranking-avatar">
+            <hero-icon name="user-circle" size="60rpx" color="{{item.iconColor}}" />
+            <view class="ranking-rank-badge {{item.rankBadgeClass}}">{{item.rank}}</view>
+          </view>
+          <view class="ranking-card-main">
+            <view class="ranking-card-top">
+              <view class="ranking-name-score">
+                <text class="ranking-name">{{item.name}}</text>
+                <view class="ranking-score">
+                  <text class="ranking-score-label">闭环量 </text>
+                  <text class="ranking-score-value">{{item.closed}}</text>
+                </view>
+              </view>
+              <view class="ranking-rate">
+                <text class="ranking-rate-label">闭环率</text>
+                <text class="ranking-rate-value">{{item.completionRate}}</text>
+              </view>
+            </view>
+            <view class="ranking-progress">
+              <view class="ranking-progress-track">
+                <view class="ranking-progress-fill" style="width: {{item.completionRateNumber}}%;"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="empty-state" wx:if="{{personStats.length === 0}}">
+          <text>暂无数据</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,149 @@
+<view class="page">
+  <custom-header title="蓝军收集" showAvatar="{{false}}" bind:back="onNavBack" />
+  <scroll-view
+    class="screen"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-into-view="{{scrollInto}}"
+    scroll-with-animation
+  >
+    <view class="collection-access" wx:if="{{!accessAllowed}}" role="status">
+      <text>{{checkingAccess ? '正在验证应用权限…' : accessMessage}}</text>
+      <button wx:if="{{!checkingAccess}}" bindtap="onRetryAccess">重新验证</button>
+    </view>
+    <!-- 蓝军信息填写 -->
+    <view class="card">
+      <view class="card-title">
+        <text>蓝军信息填写</text>
+      </view>
+
+      <view class="field field--row {{errors.infoType ? 'error' : ''}}" id="f-infoType">
+        <view class="label">
+          <text>信息类型</text>
+          <text class="req">*</text>
+        </view>
+        <view class="select {{form.infoType ? '' : 'placeholder'}}" bindtap="openTypeSheet">
+          <text class="select-value">{{form.infoType || '请选择信息类型'}}</text>
+          <view class="arrow ic ic-chevron-down"></view>
+        </view>
+        <view class="err-msg" wx:if="{{errors.infoType}}">{{errors.infoType}}</view>
+      </view>
+
+      <view class="field field--row {{errors.infoName ? 'error' : ''}}" id="f-infoName">
+        <view class="label">
+          <text>信息名称</text>
+          <text class="req">*</text>
+        </view>
+        <input disabled="{{submitting || submittedRecord || !accessAllowed}}"
+          class="input"
+          value="{{form.infoName}}"
+          maxlength="100"
+          placeholder="请输入信息名称"
+          placeholder-class="input-placeholder"
+          data-field="infoName"
+          bindinput="onInput"
+        />
+        <view class="err-msg" wx:if="{{errors.infoName}}">{{errors.infoName}}</view>
+      </view>
+
+      <view class="field {{errors.infoBrief ? 'error' : ''}}" id="f-infoBrief">
+        <view class="label">
+          <text>信息简述</text>
+          <text class="req">*</text>
+        </view>
+        <view class="textarea-wrap">
+          <textarea disabled="{{submitting || submittedRecord || !accessAllowed}}"
+            class="input textarea textarea--lg"
+            value="{{form.infoBrief}}"
+            maxlength="1000"
+            placeholder="请简述信息内容"
+            placeholder-class="input-placeholder"
+            cursor-spacing="24"
+            show-confirm-bar="{{false}}"
+            data-field="infoBrief"
+            bindinput="onInput"
+          ></textarea>
+          <text class="counter {{counters.infoBrief > 850 ? 'warn' : ''}}">{{counters.infoBrief}}/1000</text>
+        </view>
+        <view class="err-msg" wx:if="{{errors.infoBrief}}">{{errors.infoBrief}}</view>
+      </view>
+    </view>
+
+    <!-- 信息附件 -->
+    <view class="card card--attachments" id="f-attachments">
+      <view class="card-title">
+        <text>信息附件</text>
+      </view>
+
+      <view class="attachment-body">
+      <view class="tip">支持截图和普通文件，<text class="tip__strong">不支持视频</text>；截图 ≤9 张（单张 ≤10MB），文件 ≤5 个（单个 ≤20MB），总数 ≤10 个</view>
+
+      <view class="upload-actions">
+        <button disabled="{{submitting || submittedRecord || !accessAllowed}}" class="upload-btn" bindtap="onScreenshot">
+          <view class="upload-btn__icon ic ic-album"></view>
+          <text>添加截图</text>
+        </button>
+        <button disabled="{{submitting || submittedRecord || !accessAllowed}}" class="upload-btn" bindtap="onFile">
+          <view class="upload-btn__icon ic ic-file"></view>
+          <text>添加文件</text>
+        </button>
+      </view>
+
+      <view class="attachment-grid" wx:if="{{photos.length || files.length}}">
+        <view class="thumb" wx:for="{{photos}}" wx:key="id">
+          <image data-list="photos" data-id="{{item.id}}" bindtap="onPreview" class="thumb__img" src="{{item.remote.preview_url || item.cover || item.localPath}}" binderror="onMediaError" mode="aspectFill"></image>
+          <view class="collection-upload-state" wx:if="{{item.status === 'uploading' || item.status === 'failed'}}">{{item.status === 'uploading' ? item.progress + '%' : '上传失败，提交时重试'}}</view>
+          <view wx:if="{{!submittedRecord}}" class="thumb__del" data-id="{{item.id}}" catchtap="onRemovePhoto">×</view>
+        </view>
+        <view
+          class="thumb attachment-file"
+          wx:for="{{files}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onPreview" data-list="files"
+        >
+          <view class="attachment-file__body">
+            <view class="attachment-file__type">{{item.ext || 'FILE'}}</view>
+            <view class="attachment-file__name">{{item.name}}</view>
+            <view class="attachment-file__size">{{item.sizeText}}</view>
+          </view>
+          <view class="collection-upload-state" wx:if="{{item.status === 'uploading' || item.status === 'failed'}}">{{item.status === 'uploading' ? item.progress + '%' : '上传失败，提交时重试'}}</view>
+          <view wx:if="{{!submittedRecord}}" class="thumb__del" data-id="{{item.id}}" catchtap="onRemoveFile">×</view>
+        </view>
+      </view>
+
+      <view class="empty" wx:if="{{!photos.length && !files.length}}">暂无附件，可添加截图或文件</view>
+      </view>
+    </view>
+    <view class="form-actions">
+      <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting || !accessAllowed}}" bindtap="onSubmit">
+        <text>{{submitting ? '提交中' : (submittedRecord ? '查看回执' : '提交')}}</text>
+      </button>
+    </view>
+    <view class="page_text">
+      <text>本页面由全业务 </text><text class="page_text__name">赵启伦</text><text> 提供。</text>
+    </view>
+  </scroll-view>
+
+  <action-sheet
+    visible="{{sheetVisible}}"
+    title="选择信息类型"
+    options="{{typeOptions}}"
+    current="{{form.infoType}}"
+    bind:pick="onTypePick"
+    bind:close="closeTypeSheet"
+  />
+
+  <receipt-modal
+    visible="{{receipt.visible}}"
+    title="提交成功"
+    subtitle="回执编号"
+    receipt-no="{{receipt.no}}"
+    time="{{receipt.time}}"
+    primary-text="继续填写"
+    secondary-text="返回"
+    bind:primary="onContinue"
+    bind:secondary="onCloseReceipt"
+  />
+</view>

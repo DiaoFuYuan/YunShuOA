@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "系统设置",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index"
+  }
+}

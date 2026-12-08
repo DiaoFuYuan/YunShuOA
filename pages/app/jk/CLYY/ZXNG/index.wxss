@@ -1,0 +1,328 @@
+.container {
+  min-height: 100vh;
+  padding: 0 0 calc(48rpx + env(safe-area-inset-bottom));
+  background: #f6f8fb;
+}
+
+/* ========== 1. 顶部控件区：搜索栏 + Tab ========== */
+.zxng-top-controls {
+  margin-bottom: 16rpx;
+  background: #ffffff;
+  padding: 20rpx 24rpx 0;
+  border-bottom: 1rpx solid #eef2f7;
+}
+
+.zxng-top-controls__search-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+}
+
+.zxng-top-controls__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.zxng-search-panel {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  border-radius: 38rpx;
+  background: #f4f6f8;
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  border: 1rpx solid transparent;
+  transition: all 0.2s ease;
+}
+
+.zxng-search-panel:focus-within {
+  background: #ffffff;
+  border-color: #198aff;
+  box-shadow: 0 0 0 4rpx rgba(25, 138, 255, 0.1);
+}
+
+.zxng-search-panel__icon {
+  color: #9ca3af;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.zxng-search-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: #1f2937;
+  height: 100%;
+}
+
+.zxng-search-placeholder {
+  color: #9ca3af;
+}
+
+.zxng-search-clear {
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.zxng-search-clear--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zxng-tabs {
+  display: flex;
+  align-items: center;
+  gap: 36rpx;
+  min-width: max-content;
+}
+
+.zxng-tab {
+  position: relative;
+  padding: 14rpx 0 18rpx;
+  font-size: 30rpx;
+  color: #6b7280;
+  font-weight: 500;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  transition: all 0.2s ease;
+}
+
+.zxng-tab__label {
+  line-height: 1.4;
+}
+
+.zxng-tab__count {
+  min-width: 34rpx;
+  height: 34rpx;
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 22rpx;
+  line-height: 34rpx;
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.zxng-tab--active {
+  color: #198aff;
+  font-weight: 700;
+}
+
+.zxng-tab--active .zxng-tab__count {
+  background: #e8f3ff;
+  color: #198aff;
+}
+
+.zxng-tab--active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36rpx;
+  height: 5rpx;
+  background: #198aff;
+  border-radius: 4rpx;
+}
+
+/* ========== 2. 列表 ========== */
+.zxng-list {
+  padding: 0 24rpx;
+}
+
+.zxng-loading {
+  margin-top: 24rpx;
+  padding: 64rpx 40rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx dashed rgba(188, 201, 220, 0.9);
+  text-align: center;
+}
+
+.zxng-loading__text {
+  font-size: 28rpx;
+  color: #5f6f87;
+}
+
+.zxng-card {
+  margin-bottom: 24rpx;
+  padding: 28rpx 32rpx 26rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1rpx solid #e2eaf5;
+  box-shadow: 0 10rpx 28rpx rgba(31, 65, 114, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.zxng-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6rpx;
+  height: 100%;
+  background: #198aff;
+}
+
+.glass-card:active {
+  transform: translateY(2rpx) scale(0.995);
+  box-shadow: 0 5rpx 16rpx rgba(31, 65, 114, 0.08);
+}
+
+.zxng-status-badge {
+  position: absolute;
+  top: 24rpx;
+  right: 28rpx;
+  min-width: 96rpx;
+  height: 38rpx;
+  padding: 2rpx 16rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  line-height: 1;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.zxng-status-badge--pending {
+  color: #c55a12;
+  background: #fff7ed;
+  border: 1rpx solid #fed7aa;
+}
+
+.zxng-status-badge--signed {
+  color: #0f8b63;
+  background: #ecfdf3;
+  border: 1rpx solid #bbf7d0;
+}
+
+.zxng-status-badge--rejected {
+  color: #b42318;
+  background: #fff1f2;
+  border: 1rpx solid #fecdd3;
+}
+
+/* 专线号码 */
+.zxng-card__line-number {
+  padding-right: 130rpx;
+  font-size: 33rpx;
+  line-height: 1.0;
+  color: #1c5cbb;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family:'Times New Roman', Times, serif
+}
+
+/* 集团名称 */
+.zxng-card__group-name {
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  line-height: 1.4;
+  color: #353434;
+  font-weight: 800;
+  letter-spacing: 0;
+  padding-right: 10rpx;
+  word-break: break-all;
+}
+
+/* 资费名称 */
+.zxng-card__tariff-name {
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  line-height: 1.5;
+  color: #616b7e;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+/* 辅助信息 */
+.zxng-card__meta {
+  margin-top: 14rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #e8eef6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.zxng-card__meta-item {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: #6b7a90;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zxng-card__meta-item--type {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.zxng-card__meta-item--code {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.zxng-card__meta-item--amount {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.zxng-card__meta-arrow {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+/* 空态 */
+.zxng-empty {
+  margin-top: 24rpx;
+  padding: 80rpx 40rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx dashed rgba(188, 201, 220, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.zxng-empty__title {
+  margin-top: 20rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #22324a;
+}
+
+.zxng-empty__desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6d7a8d;
+}

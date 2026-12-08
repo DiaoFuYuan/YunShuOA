@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "主题切换",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index"
+  }
+}

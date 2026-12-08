@@ -1,0 +1,114 @@
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #ffffff;
+  color: #000000;
+  z-index: 1000;
+  box-sizing: content-box;
+}
+
+.global-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.global-watermark-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.global-watermark-item {
+  position: absolute;
+}
+
+.global-watermark-text {
+  width: 340rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-style: italic;
+  color: #0f172a; /* 使用实色，透明度完全由 JS 动态控制 */
+  white-space: nowrap;
+}
+
+.nav-bar-content {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-bar-picker {
+  flex-shrink: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.nav-bar-title {
+  font-size: 17px;
+  font-weight: 500;
+  max-width: 99%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.nav-bar-title-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.nav-bar-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-bar-title-arrow {
+  font-size: 12px;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.nav-back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 1;
+}
+
+.nav-right {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 1;
+}
+
+.back-icon {
+  width: 24px;
+  height: 24px;
+  opacity: 0.5;
+}
+
+.back-icon.white {
+  filter: brightness(0) invert(1);
+  opacity: 1;
+}

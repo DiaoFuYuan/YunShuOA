@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "弃降管理",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "file-viewer": "/pages/common/file-viewer/index",
+    "visit-history": "/components/visit-history/index"
+  }
+}

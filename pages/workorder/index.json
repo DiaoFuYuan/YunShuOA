@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "common-search": "/components/search/index",
+    "visit-history": "/components/visit-history/index"
+  },
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true
+}

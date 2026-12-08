@@ -1,0 +1,18 @@
+<view class="sheet {{visible ? 'show' : ''}}">
+  <view class="sheet__mask" bindtap="onClose" catchtouchmove="noop"></view>
+  <view class="sheet__panel" catchtouchmove="noop">
+    <view class="sheet__handle"></view>
+    <view class="sheet__title">{{title}}</view>
+    <scroll-view class="sheet__list" scroll-y>
+      <view
+        class="sheet__option {{item.value === current ? 'active' : ''}}"
+        wx:for="{{options}}"
+        wx:key="value"
+        data-value="{{item.value}}"
+        data-label="{{item.label}}"
+        bindtap="onPick"
+      >{{item.label}}</view>
+    </scroll-view>
+    <view class="sheet__cancel" bindtap="onClose">取消</view>
+  </view>
+</view>

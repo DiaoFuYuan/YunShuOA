@@ -1,0 +1,5 @@
+<view class="navigation-loading" role="status">
+  <text>{{returnReady ? '已返回微信' : '正在打开地图…'}}</text>
+  <text wx:if="{{error}}" class="navigation-loading__error">{{error}}</text>
+  <button wx:if="{{returnReady}}" bindtap="returnToMap">返回任务地图</button>
+</view>

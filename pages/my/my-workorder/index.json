@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "我的工单",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index"
+  }
+}

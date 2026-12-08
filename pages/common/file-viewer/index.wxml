@@ -1,0 +1,43 @@
+<view wx:if="{{visible}}" class="fv-overlay">
+  <!-- Header -->
+  <view class="fv-header">
+    <text class="fv-header__title">{{fileName || '文件查看'}}</text>
+    <view class="fv-header__close" bindtap="onClose">
+      <hero-icon name="close" size="32rpx" color="#64748b" />
+    </view>
+  </view>
+
+  <!-- Loading -->
+  <view wx:if="{{loading}}" class="fv-loading">
+    <text>文件加载中...</text>
+  </view>
+
+  <!-- Error -->
+  <view wx:elif="{{error && !viewerType}}" class="fv-error">
+    <hero-icon name="error-circle" size="64rpx" color="#e34d59" />
+    <text class="fv-error__text">{{error}}</text>
+    <button class="fv-retry-btn" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <!-- Image Viewer -->
+  <view wx:elif="{{viewerType === 'image'}}" class="fv-image-wrap">
+    <image
+      class="fv-image"
+      src="{{localPath}}"
+      mode="widthFix"
+      bindtap="onPreviewImage"
+    />
+    <text class="fv-image-hint">点击图片可放大查看</text>
+  </view>
+
+  <!-- Text Viewer -->
+  <scroll-view wx:elif="{{viewerType === 'text'}}" scroll-y class="fv-text-scroll">
+    <text class="fv-text-content" user-select="{{true}}">{{textContent}}</text>
+  </scroll-view>
+
+  <!-- Office / Fallback -->
+  <view wx:elif="{{viewerType === 'office'}}" class="fv-office">
+    <hero-icon name="file-paste" size="80rpx" color="#94a3b8" />
+    <text class="fv-office__text">{{error || '预览中...'}}</text>
+  </view>
+</view>

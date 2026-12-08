@@ -1,0 +1,50 @@
+<nav-bar title="通知详情" background="#ffffff" color="#333333" back="{{true}}" useHeroicons="{{true}}"></nav-bar>
+
+<view class="container theme-{{theme}}">
+  <view class="notice-detail" wx:if="{{notice}}">
+    <view class="detail-header">
+      <view class="type-badge {{notice.type === '2' ? 'announcement' : 'notification'}}">
+        {{notice.type === '2' ? '公告' : '通知'}}
+      </view>
+      <view class="title">{{notice.title}}</view>
+      <view class="meta-info">
+        <view class="meta-item">
+          <image class="meta-icon" src="/static/heroicons/24/outline/calendar-days-94a3b8.svg" mode="aspectFit" />
+          <text>{{notice.time}}</text>
+        </view>
+        <view class="meta-item">
+          <image class="meta-icon" src="/static/heroicons/24/outline/user-94a3b8.svg" mode="aspectFit" />
+          <text>{{notice.author}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="detail-content">
+      <rich-text nodes="{{notice.content}}"></rich-text>
+    </view>
+    
+    <view class="detail-footer" wx:if="{{notice.files && notice.files.length > 0}}">
+      <view class="footer-title">
+        <view class="title-line"></view>
+        <text>附件下载</text>
+      </view>
+      <view class="file-list">
+        <view class="file-item" wx:for="{{notice.files}}" wx:key="index" bindtap="downloadFile" data-url="{{item.url}}">
+          <view class="file-icon-box">
+            <image class="file-icon" src="/static/heroicons/24/outline/document-text-4080ff.svg" mode="aspectFit"></image>
+          </view>
+          <view class="file-info">
+            <text class="file-name">{{item.name}}</text>
+            <text class="file-size" wx:if="{{item.size}}">{{item.size}}</text>
+          </view>
+          <image class="download-btn" src="/static/heroicons/24/outline/arrow-down-tray-94a3b8.svg" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading-box" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>正在加载...</text>
+  </view>
+</view>

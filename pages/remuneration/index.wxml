@@ -1,0 +1,88 @@
+<nav-bar
+  title="{{currentTitle}}"
+  titleOptions="{{tableOptions}}"
+  titleIndex="{{tableIndex}}"
+  back="{{true}}"
+  useHeroicons="{{true}}"
+  placeholder="{{true}}"
+  bind:titlechange="onTableChange"
+></nav-bar>
+
+<view class="container theme-{{theme}}">
+  <view wx:if="{{loginRequired}}" class="login-required">
+    <text class="login-required-text">登录后可查看酬金数据</text>
+    <view class="login-required-btn" bindtap="goLogin" hover-class="login-required-btn-hover" hover-stay-time="120">去登录</view>
+  </view>
+
+  <view wx:else>
+    <view class="filter-bar">
+      <view class="filter-row">
+        <picker class="filter-picker" mode="selector" range="{{countyOptions}}" value="{{countyIndex}}" bindchange="onCountyPickerChange">
+          <view class="filter-select">
+            <text class="{{countyIndex === 0 ? 'filter-placeholder' : ''}}">{{countyOptions[countyIndex]}}</text>
+            <text class="select-arrow">▼</text>
+          </view>
+        </picker>
+        <input class="filter-input" placeholder="工号" value="{{filters.login_no}}" bindinput="onLoginNoInput" />
+        <input class="filter-input" placeholder="号码" value="{{filters.id_no}}" bindinput="onIdNoInput" />
+      </view>
+      <view class="filter-actions">
+        <view class="filter-summary">
+          <view class="summary-tags">
+            <view wx:if="{{displayFilters.length === 0}}" class="tag ghost">全部</view>
+            <block wx:for="{{displayFilters}}" wx:key="*this">
+              <view class="tag">{{item}}</view>
+            </block>
+            <view wx:if="{{moreFilterCount > 0}}" class="tag ghost">+{{moreFilterCount}}</view>
+          </view>
+          <view class="summary-stats">
+            <text class="stat">{{matchText}}</text>
+            <text class="dot">·</text>
+            <text class="stat">{{loadedText}}</text>
+          </view>
+        </view>
+        <view class="filter-btn-group">
+          <view class="filter-btn primary" bindtap="applyFilters">筛选</view>
+          <view class="filter-btn" bindtap="resetFilters">重置</view>
+        </view>
+      </view>
+    </view>
+    <scroll-view scroll-y="true" class="scroll-view-y" bindscrolltolower="loadMore">
+      <scroll-view scroll-x="true" class="scroll-view-x">
+        <view class="table">
+          <view class="tr header">
+            <view class="th">工号</view>
+            <view class="th">号码</view>
+            <view class="th">{{columnLabels.open_time}}</view>
+            <view class="th">{{columnLabels.chl_name}}</view>
+            <view class="th">{{columnLabels.base_value}}</view>
+            <view class="th">计算比例</view>
+            <view class="th">{{columnLabels.potential_base_reward}}</view>
+            <view class="th">场景</view>
+            <view class="th">区县</view>
+            <view class="th">服务中心</view>
+            <view class="th">渠道类型</view>
+          </view>
+          <block wx:for="{{list}}" wx:key="id">
+            <view class="tr {{index % 2 === 0 ? 'even' : 'odd'}}">
+              <view class="td">{{item.login_no}}</view>
+              <view class="td">{{item.id_no}}</view>
+              <view class="td">{{item.open_time}}</view>
+              <view class="td">{{item.chl_name}}</view>
+              <view class="td">{{item.base_value}}</view>
+              <view class="td">{{item.ratio}}</view>
+              <view class="td highlight">{{item.potential_base_reward}}</view>
+              <view class="td">{{item.flag2}}</view>
+              <view class="td">{{item.county_name}}</view>
+              <view class="td">{{item.org_area_name}}</view>
+              <view class="td">{{item.class_name}}</view>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+      
+      <view wx:if="{{loading}}" class="loading">加载中...</view>
+      <view wx:if="{{!loading && list.length === 0}}" class="empty">暂无数据</view>
+    </scroll-view>
+  </view>
+</view>

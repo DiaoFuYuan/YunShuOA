@@ -1,0 +1,20 @@
+<view class="xtzz-page">
+  <view class="xtzz-native-header" style="height: {{statusBarHeight + navigationBarHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view class="xtzz-native-header__row" style="height: {{navigationBarHeight}}px;">
+      <view class="xtzz-native-header__back" bindtap="handleBack" role="button" aria-label="返回应用页">
+        <image src="/static/heroicons/24/outline/chevron-left-111827.svg" mode="aspectFit" />
+      </view>
+      <text class="xtzz-native-header__title">触客路径导航</text>
+    </view>
+  </view>
+  <web-view class="map-webview" wx:if="{{mapUrl && !loginRequired && !loading}}" src="{{mapUrl}}" bindload="handleMapLoad" binderror="handleMapError" />
+  <view wx:elif="{{loading}}" class="map-loading" role="status" aria-label="正在加载中">
+    <view class="map-loading__spinner" aria-hidden="true"></view>
+    <text>正在加载中</text>
+  </view>
+  <view wx:else class="map-state">
+    <text class="map-state__title">{{loginRequired ? '请先登录' : '暂时无法进入'}}</text>
+    <text class="map-state__description">{{errorMessage || '登录后可查看分派给您的任务点位'}}</text>
+    <button wx:if="{{!loading}}" bindtap="loadMap">{{loginRequired ? '去登录' : '重试'}}</button>
+  </view>
+</view>

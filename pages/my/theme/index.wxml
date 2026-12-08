@@ -1,0 +1,45 @@
+<custom-header title="主题切换" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" backgroundColor="{{darkMode ? '#1C1C1E' : '#F2F2F7'}}" titleColor="{{darkMode ? '#FFFFFF' : '#000000'}}" iconColor="{{darkMode ? '#FFFFFF' : '#000000'}}" backBtnBg="{{darkMode ? '#2C2C2E' : '#FFFFFF'}}" />
+
+<view class="container {{darkMode ? 'dark-mode' : ''}} theme-{{theme}}">
+  <view class="header">
+    <text class="title">选择主题色</text>
+    <text class="subtitle">影响按钮与强调色</text>
+  </view>
+
+  <view class="group">
+    <view 
+      wx:for="{{themes}}" 
+      wx:key="name" 
+      class="item"
+      bindtap="selectTheme"
+      hover-class="item-hover"
+      data-theme="{{item.name}}"
+      aria-role="button"
+      aria-label="{{item.label}}"
+    >
+      <view class="left">
+        <view class="dot" style="background: {{item.color}};"></view>
+        <text class="name">{{item.label}}</text>
+      </view>
+      <view class="right">
+        <icon wx:if="{{theme === item.name}}" type="success_no_circle" size="18" color="{{item.color}}"/>
+      </view>
+    </view>
+  </view>
+
+  <view class="preview">
+    <view class="preview-title">预览效果</view>
+    <view class="preview-card">
+      <view class="preview-header"></view>
+      <view class="preview-body">
+        <view class="preview-line long"></view>
+        <view class="preview-line short"></view>
+        <view class="preview-btn">确定</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="custom-toast" wx:if="{{showToast}}">
+    <text>切换成功</text>
+  </view>
+</view>

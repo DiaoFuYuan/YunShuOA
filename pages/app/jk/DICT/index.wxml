@@ -1,0 +1,191 @@
+<custom-header title="一键支撑" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="container theme-{{theme}}">
+  <view class="content">
+    <!-- 2. 页面头部：展示核心标题与导语 -->
+    <view class="form-header">
+      <text class="title">中小微政企“一键支撑”</text>
+      <view class="subtitle">
+        <text>请如实填写业务支撑需求信息</text>
+      </view>
+    </view>
+
+    <!-- 3. 表单主体区域 -->
+    <view class="form-main">
+      <!-- 基础信息模块 -->
+      <view class="form-section">
+        <view class="section-title">基础信息</view>
+        <t-cell-group class="card-group">
+          <t-input
+            label="姓名"
+            value="{{formData.about_name}}"
+            align="right"
+            disabled
+            class="custom-input"
+          />
+          <t-cell
+            title="日期"
+            note="{{formData.record_date || '请选择'}}"
+            arrow
+            class="custom-cell"
+            bind:click="onDatePickerClick"
+          />
+          <t-cell
+            title="市/区县"
+            note="{{formData.city_district || '请选择'}}"
+            data-key="city_district"
+            arrow
+            class="custom-cell"
+            bind:click="onPickerClick"
+          />
+          <t-cell
+            title="客户类别"
+            note="{{formData.customer_category || '请选择'}}"
+            data-key="customer_category"
+            arrow
+            class="custom-cell"
+            bind:click="onPickerClick"
+          />
+          <t-cell
+            title="需求类别"
+            note="{{formData.requirement_category || '请选择'}}"
+            data-key="requirement_category"
+            arrow
+            class="custom-cell"
+            bind:click="onPickerClick"
+          />
+        </t-cell-group>
+      </view>
+
+      <!-- 填报人信息模块 -->
+      <view class="form-section">
+        <view class="section-title">填报人信息</view>
+        <t-cell-group class="card-group">
+          <t-cell
+            title="填报人"
+            note="{{formData.reporter_name}}"
+            class="custom-cell"
+          />
+          <t-cell
+            title="填报人电话"
+            note="{{formData.reporter_phone}}"
+            class="custom-cell"
+          />
+          <t-cell
+            title="所属专业"
+            note="{{formData.reporter_specialty}}"
+            class="custom-cell"
+          />
+        </t-cell-group>
+      </view>
+
+      <!-- 需求详情模块 -->
+      <view class="form-section">
+        <view class="section-title">需求详情</view>
+        <t-cell-group class="card-group">
+          <t-input
+            label="主要需求"
+            placeholder="请输入主要需求"
+            value="{{formData.main_requirement}}"
+            data-key="main_requirement"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+          <view class="textarea-cell">
+            <view class="textarea-label">具体需求描述</view>
+            <t-textarea
+              value="{{formData.requirement_description}}"
+              placeholder="请详细描述您的需求..."
+              data-key="requirement_description"
+              maxlength="500"
+              indicator
+              bordered
+              disableDefaultPadding
+              class="custom-textarea"
+              bind:change="onInputChange"
+            />
+          </view>
+          <t-input
+            label="客户地址"
+            placeholder="请输入客户详细地址"
+            value="{{formData.customer_address}}"
+            data-key="customer_address"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+          <t-input
+            label="现场联系人"
+            placeholder="姓名+电话"
+            value="{{formData.site_contact}}"
+            data-key="site_contact"
+            align="right"
+            class="custom-input"
+            bind:change="onInputChange"
+          />
+        </t-cell-group>
+      </view>
+
+      <!-- 备注信息模块 -->
+      <view class="form-section">
+        <view class="section-title no-required">备注信息</view>
+        <t-cell-group class="card-group">
+          <view class="textarea-cell">
+            <view class="textarea-label">其他备注</view>
+            <t-textarea
+              value="{{formData.other_remarks}}"
+              placeholder="如有其他补充信息请填写"
+              data-key="other_remarks"
+              maxlength="200"
+              indicator
+              bordered
+              disableDefaultPadding
+              class="custom-textarea"
+              bind:change="onInputChange"
+            />
+          </view>
+        </t-cell-group>
+      </view>
+    </view>
+
+    <!-- 4. 操作按钮 -->
+    <view class="submit-footer">
+      <button
+        class="submit-btn"
+        loading="{{submitting}}"
+        bind:tap="onSubmit"
+      >
+        提交申请
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 选择器弹窗 -->
+<t-picker
+  visible="{{pickerVisible}}"
+  value="{{pickerValue}}"
+  title="{{pickerTitle}}"
+  cancelBtn="取消"
+  confirmBtn="确认"
+  bind:confirm="onPickerConfirm"
+  bind:cancel="onPickerCancel"
+>
+  <t-picker-item options="{{pickerOptions}}" />
+</t-picker>
+
+<!-- 日期选择器 -->
+<t-date-time-picker
+  visible="{{datePickerVisible}}"
+  value="{{formData.record_date}}"
+  format="YYYY-MM-DD HH:mm:ss"
+  title="选择日期"
+  mode="second"
+  bind:confirm="onDateConfirm"
+  bind:cancel="onDateCancel"
+/>
+
+<!-- 通用提示组件 -->
+<t-toast id="t-toast" />
+<t-message id="t-message" />

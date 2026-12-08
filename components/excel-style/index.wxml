@@ -1,0 +1,38 @@
+<view class="my-orders-table">
+  <scroll-view scroll-x="{{true}}" class="table-scroll">
+    <view class="excel-table">
+      <!-- 表头 -->
+      <view class="table-header">
+        <view class="th th-date">日期</view>
+        <view class="th th-district">区县</view>
+        <view class="th th-reporter">填报人</view>
+        <view class="th th-support">接单人</view>
+        <view class="th th-requirement">主要需求</view>
+        <view class="th th-status">状态</view>
+        <view class="th th-action">查看</view>
+      </view>
+      <!-- 表体 -->
+      <view
+        class="table-row"
+        wx:for="{{list}}"
+        wx:key="id"
+        bind:tap="onCardTap"
+        data-item="{{item}}"
+      >
+        <view class="td td-date"><view class="cell-text">{{item.record_date}}</view></view>
+        <view class="td td-district"><view class="cell-text">{{item.city_district}}</view></view>
+        <view class="td td-reporter"><view class="cell-text">{{item.reporter_name || '-'}}</view></view>
+        <view class="td td-support"><view class="cell-text">{{item.support_staff_name || '待接单'}}</view></view>
+        <view class="td td-requirement">
+          <text class="req-main">{{item.main_requirement}}</text>
+        </view>
+        <view class="td td-status {{item.admin_confirmed == 1 ? 'closed' : (item.is_resolved == 1 ? 'resolved' : (item.is_order_received == 1 ? 'pending' : 'unreceived'))}}">
+          <view class="cell-text">{{item.admin_confirmed == 1 ? '已闭环' : (item.is_resolved == 1 ? '已解决' : (item.is_order_received == 1 ? '处理中' : '未接单'))}}</view>
+        </view>
+        <view class="td td-action">
+          <view class="view-btn">查看</view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

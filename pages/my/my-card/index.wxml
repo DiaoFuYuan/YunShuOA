@@ -1,0 +1,109 @@
+<custom-header title="我的名片" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" />
+
+<view class="page">
+  <!-- 背景装饰 -->
+  <view class="bg" aria-hidden="true">
+    <view class="bg-blob bg-blob-1"></view>
+    <view class="bg-blob bg-blob-2"></view>
+    <view class="bg-blob bg-blob-3"></view>
+  </view>
+
+  <scroll-view scroll-y class="page-inner" show-scrollbar="{{false}}">
+    
+    <!-- 主名片卡片 -->
+    <view class="business-card">
+      <view class="card-header">
+        <view class="avatar-container">
+          <image class="avatar" src="{{userInfo.avatar}}" mode="aspectFill" />
+        </view>
+        <view class="info-container">
+          <text class="user-name">{{userInfo.name}}</text>
+          <view class="user-title-badge">
+            <text class="user-title">{{userInfo.title || '暂无职位'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="details-list">
+        <view class="detail-item">
+          <view class="detail-icon-box">
+            <hero-icon name="usergroup" size="40rpx" color="var(--primary)" />
+          </view>
+          <view class="detail-content">
+            <text class="detail-label">部门</text>
+            <text class="detail-value">{{userInfo.department || '暂无部门信息'}}</text>
+          </view>
+        </view>
+        
+        <view class="detail-item">
+          <view class="detail-icon-box">
+            <hero-icon name="call" size="40rpx" color="var(--primary)" />
+          </view>
+          <view class="detail-content">
+            <text class="detail-label">电话</text>
+            <text class="detail-value">{{userInfo.phone || '未填写'}}</text>
+          </view>
+        </view>
+
+        <view class="detail-item">
+          <view class="detail-icon-box">
+            <hero-icon name="mail" size="40rpx" color="var(--primary)" />
+          </view>
+          <view class="detail-content">
+            <text class="detail-label">邮箱</text>
+            <text class="detail-value">{{userInfo.email || '未填写'}}</text>
+          </view>
+        </view>
+
+        <view class="detail-item">
+          <view class="detail-icon-box">
+            <hero-icon name="location" size="40rpx" color="var(--primary)" />
+          </view>
+          <view class="detail-content">
+            <text class="detail-label">地址</text>
+            <text class="detail-value">{{userInfo.address || '暂无地址信息'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮网格 -->
+    <view class="actions-grid">
+      <view class="action-card" bindtap="handleCall">
+        <view class="action-icon-box">
+          <hero-icon name="call" size="48rpx" color="var(--primary)" />
+        </view>
+        <text class="action-text">拨打电话</text>
+      </view>
+
+      <view class="action-card" bindtap="handleEdit">
+        <view class="action-icon-box">
+          <hero-icon name="edit" size="48rpx" color="var(--primary)" />
+        </view>
+        <text class="action-text">编辑资料</text>
+      </view>
+
+      <view class="action-card" bindtap="openChangePassword">
+        <view class="action-icon-box">
+          <hero-icon name="lock-on" size="48rpx" color="var(--primary)" />
+        </view>
+        <text class="action-text">修改密码</text>
+      </view>
+
+      <view class="action-card" bindtap="handleShare">
+        <view class="action-icon-box">
+          <hero-icon name="share" size="48rpx" color="var(--primary)" />
+        </view>
+        <text class="action-text">分享名片</text>
+      </view>
+    </view>
+    
+    <!-- 底部留白 -->
+    <view style="height: 40rpx;"></view>
+
+  </scroll-view>
+</view>
+
+<change-password-popup id="change-password-popup" />

@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "应用",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "tab-bar": "/components/tab-bar/index",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

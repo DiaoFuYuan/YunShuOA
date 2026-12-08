@@ -1,0 +1,148 @@
+<nav-bar title="" background="transparent" color="#ffffff" placeholder="{{false}}"></nav-bar>
+
+<view class="theme-{{theme}}">
+  <view class="main-container hide-scrollbar">
+
+    <!-- Header Section -->
+    <view class="header-bg">
+      <view class="header-content">
+        <view class="header-text-area">
+          <view class="greeting-icon-wrapper">
+            <text class="greeting-emoji">{{greetingIcon}}</text>
+          </view>
+          <view class="app-title">{{greeting}}{{displayName ? '，' + displayName : ''}}</view>
+          <view class="app-subtitle">{{currentDate}}</view>
+        </view>
+        <!-- 3D Illustration -->
+        <image class="header-illustration" src="/static/home/home.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <!-- Content Wrapper (Overlaps Header) -->
+    <view class="content-wrapper">
+      
+      <!-- Notice Bar -->
+      <view class="notice-bar">
+        <view class="notice-icon-box" bindtap="handleNoticeListTap">
+          <image class="notice-icon" src="/static/heroicons/24/outline/megaphone-4080ff.svg" mode="aspectFit" />
+        </view>
+        <swiper class="notice-swiper" vertical autoplay circular interval="3000">
+          <swiper-item wx:for="{{notices}}" wx:key="id" class="notice-item" data-id="{{item.id}}" catchtap="handleNoticeTap">
+            <text class="notice-text">{{item.title}}</text>
+          </swiper-item>
+        </swiper>
+        <image class="notice-arrow" src="/static/heroicons/24/outline/chevron-right-64748b.svg" mode="aspectFit" bindtap="handleNoticeListTap" />
+      </view>
+
+      <!-- Bento Grid (Main Cards) -->
+      <view class="bento-grid">
+        <!-- Left Large Card -->
+        <view class="bento-card large {{bentoGridItems[0].disabled ? 'is-disabled' : ''}}" bindtap="handleIconTap" data-item="{{bentoGridItems[0]}}">
+          <view class="card-text">
+            <text class="card-title">{{bentoGridItems[0].title}}</text>
+            <text class="card-desc">{{bentoGridItems[0].desc}}</text>
+          </view>
+          <image class="card-img-large" src="{{bentoGridItems[0].icon}}" mode="aspectFit" />
+          <view wx:if="{{bentoGridItems[0].disabled}}" class="disabled-tag">功能待开发</view>
+        </view>
+
+        <!-- Right Column -->
+        <view class="bento-right-col">
+          <!-- Top Small Card -->
+          <view class="bento-card small {{bentoGridItems[1].disabled ? 'is-disabled' : ''}}" bindtap="handleIconTap" data-item="{{bentoGridItems[1]}}">
+            <view class="card-text">
+              <text class="card-title">{{bentoGridItems[1].title}}</text>
+              <text class="card-desc">{{bentoGridItems[1].desc}}</text>
+            </view>
+            <image class="card-img-small card-img-small--opportunity" src="{{bentoGridItems[1].icon}}" mode="aspectFit" />
+            <view wx:if="{{bentoGridItems[1].disabled}}" class="disabled-tag">功能待开发</view>
+          </view>
+          <!-- Bottom Small Card -->
+          <view class="bento-card small {{bentoGridItems[2].disabled ? 'is-disabled' : ''}}" bindtap="handleIconTap" data-item="{{bentoGridItems[2]}}">
+             <view class="card-text">
+              <text class="card-title">{{bentoGridItems[2].title}}</text>
+              <text class="card-desc">{{bentoGridItems[2].desc}}</text>
+            </view>
+            <image class="card-img-small" src="{{bentoGridItems[2].icon}}" mode="aspectFit" />
+            <view wx:if="{{bentoGridItems[2].disabled}}" class="disabled-tag">功能待开发</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Quick Actions Row -->
+      <view class="quick-actions">
+        <view class="action-item {{item.disabled ? 'is-disabled' : ''}}" wx:for="{{quickActions}}" wx:key="id" bindtap="handleIconTap" data-item="{{item}}">
+          <view class="action-icon-box" style="background-color: {{item.bg}}">
+            <image class="action-icon" src="{{item.icon}}" mode="aspectFit" />
+          </view>
+          <text class="action-text">{{item.title}}</text>
+          <view wx:if="{{item.disabled}}" class="disabled-dot"></view>
+        </view>
+      </view>
+
+      <!-- Recommend Services -->
+      <view class="recommend-section">
+        <view class="section-header">
+          <text class="section-title">推荐服务</text>
+          <view class="section-more" bindtap="handleIconTap">
+            <text>查看全部</text>
+            <image src="/static/heroicons/24/outline/chevron-right-64748b.svg" class="more-icon" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="recommend-grid">
+          <view class="recommend-card {{item.disabled ? 'is-disabled' : ''}}" wx:for="{{recommendServices}}" wx:key="id" bindtap="handleIconTap" data-item="{{item}}">
+            <view class="recommend-info">
+              <text class="recommend-title">{{item.title}}</text>
+              <text class="recommend-desc">{{item.desc}}</text>
+            </view>
+            <image class="recommend-img" src="{{item.icon}}" mode="aspectFit" />
+            <!-- Background Decoration -->
+            <view class="recommend-bg-decor" style="background: linear-gradient(135deg, transparent 50%, {{item.color}}10 100%);"></view>
+            <view wx:if="{{item.disabled}}" class="disabled-tag small">功能待开发</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 公告弹窗 -->
+      <view class="announcement-mask {{showAnnouncement ? 'show' : ''}}" catchtouchmove="true">
+        <view class="announcement-popup {{latestAnnouncement.isUrgent ? 'urgent' : ''}}">
+          <view class="announcement-icon-wrapper">
+            <image
+              wx:if="{{!announcementHeroFailed}}"
+              class="announcement-hero-img"
+              src="{{announcementHeroUrl}}"
+              mode="aspectFit"
+              binderror="onAnnouncementHeroError"
+            />
+            <image
+              wx:else
+              class="announcement-bg-icon"
+              src="https://static.example.com/data/img/laba.png"
+              mode="aspectFit"
+            />
+          </view>
+          <view class="announcement-title">
+            <view class="title-line"></view>
+            <text class="{{latestAnnouncement.isUrgent ? 'urgent-text' : ''}}">{{latestAnnouncement.isUrgent ? '重要通知' : '公告'}}</text>
+            <view class="title-line"></view>
+          </view>
+          <view class="announcement-content">
+            <view class="announcement-main-title">{{latestAnnouncement.title}}</view>
+            <scroll-view class="announcement-scroll" scroll-y="true">
+              <rich-text nodes="{{latestAnnouncement.content}}"></rich-text>
+            </scroll-view>
+          </view>
+          <view class="announcement-btn" bindtap="handleAnnouncementDetail">我知道了</view>
+        </view>
+      </view>
+
+    </view> <!-- End Content Wrapper -->
+
+    <!-- Bottom spacer for tab bar -->
+    <view style="height: 120rpx;"></view>
+
+  </view>
+  
+  <tab-bar id="tab-bar" value="home"></tab-bar>
+</view>

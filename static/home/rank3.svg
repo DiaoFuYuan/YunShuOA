@@ -1,0 +1,10 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="20" cy="20" r="18" fill="url(#bronze_grad)"/>
+<text x="20" y="26" font-family="Arial, sans-serif" font-weight="bold" font-size="18" fill="white" text-anchor="middle">3</text>
+<defs>
+<linearGradient id="bronze_grad" x1="5" y1="5" x2="35" y2="35" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFCCBC"/>
+<stop offset="1" stop-color="#D84315"/>
+</linearGradient>
+</defs>
+</svg>

@@ -1,0 +1,177 @@
+<view class="container" style="--td-tab-panel-bg-color: transparent;">
+  <!-- 背景装饰 -->
+  <view class="bg-decoration">
+    <view class="circle circle-1"></view>
+    <view class="circle circle-2"></view>
+  </view>
+
+  <custom-header title="办公维护接单广场" showAvatar="{{false}}" bind:back="handleBack" />
+
+  <view class="content">
+    <view class="top-filters">
+      <view class="region-trigger" bindtap="onRegionPickerOpen">
+        <text class="region-text">{{regionOptions[regionIndex].label}}</text>
+        <t-icon name="chevron-down" size="30rpx" />
+      </view>
+      <view class="filter-divider"></view>
+
+      <scroll-view class="tabs-scroll-view" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
+        <view class="tabs-header">
+          <view class="tab-item {{activeTab === 0 ? 'active' : ''}}" bindtap="onTabChange" data-value="{{0}}">全部需求</view>
+          <view class="tab-item {{activeTab === 1 ? 'active' : ''}}" bindtap="onTabChange" data-value="{{1}}">待接单</view>
+          <view class="tab-item {{activeTab === 2 ? 'active' : ''}}" bindtap="onTabChange" data-value="{{2}}">已接单</view>
+          <view class="tab-item {{activeTab === 3 ? 'active' : ''}}" bindtap="onTabChange" data-value="{{3}}">已闭环</view>
+          <view class="tab-item {{activeTab === 4 ? 'active' : ''}}" bindtap="onTabChange" data-value="{{4}}">已超时</view>
+        </view>
+      </scroll-view>
+    </view>
+    
+    <!-- 分页控制与搜索 -->
+    <view class="pagination" wx:if="{{totalPages > 1 || list.length > 0 || searchKeyword}}">
+      <view class="search-input-wrapper">
+        <t-icon name="search" size="36rpx" class="search-icon" />
+        <input
+          class="search-input"
+          value="{{searchKeyword}}"
+          placeholder="搜索：需求/姓名/区域/类别…"
+          placeholder-class="search-placeholder"
+          confirm-type="search"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+        />
+        <view class="search-clear {{searchKeyword ? '' : 'hidden'}}" bindtap="onSearchClear">
+          <t-icon name="close-circle-filled" size="30rpx" />
+        </view>
+      </view>
+      <view class="page-actions">
+        <view class="page-btn {{page <= 1 ? 'disabled' : ''}}" bindtap="onPrevPage" hover-class="page-btn-hover">
+          <t-icon name="chevron-left" size="32rpx" />
+        </view>
+        <view class="page-info">
+          <text wx:if="{{totalPages > 0}}" class="current-page">{{page}}</text>
+          <text wx:if="{{totalPages > 0}}" class="total-pages">/{{totalPages}}</text>
+          <text wx:else class="total-pages">0</text>
+        </view>
+        <view class="page-btn {{!hasMore ? 'disabled' : ''}}" bindtap="onNextPage" hover-class="page-btn-hover">
+          <t-icon name="chevron-right" size="32rpx" />
+        </view>
+      </view>
+    </view>
+    
+    <!-- 日期筛选提示 -->
+    <view class="selected-date-filter" wx:if="{{selectedDate}}">
+      <view class="date-filter-tag">
+        <t-icon name="calendar" size="28rpx" class="filter-icon" />
+        <text class="filter-text">筛选日期：{{selectedDate}}</text>
+        <view class="filter-clear" bindtap="onClearDateFilter">
+          <t-icon name="close-circle-filled" size="30rpx" />
+        </view>
+      </view>
+    </view>
+
+    <t-pull-down-refresh
+      value="{{refreshing}}"
+      loadingProps="{{ { size: '50rpx' } }}"
+      bind:refresh="onRefresh"
+      class="refresh-container"
+    >
+      <scroll-view 
+        scroll-y 
+        class="list-scroll"
+        enable-back-to-top
+      >
+        <view class="list-container" wx:if="{{list.length > 0}}">
+          <view>
+            <view
+              class="dict-card glass-card"
+              wx:for="{{list}}"
+              wx:key="id"
+              bind:tap="onCardTap"
+              data-item="{{item}}"
+            >
+              <view class="ribbon-wrapper">
+                <view class="ribbon ribbon-closed" wx:if="{{item.admin_confirmed == 1}}">已闭环</view>
+                <view class="ribbon ribbon-received" wx:elif="{{item.is_order_received == 1}}">已接单</view>
+                <view class="ribbon ribbon-pending" wx:else>未接单</view>
+              </view>
+              
+              <view class="support-name-tag" wx:if="{{item.admin_confirmed == 1 || item.is_order_received == 1}}">
+                {{item.support_staff_name || '未知'}}
+              </view>
+
+              <!-- 卡片头部：申请人、区域、状态 -->
+              <view class="card-header">
+                <view class="header-left">
+                  <text class="reporter-name">{{item.reporter_name}}</text>
+                  <view class="city-district">
+                    <t-icon name="location" size="20rpx" class="city-icon" />
+                    <text>{{item.city_district}}</text>
+                  </view>
+                  <view wx:if="{{item.is_timeout == 1}}" class="timeout-badge">已超时</view>
+                </view>
+              </view>
+
+              <!-- 卡片中部：核心需求 -->
+              <view class="card-body">
+                <view class="main-requirement">{{item.main_requirement}}</view>
+              </view>
+
+              <!-- 卡片底部：信息与操作 -->
+              <view class="card-footer">
+                <view class="footer-left">
+                  <t-icon name="time" size="26rpx" class="date-icon" />
+                  <text class="date">{{item.record_date}}</text>
+                  <view class="requirement-type-badge">{{item.requirement_category ? item.requirement_category : '暂无'}}</view>
+                </view>
+                
+                  <view class="footer-right">
+                  <view class="service-evaluation">
+                    <t-icon name="star-filled" size="30rpx" class="service-evaluation-icon service-evaluation-icon--filled" />
+                    <text class="service-evaluation-label">服务评分:</text>
+                    <view wx:if="{{item.serviceEvaluationScore && item.serviceEvaluationScore > 0}}" class="service-score-pill">
+                      <text class="service-score-value">{{item.serviceEvaluationScore}}</text>
+                      <text class="service-score-unit">分</text>
+                    </view>
+                    <text wx:else class="service-evaluation-pending">待评分</text>
+                  </view>
+                  <view class="action-btn-circle">
+                    <t-icon name="chevron-right" size="32rpx" />
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 加载状态 -->
+          <view class="load-more" wx:if="{{loading}}">
+            <t-loading theme="dots" size="40rpx" />
+          </view>
+          <view class="no-more" wx:elif="{{!hasMore && list.length > 0}}">已加载全部内容</view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="empty-box" wx:elif="{{!loading}}">
+          <t-empty icon="info-circle-filled" description="暂无办公维护需求" />
+        </view>
+      </scroll-view>
+    </t-pull-down-refresh>
+    
+    <!-- 悬浮按钮 -->
+  </view>
+</view>
+
+<t-picker
+  visible="{{regionPickerVisible}}"
+  value="{{regionPickerValue}}"
+  title="选择区域"
+  cancelBtn="取消"
+  confirmBtn="确定"
+  bind:confirm="onRegionPickerConfirm"
+  bind:cancel="onRegionPickerCancel"
+  class="region-picker-popup"
+  style="--td-picker-item-font-size: 40rpx; --td-picker-title-font-size: 38rpx; --td-picker-button-font-size: 34rpx; --td-picker-group-height: 520rpx;"
+>
+  <t-picker-item options="{{regionOptions}}" />
+</t-picker>
+
+<t-toast id="t-toast" />

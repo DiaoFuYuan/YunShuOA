@@ -1,0 +1,802 @@
+<custom-header
+  title="触客蓄水管理"
+  showAvatar="{{false}}"
+  bind:back="handleBack"
+/>
+
+<view class="ckxs-page">
+  <scroll-view scroll-y class="ckxs-scroll">
+    <!-- ═══════ 切换胶囊 ═══════ -->
+    <view class="tab-capsule">
+      <view
+        class="tab-capsule__item {{currentTab === 'sjlr' ? 'tab-capsule__item--active' : ''}}"
+        data-tab="sjlr"
+        bindtap="onTabChange"
+      >
+        <image
+          class="tab-capsule__icon"
+          src="{{currentTab === 'sjlr' ? '/static/app/tab-sjlr-active.svg' : '/static/app/tab-sjlr.svg'}}"
+          mode="aspectFit"
+        />
+        <text>商机录入管理</text>
+      </view>
+      <view
+        class="tab-capsule__item {{currentTab === 'sjgd' ? 'tab-capsule__item--active' : ''}}"
+        data-tab="sjgd"
+        bindtap="onTabChange"
+      >
+        <image
+          class="tab-capsule__icon"
+          src="{{currentTab === 'sjgd' ? '/static/app/tab-sjgd-active.svg' : '/static/app/tab-sjgd.svg'}}"
+          mode="aspectFit"
+        />
+        <text>商机工单管理</text>
+      </view>
+    </view>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!--  TAB: 商机录入管理 (SJLR)                             -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <view wx:if="{{currentTab === 'sjlr'}}">
+      <view wx:if="{{boundWorkorderTask}}" class="bound-workorder-card">
+        <view class="bound-workorder-card__header">
+          <text>绑定工单任务</text>
+        </view>
+        <view class="bound-workorder-card__grid">
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">工单小区ID</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.villageId}}</text>
+          </view>
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">经度</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.longitude}}</text>
+          </view>
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">纬度</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.latitude}}</text>
+          </view>
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">运营商类别</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.wifiOperator}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-main">
+        <!-- ── 关键人信息 Section ── -->
+        <view class="form-section">
+          <view class="section-title"><text>关键人信息</text></view>
+          <view class="ckxs-field-group">
+            <view class="ckxs-field">
+              <view class="ckxs-field__label">
+                <text>关键人手机号</text><text class="required">*</text>
+              </view>
+              <input
+                class="ckxs-input" type="number" maxlength="11"
+                placeholder="关键人手机号"
+                value="{{formData.contact_phone}}"
+                bindinput="onInputChange" data-key="contact_phone"
+              />
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label">
+                <text>关键人姓名</text><text class="required">*</text>
+              </view>
+              <input
+                class="ckxs-input" placeholder="关键人姓名"
+                value="{{formData.contact_name}}"
+                bindinput="onInputChange" data-key="contact_name"
+              />
+            </view>
+            <view class="ckxs-field ckxs-field--stack">
+              <view class="ckxs-field__label ckxs-field__label--wide">
+                <text>关键人住址</text><text class="required">*</text>
+                <text class="inline-tip">可输入可点地图生成地址</text>
+                <t-icon name="map-location" size="34rpx" color="#0b33b8" />
+              </view>
+              <view class="address-control">
+                <input
+                  class="ckxs-input address-control__input"
+                  placeholder="可输入也可地图选择住址"
+                  value="{{formData.contact_address}}"
+                  bindinput="onInputChange" data-key="contact_address"
+                />
+                <button class="icon-action" bindtap="handleAddressTap">
+                  <t-icon name="location" size="34rpx" color="#ffffff" />
+                </button>
+              </view>
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label"><text>具体单元门牌号</text></view>
+              <input
+                class="ckxs-input" placeholder="请输入具体住址（门牌号/楼层等）"
+                value="{{formData.unit_door_number}}"
+                bindinput="onInputChange" data-key="unit_door_number"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- ── 蓄水信息 Section ── -->
+        <view class="form-section">
+          <view class="section-title"><text>蓄水信息</text></view>
+          <view class="ckxs-field-group">
+            <view class="ckxs-field ckxs-field--carrier">
+              <view class="ckxs-field__label">
+                <text>号码归属</text><text class="required">*</text>
+              </view>
+              <radio-group class="carrier-group" bindchange="onCarrierChange">
+                <label
+                  class="carrier-item {{formData.number_attribution === item ? 'carrier-item--active' : ''}}"
+                  wx:for="{{carrierOptions}}" wx:key="item"
+                >
+                  <radio value="{{item}}" checked="{{formData.number_attribution === item}}" color="#198aff" />
+                  <text>{{item}}</text>
+                </label>
+              </radio-group>
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label">
+                <text>套餐档次</text><text class="required">*</text>
+              </view>
+              <input
+                class="ckxs-input" placeholder="套餐档次"
+                value="{{formData.package_tier}}"
+                bindinput="onInputChange" data-key="package_tier"
+              />
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label ckxs-field__label--muted">
+                <text>实际消费</text>
+              </view>
+              <input
+                class="ckxs-input" type="digit" placeholder="实际消费"
+                value="{{formData.actual_consumption}}"
+                bindinput="onInputChange" data-key="actual_consumption"
+              />
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label">
+                <text>宽带成员数</text><text class="required">*</text>
+              </view>
+              <input
+                class="ckxs-input" type="number" placeholder="宽带成员数"
+                value="{{formData.broadband_member_count}}"
+                bindinput="onInputChange" data-key="broadband_member_count"
+              />
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label">
+                <text>预约下次办理</text><text class="required">*</text>
+              </view>
+              <picker
+                class="ckxs-picker" mode="date"
+                start="{{today}}" value="{{formData.next_appointment_time}}"
+                bindchange="onAppointmentDateChange"
+              >
+                <view class="ckxs-picker__value {{formData.next_appointment_time ? '' : 'is-placeholder'}}">
+                  <text>{{formData.next_appointment_time || '请选择预约日期'}}</text>
+                  <t-icon name="chevron-down" size="30rpx" color="#a76f78" />
+                </view>
+              </picker>
+            </view>
+            <view class="ckxs-field">
+              <view class="ckxs-field__label ckxs-field__label--muted">
+                <text>备注预约套餐</text>
+              </view>
+              <input
+                class="ckxs-input" placeholder="预约套餐"
+                value="{{formData.appointment_package_remark}}"
+                bindinput="onInputChange" data-key="appointment_package_remark"
+              />
+            </view>
+
+            <!-- APP 图片 -->
+            <view class="photo-checkin-field">
+              <view class="photo-checkin-head">
+                <view class="photo-checkin-label">
+                  <text>上传APP关键信息图片</text><text class="required">*</text>
+                </view>
+                <text wx:if="{{!formData.app_screenshot_temp_path}}" class="photo-checkin-placeholder">未上传</text>
+              </view>
+              <view class="photo-checkin-value photo-checkin-value--stacked">
+                <button wx:if="{{!formData.app_screenshot_temp_path}}" class="photo-checkin-add" bindtap="chooseAppScreenshot">
+                  <t-icon name="add" size="44rpx" color="#94a3b8" />
+                </button>
+                <view wx:if="{{!formData.app_screenshot_temp_path}}" class="photo-checkin-tip">
+                  <text class="photo-checkin-tip__title">拍照或上传APP关键信息图片</text>
+                  <text class="photo-checkin-tip__desc">支持拍照或从相册选择，图片最大5MB</text>
+                </view>
+                <view wx:else class="photo-checkin-preview photo-checkin-preview--video" bindtap="previewAppScreenshot">
+                  <image class="photo-checkin-preview__image" src="{{formData.app_screenshot_thumb_path || formData.app_screenshot_temp_path}}" mode="aspectFill" />
+                  <view class="photo-checkin-preview__delete" catchtap="removeAppScreenshot">
+                    <t-icon name="close" size="24rpx" color="#ffffff" />
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <!-- 问查算比单 -->
+            <view class="ckxs-field ckxs-field--file">
+              <view class="ckxs-field__label ckxs-field__label--wide">
+                <text>上传问查算比单</text><text class="required">*</text>
+              </view>
+              <view class="file-control {{formData.compare_file_name ? 'file-control--selected' : ''}}">
+                <button class="file-control__button" bindtap="chooseCompareFile">上传图片或文件</button>
+                <view class="file-control__meta">
+                  <text class="file-control__name">{{formData.compare_file_name || '支持图片或文件'}}</text>
+                  <text wx:if="{{formData.compare_file_size}}" class="file-control__size">{{formData.compare_file_size}}</text>
+                </view>
+                <view wx:if="{{formData.compare_file_name}}" class="file-control__remove" catchtap="removeCompareFile">
+                  <t-icon name="close-circle" size="32rpx" color="#e34d59" />
+                </view>
+              </view>
+            </view>
+
+            <!-- 客户意向 -->
+            <view class="ckxs-field ckxs-field--intention">
+              <view class="ckxs-field__label">
+                <text>客户意向</text><text class="required">*</text>
+              </view>
+              <checkbox-group class="intention-group" bindchange="onIntentionChange">
+                <label class="intention-item {{formData.customer_intention === '高' ? 'intention-item--active intention-item--high' : ''}}">
+                  <checkbox value="高" checked="{{formData.customer_intention === '高'}}" color="#198aff" />
+                  <text>高</text>
+                </label>
+                <label class="intention-item {{formData.customer_intention === '中' ? 'intention-item--active intention-item--mid' : ''}}">
+                  <checkbox value="中" checked="{{formData.customer_intention === '中'}}" color="#198aff" />
+                  <text>中</text>
+                </label>
+                <label class="intention-item {{formData.customer_intention === '低' ? 'intention-item--active intention-item--low' : ''}}">
+                  <checkbox value="低" checked="{{formData.customer_intention === '低'}}" color="#198aff" />
+                  <text>低</text>
+                </label>
+              </checkbox-group>
+            </view>
+
+            <!-- 补充信息 -->
+            <view class="textarea-block">
+              <view class="textarea-block__label">补充信息</view>
+              <textarea
+                class="ckxs-textarea" placeholder="如有补充信息，请输入"
+                value="{{formData.supplementary_info}}"
+                bindinput="onInputChange" data-key="supplementary_info"
+                maxlength="500"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- Submit -->
+        <view class="submit-footer">
+          <button
+            class="submit-btn" bindtap="handleSubmit"
+            loading="{{submitting || uploading}}"
+            disabled="{{submitting || uploading}}"
+          >
+            {{uploading ? '文件上传中...' : '存到我的蓄水池'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!--  TAB: 商机工单管理 (SJGD)                             -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <view wx:else class="sjgd-container">
+      <!-- Search Bar -->
+      <view class="sjgd-search-bar">
+        <view class="sjgd-search-input-wrap">
+          <t-icon name="search" size="32rpx" color="#94a3b8" />
+          <input
+            class="sjgd-search-input"
+            placeholder="搜索工单号/姓名/手机号"
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+            bindconfirm="onSearchConfirm"
+            confirm-type="search"
+          />
+          <view wx:if="{{searchKeyword}}" class="sjgd-search-clear" bindtap="onSearchClear">
+            <t-icon name="close-circle-filled" size="30rpx" color="#94a3b8" />
+          </view>
+        </view>
+        <view class="sjgd-filter-btn" bindtap="onFilterPickerTap">
+          <t-icon name="filter" size="32rpx" color="{{statusFilter ? '#198aff' : '#64748b'}}" />
+          <text class="{{statusFilter ? 'sjgd-filter-btn--active' : ''}}">{{statusFilter || '状态'}}</text>
+        </view>
+      </view>
+
+      <!-- Loading -->
+      <view wx:if="{{loading}}" class="sjgd-loading">
+        <text>正在加载...</text>
+      </view>
+
+      <!-- Empty -->
+      <view wx:elif="{{!loading && records.length === 0}}" class="sjgd-empty">
+        <t-icon name="inbox" size="80rpx" color="#94a3b8" />
+        <text class="sjgd-empty__text">暂无登记记录</text>
+        <text class="sjgd-empty__desc">切换到「商机录入管理」新建记录</text>
+      </view>
+
+      <!-- Record List -->
+      <view wx:else class="sjgd-list">
+        <view
+          wx:for="{{records}}" wx:key="id"
+          class="sjgd-card"
+          bindtap="onRecordTap"
+          data-id="{{item.id}}"
+        >
+          <view class="sjgd-card__header">
+            <view class="sjgd-card__order">
+              <text class="sjgd-card__order-no">{{item.work_order_no || '无工单号'}}</text>
+            </view>
+            <view class="sjgd-card__status sjgd-card__status--{{item._statusClass}}">
+              <view class="sjgd-card__status-dot"></view>
+              <text>{{item.work_order_status || '待处理'}}</text>
+            </view>
+          </view>
+
+          <view class="sjgd-card__body">
+            <view class="sjgd-card__customer">
+              <view class="sjgd-card__customer-icon">
+                <t-icon name="user" size="26rpx" color="#198aff" />
+              </view>
+              <view class="sjgd-card__customer-main">
+                <view class="sjgd-card__customer-info">
+                  <text class="sjgd-card__customer-label">关键人</text>
+                  <text class="sjgd-card__customer-name">{{item.contact_name || '-'}}</text>
+                </view>
+                <view class="sjgd-card__phone">
+                  <t-icon name="call" size="24rpx" color="#6f83a0" />
+                  <text>{{item.contact_phone || '-'}}</text>
+                </view>
+              </view>
+            </view>
+
+            <view class="sjgd-card__metrics">
+              <view class="sjgd-card__metric">
+                <text class="sjgd-card__metric-label">号码归属</text>
+                <text class="sjgd-card__metric-value">{{item.number_attribution || '-'}}</text>
+              </view>
+              <view class="sjgd-card__metric">
+                <text class="sjgd-card__metric-label">套餐档次</text>
+                <text class="sjgd-card__metric-value">{{item.package_tier || '-'}}</text>
+              </view>
+              <view class="sjgd-card__metric">
+                <text class="sjgd-card__metric-label">实际消费</text>
+                <text class="sjgd-card__metric-value sjgd-card__metric-value--amount">{{item.actual_consumption != null ? '¥' + item.actual_consumption : '-'}}</text>
+              </view>
+            </view>
+
+            <view class="sjgd-card__appointment">
+              <view class="sjgd-card__appointment-icon">
+                <t-icon name="calendar" size="24rpx" color="#198aff" />
+              </view>
+              <view class="sjgd-card__appointment-info">
+                <text class="sjgd-card__appointment-label">预约办理</text>
+                <text class="sjgd-card__appointment-value">{{item._nextAppointmentDisplay || '-'}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="sjgd-card__footer">
+            <view class="sjgd-card__time">
+              <t-icon name="time" size="22rpx" color="#91a2b8" />
+              <text>创建于 {{item._createTimeDisplay || item._updateTimeDisplay || '-'}}</text>
+            </view>
+            <view class="sjgd-card__detail-link">
+              <text>查看详情</text>
+              <t-icon name="chevron-right" size="24rpx" color="#198aff" />
+            </view>
+          </view>
+        </view>
+
+      </view>
+
+      <!-- Status Filter Picker -->
+      <view wx:if="{{filterPickerVisible}}" class="sjgd-picker-mask" bindtap="onFilterPickerCancel">
+        <view class="sjgd-picker-panel" catchtap="">
+          <view class="sjgd-picker-header">
+            <text class="sjgd-picker-cancel" bindtap="onFilterPickerCancel">取消</text>
+            <text class="sjgd-picker-title">选择状态</text>
+            <text class="sjgd-picker-confirm" bindtap="onFilterPickerConfirm">确定</text>
+          </view>
+          <picker-view
+            class="sjgd-picker-view"
+            value="{{[filterPickerIndex]}}"
+            bindchange="onFilterPickerChange"
+          >
+            <picker-view-column>
+              <view
+                wx:for="{{statusOptions}}" wx:key="value"
+                class="sjgd-picker-item"
+              >
+                <text>{{item.label}}</text>
+                <text wx:if="{{item.value === '' && total > 0}}" class="sjgd-picker-badge">{{total}}</text>
+                <text wx:elif="{{statusCounts[item.value] > 0}}" class="sjgd-picker-badge">{{statusCounts[item.value]}}</text>
+              </view>
+            </picker-view-column>
+          </picker-view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ═══ Fixed Pagination Bar ═══ -->
+  <view wx:if="{{currentTab === 'sjgd' && records.length > 0 && totalPages >= 1 && !loading}}" class="sjgd-pagination">
+    <view class="sjgd-page-btn {{pageNum <= 1 ? 'sjgd-page-btn--disabled' : ''}}" bindtap="goPrevPage">
+      <t-icon name="chevron-left" size="28rpx" color="{{pageNum <= 1 ? '#b0b7c3' : '#1f2937'}}" />
+    </view>
+    <text class="sjgd-page-total">{{pageNum}} / {{totalPages}}</text>
+    <view class="sjgd-page-btn {{pageNum >= totalPages ? 'sjgd-page-btn--disabled' : ''}}" bindtap="goNextPage">
+      <t-icon name="chevron-right" size="28rpx" color="{{pageNum >= totalPages ? '#b0b7c3' : '#1f2937'}}" />
+    </view>
+  </view>
+
+  <!-- ════════════════════════════════════════════════════ -->
+  <!--  DETAIL OVERLAY                                     -->
+  <!-- ════════════════════════════════════════════════════ -->
+  <view wx:if="{{detailVisible}}" class="detail-overlay" bindtap="closeDetail">
+    <view class="detail-panel" catchtap="onDetailOverlayTap">
+      <!-- Header -->
+      <view class="detail-header">
+        <text class="detail-header__title">{{editing ? '编辑记录' : '记录详情'}}</text>
+        <view class="detail-header__close" bindtap="closeDetail">
+          <t-icon name="close" size="36rpx" color="#64748b" />
+        </view>
+      </view>
+
+      <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll" style="height: {{detailScrollHeight}}px;" wx:if="{{!editing}}">
+        <view class="detail-scroll-inner">
+        <!-- View Mode -->
+        <view class="detail-section" wx:if="{{detailRecord}}">
+          <!-- Status -->
+          <view class="detail-status-row">
+            <view class="detail-status-badge detail-status-badge--{{detailRecord._statusClass}}">
+              {{detailRecord.work_order_status || '待处理'}}
+            </view>
+            <text class="detail-order-no">{{detailRecord.work_order_no || '无工单号'}}</text>
+          </view>
+
+          <view wx:if="{{detailRecord._showReturnReason}}" class="detail-return-reason">
+            <view class="detail-return-reason__header">
+              <t-icon name="error-circle" size="28rpx" color="#c62828" />
+              <text class="detail-return-reason__label">被拒绝原因</text>
+            </view>
+            <text class="detail-return-reason__content">{{detailRecord._returnReasonDisplay}}</text>
+          </view>
+
+          <!-- Basic Info -->
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">关键人姓名</text>
+              <text class="detail-info-value">{{detailRecord.contact_name || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">关键人手机号</text>
+              <text class="detail-info-value">{{detailRecord.contact_phone || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">关键人住址</text>
+              <text class="detail-info-value">{{detailRecord.contact_address || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">单元门牌号</text>
+              <text class="detail-info-value">{{detailRecord.unit_door_number || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- Associated WiFi Info -->
+          <view class="detail-subtitle">关联WiFi信息</view>
+          <view wx:if="{{detailWifiInfo}}" class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">WIFI运营商</text>
+              <text class="detail-info-value">{{detailWifiInfo.wifiOperator}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">WiFi设备经度</text>
+              <text class="detail-info-value">{{detailWifiInfo.longitude}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">WiFi设备纬度</text>
+              <text class="detail-info-value">{{detailWifiInfo.latitude}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">所属自然村CH端质差分析</text>
+              <text class="detail-info-value">{{detailWifiInfo.gridId}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">WIFI设备覆盖分析</text>
+              <text class="detail-info-value">{{detailWifiInfo.microGridId}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">连接手机数</text>
+              <text class="detail-info-value">{{detailWifiInfo.connectedDevices}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label detail-info-label--wifi">用户集中时段</text>
+              <text class="detail-info-value">{{detailWifiInfo.concentrationPeriod}}</text>
+            </view>
+          </view>
+          <view wx:elif="{{detailWifiLoading}}" class="detail-association-state">
+            <text>正在加载关联WiFi信息...</text>
+          </view>
+          <view wx:else class="detail-association-state detail-association-state--error">
+            <text>{{detailWifiError || '暂无关联WiFi信息'}}</text>
+          </view>
+
+          <!-- Business Info -->
+          <view class="detail-subtitle">蓄水信息</view>
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">号码归属</text>
+              <text class="detail-info-value">{{detailRecord.number_attribution || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">套餐档次</text>
+              <text class="detail-info-value">{{detailRecord.package_tier || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">实际消费</text>
+              <text class="detail-info-value">{{detailRecord.actual_consumption != null ? '¥' + detailRecord.actual_consumption : '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">宽带成员数</text>
+              <text class="detail-info-value">{{detailRecord.broadband_member_count != null ? detailRecord.broadband_member_count : '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">预约下次办理</text>
+              <text class="detail-info-value">{{detailRecord._nextAppointmentDisplay || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">备注预约套餐</text>
+              <text class="detail-info-value">{{detailRecord.appointment_package_remark || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">客户意向</text>
+              <text class="detail-info-value">{{detailRecord.new_customer_intent || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">补充信息</text>
+              <text class="detail-info-value">{{detailRecord.supplementary_info || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- Submitter Info -->
+          <view class="detail-subtitle">提交信息</view>
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">提交人</text>
+              <text class="detail-info-value">{{detailRecord.submitter_name || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">提交人手机号</text>
+              <text class="detail-info-value">{{detailRecord.submitter_phone || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">创建时间</text>
+              <text class="detail-info-value">{{detailRecord._createTimeDisplay || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">更新时间</text>
+              <text class="detail-info-value">{{detailRecord._updateTimeDisplay || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- Files -->
+          <view class="detail-subtitle">附件</view>
+          <view class="detail-files">
+            <!-- APP Image -->
+            <view class="detail-file-item" wx:if="{{detailRecord.app_imgs_path}}">
+              <text class="detail-file-label">APP图片</text>
+              <view class="detail-file-preview" bindtap="previewDetailAppImage">
+                <image
+                  wx:if="{{detailRecord._appImgLocalPath}}"
+                  class="detail-file-video"
+                  src="{{detailRecord._appImgLocalPath}}"
+                  mode="aspectFit"
+                />
+                <view wx:else class="detail-file-loading">
+                  <text>加载中...</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- Inquiry Comparison -->
+            <view class="detail-file-item" wx:if="{{detailRecord.inquiry_comparison_path}}">
+              <text class="detail-file-label">问查算比单</text>
+              <view class="detail-file-doc" bindtap="openDetailFile">
+                <t-icon name="{{detailRecord._inquiryIsImage ? 'image' : 'file-paste'}}" size="48rpx" color="#198aff" />
+                <text class="detail-file-doc__name">{{detailRecord._inquiryFileName}}</text>
+                <text class="detail-file-doc__action">点击查看</text>
+              </view>
+            </view>
+          </view>
+
+          <visit-history
+            variant="panel"
+            task-id="{{detailRecord.task_id || detailRecord.taskId || detailRecord.wifi_task_id}}"
+            point-id="{{detailRecord.wifi_data_id || detailRecord.wifiDataId}}"
+          />
+
+          <!-- Actions -->
+          <view class="detail-actions">
+            <button class="detail-btn detail-btn--edit" bindtap="enterEditMode">{{detailRecord._returned ? '编辑并重新提交' : '编辑'}}</button>
+            <button class="detail-btn detail-btn--delete" bindtap="handleDelete" loading="{{deleting}}" disabled="{{deleting}}">删除</button>
+          </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- Edit Mode -->
+      <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll" style="height: {{detailScrollHeight}}px;" wx:if="{{editing}}">
+        <view class="detail-scroll-inner">
+        <view class="edit-form">
+          <!-- 关键人信息 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>关键人信息</text></view>
+            <view class="ckxs-field-group">
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>关键人手机号</text><text class="required">*</text></view>
+                <input class="ckxs-input" type="number" maxlength="11" placeholder="关键人手机号"
+                  value="{{editFormData.contact_phone}}" bindinput="onEditInputChange" data-key="contact_phone" />
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>关键人姓名</text><text class="required">*</text></view>
+                <input class="ckxs-input" placeholder="关键人姓名"
+                  value="{{editFormData.contact_name}}" bindinput="onEditInputChange" data-key="contact_name" />
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>关键人住址</text></view>
+                <input class="ckxs-input" placeholder="关键人住址"
+                  value="{{editFormData.contact_address}}" bindinput="onEditInputChange" data-key="contact_address" />
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>单元门牌号</text></view>
+                <input class="ckxs-input" placeholder="单元门牌号"
+                  value="{{editFormData.unit_door_number}}" bindinput="onEditInputChange" data-key="unit_door_number" />
+              </view>
+            </view>
+          </view>
+
+          <!-- 蓄水信息 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>蓄水信息</text></view>
+            <view class="ckxs-field-group">
+              <view class="ckxs-field ckxs-field--carrier">
+                <view class="ckxs-field__label"><text>号码归属</text></view>
+                <radio-group class="carrier-group" bindchange="onEditCarrierChange">
+                  <label class="carrier-item {{editFormData.number_attribution === item ? 'carrier-item--active' : ''}}"
+                    wx:for="{{carrierOptions}}" wx:key="item">
+                    <radio value="{{item}}" checked="{{editFormData.number_attribution === item}}" color="#198aff" />
+                    <text>{{item}}</text>
+                  </label>
+                </radio-group>
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>套餐档次</text></view>
+                <input class="ckxs-input" placeholder="套餐档次"
+                  value="{{editFormData.package_tier}}" bindinput="onEditInputChange" data-key="package_tier" />
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>实际消费</text></view>
+                <input class="ckxs-input" type="digit" placeholder="实际消费"
+                  value="{{editFormData.actual_consumption}}" bindinput="onEditInputChange" data-key="actual_consumption" />
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>宽带成员数</text></view>
+                <input class="ckxs-input" type="number" placeholder="宽带成员数"
+                  value="{{editFormData.broadband_member_count}}" bindinput="onEditInputChange" data-key="broadband_member_count" />
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>预约下次办理</text></view>
+                <picker class="ckxs-picker" mode="date" start="{{today}}"
+                  value="{{editFormData.next_appointment_time}}" bindchange="onEditAppointmentDateChange">
+                  <view class="ckxs-picker__value {{editFormData.next_appointment_time ? '' : 'is-placeholder'}}">
+                    <text>{{editFormData.next_appointment_time || '请选择预约日期'}}</text>
+                    <t-icon name="chevron-down" size="30rpx" color="#a76f78" />
+                  </view>
+                </picker>
+              </view>
+              <view class="ckxs-field">
+                <view class="ckxs-field__label"><text>备注预约套餐</text></view>
+                <input class="ckxs-input" placeholder="预约套餐"
+                  value="{{editFormData.appointment_package_remark}}" bindinput="onEditInputChange" data-key="appointment_package_remark" />
+              </view>
+            </view>
+          </view>
+
+          <!-- 文件替换 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>替换附件（可选）</text></view>
+            <view class="ckxs-field-group">
+              <!-- Edit APP 图片 -->
+              <view class="photo-checkin-field">
+                <view class="photo-checkin-head">
+                  <view class="photo-checkin-label"><text>APP图片</text></view>
+                </view>
+                <view class="photo-checkin-value photo-checkin-value--stacked">
+                  <button wx:if="{{!editAppScreenshotTempPath}}" class="photo-checkin-add" bindtap="chooseEditAppScreenshot">
+                    <t-icon name="add" size="44rpx" color="#94a3b8" />
+                  </button>
+                  <view wx:if="{{!editAppScreenshotTempPath}}" class="photo-checkin-tip">
+                    <text class="photo-checkin-tip__desc">拍照或选择新图片以替换，最大5MB</text>
+                  </view>
+                  <view wx:else class="photo-checkin-preview photo-checkin-preview--video" bindtap="previewEditAppScreenshot">
+                    <image class="photo-checkin-preview__image" src="{{editAppScreenshotThumbPath || editAppScreenshotTempPath}}" mode="aspectFill" />
+                    <view class="photo-checkin-preview__delete" catchtap="removeEditAppScreenshot">
+                      <t-icon name="close" size="24rpx" color="#ffffff" />
+                    </view>
+                  </view>
+                </view>
+              </view>
+
+              <!-- Edit Compare File -->
+              <view class="ckxs-field ckxs-field--file">
+                <view class="ckxs-field__label ckxs-field__label--wide"><text>问查算比单</text></view>
+                <view class="file-control {{editCompareFileName ? 'file-control--selected' : ''}}">
+                  <button class="file-control__button" bindtap="chooseEditCompareFile">上传图片或文件</button>
+                  <view class="file-control__meta">
+                    <text class="file-control__name">{{editCompareFileName || '支持图片或文件'}}</text>
+                    <text wx:if="{{editCompareFileSize}}" class="file-control__size">{{editCompareFileSize}}</text>
+                  </view>
+                  <view wx:if="{{editCompareFileName}}" class="file-control__remove" catchtap="removeEditCompareFile">
+                    <t-icon name="close-circle" size="32rpx" color="#e34d59" />
+                  </view>
+                </view>
+              </view>
+
+              <view class="ckxs-field ckxs-field--intention">
+                <view class="ckxs-field__label"><text>客户意向</text></view>
+                <checkbox-group class="intention-group" bindchange="onEditIntentionChange">
+                  <label class="intention-item {{editFormData.customer_intention === '高' ? 'intention-item--active intention-item--high' : ''}}">
+                    <checkbox value="高" checked="{{editFormData.customer_intention === '高'}}" color="#198aff" />
+                    <text>高</text>
+                  </label>
+                  <label class="intention-item {{editFormData.customer_intention === '中' ? 'intention-item--active intention-item--mid' : ''}}">
+                    <checkbox value="中" checked="{{editFormData.customer_intention === '中'}}" color="#198aff" />
+                    <text>中</text>
+                  </label>
+                  <label class="intention-item {{editFormData.customer_intention === '低' ? 'intention-item--active intention-item--low' : ''}}">
+                    <checkbox value="低" checked="{{editFormData.customer_intention === '低'}}" color="#198aff" />
+                    <text>低</text>
+                  </label>
+                </checkbox-group>
+              </view>
+            </view>
+          </view>
+
+          <!-- 补充信息 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>补充信息</text></view>
+            <view class="ckxs-field-group">
+              <view class="textarea-block">
+                <textarea class="ckxs-textarea" placeholder="如有补充信息，请输入"
+                  value="{{editFormData.supplementary_info}}"
+                  bindinput="onEditInputChange" data-key="supplementary_info" maxlength="500" />
+              </view>
+            </view>
+          </view>
+
+          <!-- Edit Actions -->
+          <view class="detail-actions">
+            <button class="detail-btn detail-btn--cancel" bindtap="cancelEdit">取消</button>
+            <button class="detail-btn detail-btn--save" bindtap="handleSaveEdit"
+              loading="{{saving || editUploading}}" disabled="{{saving || editUploading}}">
+              {{editUploading ? '上传中...' : detailRecord._returned ? '重新提交' : '保存修改'}}
+            </button>
+          </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- ═══ File Viewer Component ═══ -->
+      <file-viewer
+        visible="{{fileViewerVisible}}"
+        fileUrl="{{fileViewerUrl}}"
+        fileName="{{fileViewerName}}"
+        bind:close="closeFileViewer"
+      />
+    </view>
+  </view>
+</view>

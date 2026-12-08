@@ -1,0 +1,51 @@
+.tab-bar-shell {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  overflow: visible;
+}
+
+.custom-tab-bar {
+  /* 参考 Tailwind 颜色和样式 */
+  --td-tab-bar-active-color: #2563eb; /* text-blue-600 */
+  --td-tab-bar-item-active-color: #2563eb;
+  --td-tab-bar-color: rgba(0, 0, 0, 0.9);
+  --td-tab-bar-bg-color: #ffffff;
+  --td-tab-bar-item-tag-active-bg-color: transparent;
+  /* 字体样式参考 text-[10px] font-medium tracking-wide */
+  --td-tab-bar-item-font-size: 20rpx;
+  --td-tab-bar-item-icon-size: 48rpx; /* w-6 h-6 */
+  overflow: visible !important;
+  box-shadow: 0 -2rpx 20rpx rgba(0, 0, 0, 0.05);
+  height: 120rpx !important;
+  padding-bottom: 10rpx !important;
+  transition: all 0.2s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.tabbar-icon-image {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.t-tab-bar {
+  --td-tab-bar-border-color: var(--gray-100);
+}
+
+/* 统一所有标签文本样式 */
+.custom-tab-bar .t-tab-bar-item__text--small {
+  font-size: 20rpx !important;
+  color: rgba(0, 0, 0, 0.9) !important;
+  font-weight: 500 !important; /* font-medium */
+  letter-spacing: 0.025em !important; /* tracking-wide */
+  line-height: 1 !important;
+  transition: color 0.2s ease;
+}
+
+/* 选中状态文本样式 */
+.custom-tab-bar .t-is-checked .t-tab-bar-item__text--small {
+  color: #2563eb !important;
+}

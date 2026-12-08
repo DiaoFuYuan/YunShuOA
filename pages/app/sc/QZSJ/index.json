@@ -1,0 +1,13 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "取证收集",
+  "disableScroll": true,
+  "enablePullDownRefresh": false,
+  "backgroundColor": "#f4f6fa",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "action-sheet": "/components/collection/action-sheet/index",
+    "date-time-picker": "/components/collection/date-time-picker/index",
+    "receipt-modal": "/components/collection/receipt-modal/index"
+  }
+}

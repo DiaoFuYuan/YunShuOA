@@ -1,0 +1,130 @@
+<view class="my-layout">
+  <custom-header title="个人中心" showBack="{{false}}" showAvatar="{{false}}" />
+
+  <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="my-scroll-view">
+    <view class="page">
+      <view class="page-inner">
+      <view class="greeting">
+        <view class="greeting-left" bindtap="handleProfileTap">
+          <view class="greeting-avatar">
+            <image class="greeting-avatar-img" src="{{displayAvatar}}" mode="aspectFill" binderror="onAvatarError" />
+          </view>
+          <view class="greeting-texts">
+            <text class="greeting-title">你好，{{displayName}}</text>
+            <text class="greeting-sub" wx:if="{{isLoggedIn}}">{{userInfo.dept_name || userInfo.deptName || userInfo.department || '所属部门'}}</text>
+            <text class="greeting-sub" wx:else>登录后同步数据</text>
+          </view>
+        </view>
+
+        <view class="greeting-right">
+          <view class="greeting-pill {{isLoggedIn ? 'is-secondary' : 'is-primary'}}" bindtap="handleProfileTap">
+            {{isLoggedIn ? '管理账号' : '立即登录'}}
+          </view>
+        </view>
+      </view>
+
+      <view class="hero-card">
+        <view class="hero-left">
+          <text class="hero-title">需求说明</text>
+          <text class="hero-desc">如需新增需求，请及时联系 YunShuOA 团队。</text>
+          <text class="hero-desc hero-desc-muted">我们将根据实际情况评估并安排开发。</text>
+        </view>
+        <view class="hero-right" aria-hidden="true">
+          <image class="hero-icon" src="/static/heroicons/24/outline/document-check-ffffff.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="section-transparent">
+        <view class="section-header no-padding-left">
+        <view class="section-title-wrap">
+          <view class="section-icon-box">
+            <hero-icon name="notification-filled" size="32rpx" color="#ffffff" />
+          </view>
+          <text class="section-title">待办事项</text>
+        </view>
+      </view>
+
+        <view class="progress-grid">
+          <view class="progress-card" wx:for="{{navlist}}" wx:key="key" bindtap="handleAction" data-type="{{item.key}}" style="background: {{item.bgColor}};">
+            <view class="progress-card-main">
+              <view class="progress-card-left">
+                <view class="progress-card-top">
+                  <view class="progress-icon-box">
+                    <hero-icon name="{{item.icon}}" size="30rpx" color="{{item.color}}" />
+                  </view>
+                  <text class="progress-card-sub" style="color: {{item.color}}">{{item.subTitle}}</text>
+                </view>
+                <view class="progress-card-title-row">
+                  <text class="progress-card-title">{{item.title}}</text>
+                  <view wx:if="{{item.key === 'message' && item.unreadCount > 0}}" class="message-unread-badge">
+                    <text class="message-unread-badge-text">{{item.unreadCount > 99 ? '99+' : item.unreadCount}}</text>
+                  </view>
+                </view>
+              </view>
+              <view class="progress-card-right">
+                <text class="progress-card-count">{{item.count || 0}}</text>
+              </view>
+            </view>
+            
+            <view class="progress-card-bottom">
+              <view class="progress-bar">
+                <view class="progress-bar-inner" style="width: {{item.count ? '80%' : '40%'}}; background: {{item.color}};"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <block wx:for="{{menuGroups}}" wx:key="title">
+        <view class="section">
+          <view class="section-header">
+            <text class="section-title">{{item.title}}</text>
+          </view>
+
+          <view class="menu-list">
+            <view class="menu-list-item" wx:for="{{item.items}}" wx:key="id" wx:for-item="menuItem" bindtap="handleMenu" data-url="{{menuItem.url}}">
+              <view class="menu-list-left">
+                <view class="menu-list-icon" style="background-color: {{menuItem.iconBg}}; color: {{menuItem.iconColor}}">
+                  <hero-icon name="{{menuItem.icon}}" size="40rpx" color="{{menuItem.iconColor}}" />
+                </view>
+                <text class="menu-list-title">{{menuItem.title}}</text>
+              </view>
+
+              <hero-icon name="chevron-right" size="28rpx" color="rgba(15, 23, 42, 0.35)" />
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view
+        class="change-password-action"
+        wx:if="{{isLoggedIn}}"
+        bindtap="handleChangePassword"
+        aria-role="button"
+        aria-label="修改密码"
+      >
+        <view class="change-password-content">
+          <hero-icon name="lock-on" size="36rpx" color="#2563eb" />
+          <text class="change-password-text">修改密码</text>
+        </view>
+      </view>
+
+      <view
+        class="logout"
+        wx:if="{{isLoggedIn}}"
+        bindtap="handleLogout"
+        aria-role="button"
+        aria-label="退出登录"
+      >
+        <hero-icon name="logout" size="36rpx" color="#ef4444" />
+        <text class="logout-text">退出登录</text>
+      </view>
+
+      <view class="bottom-spacer"></view>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<change-password-popup id="change-password-popup" />
+<tab-bar id="tab-bar" value="my"></tab-bar>

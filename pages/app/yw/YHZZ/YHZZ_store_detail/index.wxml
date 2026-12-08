@@ -1,0 +1,352 @@
+<custom-header title="隐患整治详情" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="detail-container theme-{{theme}}">
+  <view class="detail-content">
+    <!-- 填报人信息 -->
+    <view class="section card">
+      <view class="section-header">
+        <view class="title-bar"></view>
+        <view class="section-title">填报人信息</view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">填报人</text>
+        <text class="info-value">{{detail.submitter_name || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">填报人电话</text>
+        <text class="info-value">{{detail.submitter_contact || '暂无'}}</text>
+      </view>
+      <view class="info-row no-border">
+        <text class="info-label">所属网格</text>
+        <text class="info-value">{{detail.submitter_grid || '暂无'}}</text>
+      </view>
+    </view>
+
+    <!-- 客户信息 -->
+    <view class="section card">
+      <view class="section-header">
+        <view class="title-bar"></view>
+        <view class="section-title">客户信息</view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">客户名称</text>
+        <text class="info-value">{{detail.customer_name || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">专线标识</text>
+        <text class="info-value">{{detail.dedicated_line_id || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">专线类别</text>
+        <text class="info-value">{{detail.dedicated_line_category || '暂无'}}</text>
+      </view>
+      <view class="info-row no-border">
+        <text class="info-label">保障等级</text>
+        <text class="info-value">{{detail.protection_level || '暂无'}}</text>
+      </view>
+    </view>
+
+    <!-- 隐患信息 -->
+    <view class="section card">
+      <view class="section-header">
+        <view class="title-bar"></view>
+        <view class="section-title">隐患信息</view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">隐患位置</text>
+        <text class="info-value multiline">{{detail.hazard_location || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">隐患大类</text>
+        <text class="info-value">{{detail.hazard_big_category || '暂无'}}</text>
+      </view>
+      <view class="info-row info-row-column">
+        <text class="info-label">隐患分类</text>
+        <view class="info-detail-container hazard-category-detail">
+          <view class="hazard-category-detail__row">
+            <text class="hazard-category-detail__label">一类：</text>
+            <text class="hazard-category-detail__value">{{detail.hazard_category_1 || '暂无'}}</text>
+          </view>
+          <view class="hazard-category-detail__row">
+            <text class="hazard-category-detail__label">二类：</text>
+            <text class="hazard-category-detail__value">{{detail.hazard_category_2 || '暂无'}}</text>
+          </view>
+          <view class="hazard-category-detail__row">
+            <text class="hazard-category-detail__label">三类：</text>
+            <text class="hazard-category-detail__value">{{detail.hazard_category_3 || '暂无'}}</text>
+          </view>
+          <view class="hazard-category-detail__row">
+            <text class="hazard-category-detail__label">四类：</text>
+            <text class="hazard-category-detail__value">{{detail.hazard_category_4 || '暂无'}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">故障频次</text>
+        <text class="info-value multiline">{{detail.fault_frequency || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">隐患评估</text>
+        <text class="info-value multiline {{detail.hazard_assessment_class}}">{{detail.hazard_assessment || '暂无'}}</text>
+      </view>
+      <view class="info-row info-row-column no-border">
+        <text class="info-label">隐患问题原因</text>
+        <view class="info-detail-container">
+          <text class="hazard-cause-detail__text">{{detail.hazard_cause || '暂无'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 拟定解决措施 -->
+    <view class="section card">
+      <view class="section-header">
+        <view class="title-bar"></view>
+        <view class="section-title">拟定解决措施</view>
+      </view>
+      <view class="solution-detail-content">
+        <textarea
+          wx:if="{{isReceivedOrder && isOrderOwner && !isReadOnly}}"
+          class="form-textarea"
+          placeholder="请填写拟定解决措施"
+          placeholder-class="input-placeholder"
+          value="{{editForm.resolution_progress}}"
+          bindinput="onProgressInput"
+          maxlength="500"
+        />
+        <text wx:else class="solution-detail-value">{{detail.proposed_solution || '暂无'}}</text>
+      </view>
+    </view>
+
+    <!-- 处理信息 -->
+    <view class="section card {{isReadOnly ? 'section-disabled' : ''}}">
+      <view class="section-header">
+        <view class="title-bar"></view>
+        <view class="section-title">处理信息</view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-label {{isPendingOrder ? 'form-label-required' : ''}}">接单人</view>
+        <input
+          class="form-input"
+          placeholder="请输入隐患接单人"
+          placeholder-class="input-placeholder"
+          value="{{editForm.support_staff_name}}"
+          bindinput="onSupportNameInput"
+          disabled="{{isReadOnly || (isReceivedOrder && editForm.support_staff_name)}}"
+        />
+      </view>
+
+      <view class="form-row">
+        <view class="form-label {{isPendingOrder ? 'form-label-required' : ''}}">联系方式</view>
+        <input
+          class="form-input"
+          maxlength="30"
+          placeholder="请输入接单人联系方式"
+          placeholder-class="input-placeholder"
+          value="{{editForm.support_staff_contact}}"
+          bindinput="onSupportContactInput"
+          disabled="{{isReadOnly || (isReceivedOrder && editForm.support_staff_contact)}}"
+        />
+      </view>
+
+      <view class="form-column" wx:if="{{!isPendingOrder}}">
+        <view class="form-label">工单进度</view>
+        <view class="order-progress order-progress-block">
+          <block wx:for="{{orderProgressSteps}}" wx:key="key" wx:for-index="idx">
+            <view
+              class="order-progress-step step-{{item.state}} {{item.clickable ? 'clickable' : ''}}"
+              bindtap="onOrderProgressStepTap"
+              data-key="{{item.key}}"
+              hover-class="{{item.clickable ? 'order-progress-step-hover' : ''}}"
+            >
+              <view class="order-progress-dot">
+                <t-icon wx:if="{{item.state === 'done'}}" name="check" size="24rpx" color="#fff" />
+                <t-icon wx:elif="{{item.state === 'active'}}" name="time-filled" size="24rpx" color="#fff" />
+                <t-icon wx:else name="close" size="24rpx" color="#fff" />
+              </view>
+              <text class="order-progress-text">{{item.text}}</text>
+            </view>
+            <view
+              wx:if="{{idx < orderProgressSteps.length - 1}}"
+              class="order-progress-line line-{{item.lineState}}"
+            ></view>
+          </block>
+        </view>
+      </view>
+
+      <view class="form-row assist-row" wx:if="{{!isReadOnly && !isReceivedOrder}}">
+        <view class="assist-tree"></view>
+        <view class="form-label assist-label">其他协助人员</view>
+
+        <view class="assist-right">
+          <block wx:if="{{!isAddingStaff}}">
+            <view class="assist-placeholder {{hasAssistStaff ? 'assist-value' : ''}}">{{hasAssistStaff ? assistStaffText : '点击添加'}}</view>
+            <view class="icon-btn-circle" bindtap="toggleAddStaffMode">
+              <t-icon name="add" size="32rpx" color="#2b63d9" />
+            </view>
+          </block>
+
+          <block wx:else>
+            <scroll-view scroll-x class="assist-input-scroll" show-scrollbar="{{false}}">
+              <view class="multi-input-container">
+                <input class="mini-input" placeholder="姓名1" data-index="{{0}}" bindinput="onTempStaffInput" focus="{{true}}" />
+                <input class="mini-input" placeholder="姓名2" data-index="{{1}}" bindinput="onTempStaffInput" />
+                <input class="mini-input" placeholder="姓名3" data-index="{{2}}" bindinput="onTempStaffInput" />
+              </view>
+            </scroll-view>
+            <view class="icon-btn-circle active" bindtap="confirmAddStaff">
+              <t-icon name="check" size="32rpx" color="#fff" />
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="form-row no-border" wx:if="{{isPendingOrder}}">
+        <view class="form-label form-label-required">接单时间</view>
+        <view class="picker-display" bindtap="onSupportTimePickerOpen">
+          <text wx:if="{{editForm.support_time}}">{{editForm.support_time}}</text>
+          <text wx:else class="placeholder">请选择接单时间</text>
+          <t-icon wx:if="{{!isReadOnly}}" name="chevron-right" size="32rpx" color="#999" />
+        </view>
+      </view>
+
+      <block wx:else>
+        <view class="form-row">
+          <view class="form-label form-label-required">接单时间</view>
+          <view class="picker-display">
+            <text wx:if="{{detail.receive_time}}">{{detail.receive_time}}</text>
+            <text wx:else class="placeholder">暂无接单时间</text>
+          </view>
+        </view>
+
+        <view class="form-row no-border">
+          <view class="form-label form-label-required">解决时间</view>
+          <view class="picker-display" bindtap="onSupportTimePickerOpen">
+            <text wx:if="{{editForm.support_time}}">{{editForm.support_time}}</text>
+            <text wx:else class="placeholder">请选择解决时间</text>
+            <t-icon wx:if="{{!isReadOnly}}" name="chevron-right" size="32rpx" color="#999" />
+          </view>
+        </view>
+      </block>
+
+      <view class="form-column" wx:if="{{!isPendingOrder}}">
+        <view class="form-label form-label-required">解决方式</view>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请填写解决方式" 
+          placeholder-class="input-placeholder"
+          value="{{editForm.resolution_method}}"
+          bindinput="onResolutionMethodInput"
+          maxlength="200"
+          disabled="{{isReadOnly}}"
+        />
+      </view>
+
+      <view class="resolution-photo-field" wx:if="{{!isPendingOrder}}">
+        <view class="resolution-photo-head">
+          <view class="form-label">隐患解决现场拍照</view>
+          <text wx:if="{{!resolutionPhotoTempPath}}" class="resolution-photo-status">非必填</text>
+        </view>
+        <view class="resolution-photo-content">
+          <button
+            wx:if="{{!resolutionPhotoTempPath && !isReadOnly}}"
+            class="resolution-photo-add"
+            bindtap="handleResolutionPhotoTap"
+            loading="{{resolutionPhotoLoading}}"
+            disabled="{{resolutionPhotoLoading}}"
+          >
+            <t-icon wx:if="{{!resolutionPhotoLoading}}" name="camera" size="48rpx" color="#64748b" />
+          </button>
+          <view wx:if="{{!resolutionPhotoTempPath && !isReadOnly}}" class="resolution-photo-tip">
+            <text class="resolution-photo-tip__title">现场拍照打卡</text>
+            <text class="resolution-photo-tip__desc">使用微信内嵌相机，不可从相册选择</text>
+            <text class="resolution-photo-tip__desc">取景时实时显示账号、地点、时间和经纬度水印</text>
+          </view>
+          <view wx:elif="{{resolutionPhotoTempPath}}" class="resolution-photo-preview" bindtap="handleResolutionPhotoPreview">
+            <image class="resolution-photo-preview__image" src="{{resolutionPhotoTempPath}}" mode="aspectFill" />
+            <view wx:if="{{!isReadOnly}}" class="resolution-photo-preview__delete" catchtap="handleResolutionPhotoDelete">
+              <t-icon name="close" size="24rpx" color="#ffffff" />
+            </view>
+          </view>
+          <text wx:else class="resolution-photo-empty">暂无现场照片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="footer-action">
+      <button
+        wx:if="{{detail.is_resolved == 1}}"
+        class="submit-btn"
+        disabled="{{true}}"
+      >已解决</button>
+
+      <button
+        wx:elif="{{isPendingOrder}}"
+        class="submit-btn"
+        bindtap="onReceiveOrder"
+        loading="{{submitting}}"
+        disabled="{{submitting}}"
+      >接单</button>
+
+      <button
+        wx:elif="{{isReceivedOrder && !isOrderOwner}}"
+        class="submit-btn"
+        disabled="{{true}}"
+      >已接单</button>
+
+      <view wx:else class="footer-actions-two-row">
+        <button
+          class="submit-btn"
+          bindtap="onReceiveOrder"
+          loading="{{submitting}}"
+          disabled="{{submitting}}"
+        >提交</button>
+        <button class="danger-btn" bindtap="onRevokeOrder" disabled="{{submitting}}">撤销</button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<t-date-time-picker
+  visible="{{supportTimePickerVisible}}"
+  value="{{supportTimePickerValue}}"
+  mode="minute"
+  format="YYYY-MM-DD HH:mm"
+  title="{{isPendingOrder ? '选择接单时间' : '选择解决时间'}}"
+  confirm-btn="确定"
+  bind:confirm="onSupportTimeConfirm"
+  bind:cancel="onSupportTimeCancel"
+/>
+
+<view wx:if="{{resolutionPhotoCameraVisible}}" class="resolution-photo-camera-mask">
+  <camera
+    class="resolution-photo-camera-view"
+    device-position="{{resolutionPhotoCameraPosition}}"
+    flash="off"
+    binderror="onResolutionPhotoCameraError"
+  />
+  <cover-view class="resolution-photo-camera-watermark">
+    <cover-view
+      wx:for="{{resolutionPhotoWatermarkLines}}"
+      wx:key="index"
+      class="resolution-photo-camera-watermark__line"
+    >{{item}}</cover-view>
+  </cover-view>
+  <cover-view class="resolution-photo-camera-controls">
+    <cover-view class="resolution-photo-camera-control" bindtap="closeResolutionPhotoCamera">取消</cover-view>
+    <cover-view
+      class="resolution-photo-camera-shutter {{resolutionPhotoLoading ? 'resolution-photo-camera-shutter--loading' : ''}}"
+      bindtap="handleResolutionPhotoCapture"
+    >
+      <cover-view class="resolution-photo-camera-shutter__inner"></cover-view>
+    </cover-view>
+    <cover-view class="resolution-photo-camera-control resolution-photo-camera-control--spacer"></cover-view>
+  </cover-view>
+</view>
+
+<canvas
+  canvas-id="resolutionPhotoCanvas"
+  class="resolution-photo-canvas"
+  style="width: {{resolutionPhotoCanvasWidth}}px; height: {{resolutionPhotoCanvasHeight}}px;"
+/>

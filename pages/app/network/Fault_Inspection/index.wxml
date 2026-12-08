@@ -1,0 +1,315 @@
+<view class="fi-page theme-{{theme}}">
+  <custom-header title="故障巡检" showAvatar="{{false}}" bind:back="handleBack">
+  </custom-header>
+
+  <view class="fi-root">
+    <view wx:if="{{showNoGps}}" class="fi-no-gps">
+      <view class="fi-no-gps-card">
+        <view class="fi-no-gps-icon">
+          <t-icon name="location" size="96rpx" color="#94a3b8" />
+        </view>
+        <text class="fi-no-gps-title">无法获取定位</text>
+        <text class="fi-no-gps-desc">{{noGpsMessage || '为给您提供最佳服务，小程序需要获取您的当前位置'}}</text>
+        <view class="fi-no-gps-actions">
+          <view class="fi-no-gps-btn" bindtap="handleNoGpsRetry">重试</view>
+          <view class="fi-no-gps-btn fi-no-gps-btn-primary" wx:if="{{noGpsCanOpenSetting}}" bindtap="handleOpenLocationSetting">去设置</view>
+        </view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <map
+        id="faultMap"
+        class="fi-map"
+        longitude="{{longitude}}"
+        latitude="{{latitude}}"
+        scale="{{scale}}"
+        markers="{{markers}}"
+        circles="{{circles}}"
+        polyline="{{polyline}}"
+        show-location
+        bindtap="onMapTap"
+        bindmarkertap="onMarkerTap"
+      />
+
+      <view class="fi-map-overlay">
+        <view class="fi-top-wrap">
+          <view class="fi-search">
+            <view class="fi-search-left">
+              <t-icon name="menu" size="44rpx" color="#94a3b8" />
+            </view>
+            <view class="fi-search-mid">
+              <t-icon name="search" size="36rpx" color="#94a3b8" />
+              <input
+                class="fi-search-input"
+                placeholder="搜索地点"
+                placeholder-class="fi-search-placeholder"
+                value="{{searchKeyword}}"
+                bindinput="onSearchInput"
+                bindfocus="onSearchFocus"
+                bindconfirm="onSearchConfirm"
+                confirm-type="search"
+              />
+            </view>
+            <view class="fi-search-right" bindtap="onVoiceTap">
+              <t-icon name="microphone-1" size="44rpx" color="var(--main-color)" />
+            </view>
+          </view>
+
+          <view class="fi-search-panel" wx:if="{{showSearchPanel}}">
+            <view class="fi-search-panel-inner">
+              <view class="fi-search-loading" wx:if="{{isSearching}}">搜索中…</view>
+              <view class="fi-search-empty" wx:if="{{!isSearching && searchKeyword && (searchResults.length === 0)}}">暂无搜索结果</view>
+              <scroll-view
+                wx:if="{{searchResults.length}}"
+                class="fi-search-list"
+                scroll-y
+                enhanced
+                show-scrollbar="{{false}}"
+              >
+                <block wx:for="{{searchResults}}" wx:key="id" wx:for-item="item">
+                  <view class="fi-search-item" bindtap="onSelectSearchResult" data-item="{{item}}">
+                    <view class="fi-search-item-icon">
+                      <t-icon name="location" size="44rpx" color="var(--main-color)" />
+                    </view>
+                    <view class="fi-search-item-text">
+                      <text class="fi-search-item-title">{{item.title}}</text>
+                      <text class="fi-search-item-sub">{{item.address}}</text>
+                    </view>
+                  </view>
+                </block>
+              </scroll-view>
+            </view>
+          </view>
+
+          <scroll-view class="fi-chip-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+            <view class="fi-chip-row">
+              <block wx:if="{{!activeAssetType}}">
+                <view class="fi-chip" bindtap="openRoutePlanner">
+                  <t-icon name="map-route-planning" size="32rpx" color="var(--main-color)" />
+                  <text class="fi-chip-text">多点搜索</text>
+                </view>
+                <view class="fi-chip" bindtap="onAssetChipTap" data-type="room">
+                  <t-icon name="server" size="32rpx" color="#f97316" />
+                  <text class="fi-chip-text">搜机房</text>
+                </view>
+                <view class="fi-chip" bindtap="onAssetChipTap" data-type="station">
+                  <t-icon name="base-station" size="32rpx" color="#ef4444" />
+                  <text class="fi-chip-text">看基站</text>
+                </view>
+              </block>
+              <block wx:else>
+                <view class="fi-chip fi-chip-active" bindtap="noop">
+                  <t-icon
+                    name="{{activeAssetType === 'room' ? 'server' : 'base-station'}}"
+                    size="32rpx"
+                    color="{{activeAssetType === 'room' ? '#f97316' : '#ef4444'}}"
+                  />
+                  <text class="fi-chip-text">{{activeAssetType === 'room' ? '搜机房' : '看基站'}}</text>
+                </view>
+
+                <view class="fi-chip-actions">
+                  <view class="fi-chip fi-chip-plan {{planEnabled ? 'fi-chip-plan-active' : ''}}" bindtap="togglePlanMode">
+                    <t-icon name="map-route-planning" size="32rpx" color="{{planEnabled ? '#ffffff' : 'var(--main-color)'}}" />
+                    <text class="fi-chip-text {{planEnabled ? 'fi-chip-text-invert' : ''}}">路线规划</text>
+                  </view>
+                  <view class="fi-chip fi-chip-icon" bindtap="cancelAssetMode">
+                    <t-icon name="close" size="36rpx" color="#334155" />
+                  </view>
+                </view>
+              </block>
+            </view>
+          </scroll-view>
+        </view>
+
+        <view class="fi-controls">
+          <view class="fi-control-btn" bindtap="toggleSettings">
+            <t-icon name="setting" size="44rpx" color="#334155" />
+          </view>
+          <view class="fi-control-btn" bindtap="onToggleLayer">
+            <t-icon name="layers" size="44rpx" color="#334155" />
+          </view>
+          <view class="fi-control-btn fi-control-primary" catchtap="onLocate">
+            <t-icon name="map-aiming" size="44rpx" color="var(--main-color)" />
+          </view>
+        </view>
+
+        <view class="fi-bottom-wrap">
+          <block wx:if="{{!planEnabled}}">
+            <view class="fi-poi-card">
+              <view class="fi-poi-grab">
+                <view class="fi-poi-grab-line"></view>
+              </view>
+
+              <view class="fi-poi-main">
+                <view class="fi-poi-text">
+                  <text class="fi-poi-title">{{poi.name}}</text>
+                  <view class="fi-poi-tags">
+                    <text class="fi-poi-tag">{{poi.tag}}</text>
+                    <text class="fi-poi-sub">{{poi.subTag}}</text>
+                  </view>
+                  <view class="fi-poi-meta" wx:if="{{poi.distance}}">
+                    <text class="fi-poi-meta-text">距您 {{poi.distance}}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view class="fi-actions">
+                <view class="fi-mini-action" bindtap="onCollect">
+                  <t-icon name="bookmark" size="44rpx" color="#334155" />
+                  <text class="fi-mini-action-text">收藏</text>
+                </view>
+                <view class="fi-mini-action" bindtap="onShare">
+                  <t-icon name="share" size="44rpx" color="#334155" />
+                  <text class="fi-mini-action-text">分享</text>
+                </view>
+                <view class="fi-go-btn" bindtap="openRoutePlanner">
+                  <t-icon name="{{(poi.distance === '0m' || poi.distance === '0') ? 'location' : 'map-navigation'}}" size="44rpx" color="#ffffff" class="fi-go-icon" />
+                  <text class="fi-go-text">{{(poi.distance === '0m' || poi.distance === '0') ? '我的位置' : '去这里'}}</text>
+                </view>
+              </view>
+            </view>
+          </block>
+
+          <block wx:else>
+            <view class="fi-plan-card {{planCollapsed ? 'fi-plan-card-collapsed' : ''}}">
+              <view class="fi-plan-grab" bindtap="togglePlanCollapse">
+                <view class="fi-plan-grab-line"></view>
+                <text class="fi-plan-grab-icon">{{planCollapsed ? '︿' : '﹀'}}</text>
+              </view>
+              <view class="fi-plan-head">
+                <view class="fi-plan-head-text">
+                  <scroll-view class="fi-plan-history" wx:if="{{planHistory.length}}" scroll-x enhanced show-scrollbar="{{false}}">
+                    <view class="fi-plan-history-row">
+                      <block wx:for="{{planHistory}}" wx:key="key">
+                        <view class="fi-plan-history-item {{currentPlanKey === item.key ? 'fi-plan-history-item-active' : ''}}" bindtap="onPlanHistoryTap" data-key="{{item.key}}">
+                          <text class="fi-plan-history-text">{{item.label}}</text>
+                          <view class="fi-plan-history-close" catchtap="onDeletePlanHistory" data-key="{{item.key}}">
+                            <t-icon name="close" size="24rpx" color="{{currentPlanKey === item.key ? '#166534' : '#64748b'}}" />
+                          </view>
+                        </view>
+                      </block>
+                    </view>
+                  </scroll-view>
+                  <text class="fi-plan-title">{{activeAssetType === 'room' ? '机房路线规划' : '基站路线规划'}}</text>
+                  <text class="fi-plan-sub">已选 {{selectedCount}} / {{assetResults.length}}</text>
+                </view>
+                <view class="fi-plan-head-actions">
+                  <view class="fi-plan-search">
+                    <t-icon name="search" size="32rpx" color="#94a3b8" />
+                    <input
+                      class="fi-plan-search-input"
+                      placeholder="搜索"
+                      placeholder-class="fi-plan-search-placeholder"
+                      value="{{planSearchKeyword}}"
+                      bindinput="onPlanSearchInput"
+                    />
+                    <view class="fi-plan-search-clear" wx:if="{{planSearchKeyword}}" bindtap="clearPlanSearch">
+                      <t-icon name="close-circle-filled" size="28rpx" color="#94a3b8" />
+                    </view>
+                  </view>
+                  <view class="fi-plan-clear" wx:if="{{selectedCount}}" bindtap="clearPlanSelection">清空</view>
+                </view>
+              </view>
+
+              <scroll-view class="fi-plan-list" scroll-y enhanced show-scrollbar="{{false}}">
+                <view class="fi-plan-grid">
+                  <block wx:for="{{planFilteredResults}}" wx:key="id" wx:for-item="item">
+                    <view class="fi-plan-item" bindtap="onPlanItemTap" data-id="{{item.id}}">
+                      <view class="fi-plan-item-icon">
+                        <t-icon
+                          name="{{activeAssetType === 'room' ? 'server' : 'base-station'}}"
+                          size="40rpx"
+                          color="{{activeAssetType === 'room' ? '#f97316' : '#ef4444'}}"
+                        />
+                        <view class="fi-plan-badge {{selectedAssetMap[item.id] ? 'fi-plan-badge-selected' : 'fi-plan-badge-empty'}}"></view>
+                      </view>
+                      <view class="fi-plan-item-text">
+                        <text class="fi-plan-item-title">{{item.title}}</text>
+                        <text class="fi-plan-item-sub">距您 {{item.distanceText}}</text>
+                      </view>
+                    </view>
+                  </block>
+                  <block wx:if="{{!assetResults.length}}">
+                    <view class="fi-plan-empty">范围内暂无点位</view>
+                  </block>
+                  <block wx:elif="{{planSearchKeyword && !planFilteredResults.length}}">
+                    <view class="fi-plan-empty">暂无匹配点位</view>
+                  </block>
+                </view>
+              </scroll-view>
+
+              <view class="fi-plan-actions">
+                <view class="fi-plan-primary {{planStatus === 'planning' || !selectedCount ? 'fi-plan-disabled' : ''}}" bindtap="startPlan">
+                  <text class="fi-plan-primary-text">{{planStatus === 'planning' ? '规划中…' : (planResultReady ? '重新规划' : '开始规划')}}</text>
+                </view>
+              </view>
+
+              <view class="fi-plan-result" wx:if="{{planResultReady}}">
+                <view class="fi-plan-result-header">
+                  <text class="fi-plan-result-title">路线明细</text>
+                </view>
+                <scroll-view class="fi-leg-list" scroll-y enhanced show-scrollbar>
+                  <block wx:for="{{planLegs}}" wx:key="index" wx:for-item="item" wx:for-index="index">
+                    <view class="fi-leg-row {{currentLegIndex === index ? 'fi-leg-row-active' : ''}}" bindtap="onLegTap" data-index="{{index}}">
+                      <view class="fi-leg-left">
+                        <text class="fi-leg-name">{{item.from}} → {{item.to}}</text>
+                        <text class="fi-leg-meta">{{item.distanceText}} · {{item.durationText}}</text>
+                      </view>
+                      <view class="fi-leg-right">
+                        <view class="fi-leg-nav" bindtap="navigateLeg" data-index="{{index}}">
+                          <t-icon name="location" size="28rpx" color="#ffffff" />
+                          <text class="fi-leg-nav-text">导航</text>
+                        </view>
+                        <text class="fi-leg-badge" wx:if="{{currentLegIndex === index}}">当前</text>
+                      </view>
+                    </view>
+                  </block>
+                </scroll-view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+
+    <view class="fi-mask" wx:if="{{showSettings}}" bindtap="closeSettings"></view>
+    <view class="fi-settings" wx:if="{{showSettings}}">
+      <view class="fi-settings-card">
+        <view class="fi-settings-title">地图设置</view>
+
+        <view class="fi-settings-row">
+          <text class="fi-settings-label">巡检范围</text>
+          <view class="fi-radius-group">
+            <block wx:for="{{radiusOptions}}" wx:key="value">
+              <view 
+                class="fi-radius-tag {{scanRadius === item.value ? 'active' : ''}}" 
+                bindtap="onRadiusChange" 
+                data-value="{{item.value}}"
+              >
+                {{item.label}}
+              </view>
+            </block>
+          </view>
+        </view>
+
+        <view class="fi-settings-actions">
+          <view class="fi-settings-btn fi-settings-primary" bindtap="onLocate">重新定位</view>
+          <view class="fi-settings-btn" bindtap="onReverseGeocode" wx:if="{{hasLocation}}">刷新地址</view>
+        </view>
+
+        <view class="fi-settings-meta" wx:if="{{hasLocation}}">
+          <view class="fi-settings-meta-item">
+            <text class="fi-settings-meta-label">当前坐标</text>
+            <text class="fi-settings-meta-value">{{latitude}}, {{longitude}}</text>
+          </view>
+          <view class="fi-settings-meta-item" wx:if="{{address}}">
+            <text class="fi-settings-meta-label">详细地址</text>
+            <text class="fi-settings-meta-value">{{address}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

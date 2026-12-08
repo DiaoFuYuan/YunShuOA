@@ -1,0 +1,110 @@
+<custom-header title="系统设置" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" />
+
+<view class="page">
+  <!-- 背景装饰 -->
+  <view class="bg" aria-hidden="true">
+    <view class="bg-blob bg-blob-1"></view>
+    <view class="bg-blob bg-blob-2"></view>
+    <view class="bg-blob bg-blob-3"></view>
+  </view>
+
+  <view class="page-inner">
+    
+    <view class="group">
+      <view class="item account-item" hover-class="none" aria-role="button" aria-label="账号信息">
+        <view class="item-left">
+          <image class="avatar" src="{{userInfo.avatar}}" mode="aspectFill" aria-label="用户头像" />
+          <view class="user-info">
+            <text class="user-name">{{userInfo.name}}</text>
+            <text class="user-phone">{{userInfo.phone}}</text>
+          </view>
+        </view>
+        <view class="item-right">
+          <!-- <view class="arrow">></view> -->
+        </view>
+      </view>
+      <view class="item" hover-class="none" aria-role="button" aria-label="修改密码">
+        <view class="item-left">
+          <image class="item-icon" src="/static/heroicons/24/outline/key-2563eb.svg" aria-hidden="true" />
+          <text class="item-title">修改密码</text>
+        </view>
+        <view class="item-right">
+          <view class="arrow">></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="item">
+        <view class="item-left">
+          <image class="item-icon" src="/static/heroicons/24/outline/bell-2563eb.svg" aria-hidden="true" />
+          <text class="item-title">消息通知</text>
+        </view>
+        <view class="item-right">
+          <switch checked="{{notificationsEnabled}}" bindchange="toggleNotifications" color="var(--primary)" aria-label="消息通知开关" />
+        </view>
+      </view>
+      
+      <!-- 深色模式 (暂时隐藏或保留但样式受控) -->
+      <view class="item" bindtap="showDarkModeOptions" hover-class="none" aria-role="button" aria-label="深色模式">
+        <view class="item-left">
+          <image class="item-icon" src="/static/heroicons/24/outline/moon-2563eb.svg" aria-hidden="true" />
+          <text class="item-title">深色模式</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value highlight">{{darkModeLabel}}</text>
+          <view class="arrow">></view>
+        </view>
+      </view>
+
+      <view class="item" bindtap="clearCache" hover-class="none" aria-role="button" aria-label="缓存清理">
+        <view class="item-left">
+          <image class="item-icon" src="/static/heroicons/24/outline/trash-ef4444.svg" aria-hidden="true" />
+          <text class="item-title">缓存清理</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{cacheSize}}</text>
+          <view class="arrow">></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="item">
+        <view class="item-left">
+          <text class="item-title no-icon">版本号</text>
+        </view>
+        <view class="item-right">
+          <text class="item-value">{{version}}</text>
+        </view>
+      </view>
+      <view class="item" hover-class="none">
+        <view class="item-left">
+          <text class="item-title no-icon">隐私政策</text>
+        </view>
+        <view class="item-right">
+          <view class="arrow">></view>
+        </view>
+      </view>
+      <view class="item" hover-class="none">
+        <view class="item-left">
+          <text class="item-title no-icon">关于我们</text>
+        </view>
+        <view class="item-right">
+          <view class="arrow">></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="item logout-item" bindtap="handleLogout" hover-class="none">
+        <text class="logout-text">退出登录</text>
+      </view>
+    </view>
+
+    <view class="custom-toast" wx:if="{{showToast}}">
+      <text>{{toastMsg}}</text>
+    </view>
+
+  </view>
+</view>

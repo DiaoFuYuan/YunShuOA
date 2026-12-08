@@ -1,0 +1,14 @@
+<view class="receipt {{visible ? 'show' : ''}}">
+  <view class="receipt__mask"></view>
+  <view class="receipt__card">
+    <view class="receipt__icon">
+      <view class="ic ic-check receipt__check"></view>
+    </view>
+    <view class="receipt__title">{{title}}</view>
+    <view class="receipt__sub">{{subtitle}}</view>
+    <view class="receipt__no">{{receiptNo}}</view>
+    <view class="receipt__time">{{time}}</view>
+    <button class="receipt__primary" bindtap="onPrimary">{{primaryText}}</button>
+    <button class="receipt__secondary" bindtap="onSecondary">{{secondaryText}}</button>
+  </view>
+</view>

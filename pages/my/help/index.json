@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "帮助中心",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index"
+  }
+}

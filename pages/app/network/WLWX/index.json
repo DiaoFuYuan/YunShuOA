@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "接单广场",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

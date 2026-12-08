@@ -1,0 +1,31 @@
+<view class="global-watermark" wx:if="{{watermarkVisible}}">
+  <view class="global-watermark-layer">
+    <block wx:for="{{watermarkItems}}" wx:key="index" wx:for-item="item">
+      <view class="global-watermark-item" style="{{item.style}}">
+      <text class="global-watermark-text">{{watermarkText}}</text>
+      </view>
+    </block>
+  </view>
+</view>
+<view class="custom-header" style="height: {{statusBarHeight + titleBarHeight}}px; padding-top: {{statusBarHeight}}px; background-color: {{backgroundColor}};">
+  <view class="header-row" style="height: {{titleBarHeight}}px;">
+    <view class="header-side header-side-left">
+      <view class="header-back-btn" wx:if="{{showBack}}" bindtap="onBack" style="background-color: {{backBtnBg}};">
+        <hero-icon wx:if="{{useHeroicons}}" name="chevron-left" size="48rpx" color="{{iconColor}}" />
+        <t-icon wx:else name="chevron-left" size="48rpx" color="{{iconColor}}" />
+      </view>
+    </view>
+
+    <view class="header-center {{useTitleSlot ? 'header-center--slot' : ''}}">
+      <slot name="center" wx:if="{{useTitleSlot}}"></slot>
+      <text wx:else class="header-title {{titleAlign === 'left' ? 'is-left' : ''}}" style="color: {{titleColor}};">{{title}}</text>
+    </view>
+
+    <view class="header-side header-side-right" style="padding-right: {{rightPadding}}px;">
+      <slot name="right"></slot>
+      <view class="header-avatar-box" wx:if="{{showAvatar}}">
+        <image class="header-avatar" src="{{avatarUrl}}" mode="aspectFill" bindtap="onAvatarTap"></image>
+      </view>
+    </view>
+  </view>
+</view>

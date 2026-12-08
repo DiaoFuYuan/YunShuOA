@@ -1,0 +1,49 @@
+<custom-header title="意见反馈" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" />
+
+<view class="page">
+  <!-- 背景装饰 -->
+  <view class="bg" aria-hidden="true">
+    <view class="bg-blob bg-blob-1"></view>
+    <view class="bg-blob bg-blob-2"></view>
+    <view class="bg-blob bg-blob-3"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="section {{isFocused ? 'focused' : ''}}">
+      <view class="field">
+        <input 
+          class="input" 
+          placeholder="请输入您的联系方式（选填）" 
+          placeholder-class="placeholder" 
+          bindinput="onContactInput" 
+          bindfocus="onFocus"
+          bindblur="onBlur"
+          value="{{contact}}"
+          aria-label="联系方式"
+        />
+      </view>
+      <view class="divider"></view>
+      <view class="field">
+        <textarea 
+          class="textarea" 
+          placeholder="请描述您的问题或建议..." 
+          placeholder-class="placeholder" 
+          bindinput="onContentInput" 
+          bindfocus="onFocus"
+          bindblur="onBlur"
+          value="{{content}}" 
+          maxlength="-1"
+          aria-label="问题或建议"
+        />
+      </view>
+    </view>
+
+    <button class="submit-btn" disabled="{{!content.trim()}}" bindtap="submitFeedback">提交反馈</button>
+
+    <view class="footer-text">我们会在 24 小时内查看并回复</view>
+
+    <view class="custom-toast" wx:if="{{showToast}}">
+      <text>反馈已提交</text>
+    </view>
+  </view>
+</view>

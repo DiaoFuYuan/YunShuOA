@@ -1,0 +1,35 @@
+<view class="global-watermark" wx:if="{{watermarkVisible}}">
+  <view class="global-watermark-layer">
+    <block wx:for="{{watermarkItems}}" wx:key="index" wx:for-item="item">
+      <view class="global-watermark-item" style="{{item.style}}">
+        <text class="global-watermark-text">{{watermarkText}}</text>
+      </view>
+    </block>
+  </view>
+</view>
+<view class="theme-{{theme}}">
+  <view class="nav-bar" style="height: {{navBarHeight}}px; padding-top: {{statusBarHeight}}px; background-color: {{background}}; color: {{color}};">
+    <view class="nav-bar-content" style="height: {{navBarHeight}}px;">
+      <view wx:if="{{back}}" class="nav-back" bindtap="goBack">
+        <image wx:if="{{useHeroicons}}" class="back-icon" src="{{iconColor === 'white' ? '/static/heroicons/24/outline/chevron-left-ffffff.svg' : '/static/heroicons/24/outline/chevron-left-111827.svg'}}" mode="aspectFit" />
+        <image wx:else class="back-icon {{iconColor === 'white' ? 'white' : ''}}" src="/static/fontawesome/solid/chevron-left.svg" mode="aspectFit" />
+      </view>
+      
+      <view class="nav-bar-picker" wx:if="{{titleOptions.length > 0}}">
+        <picker bindchange="onTitlePickerChange" value="{{titleIndex}}" range="{{titleOptions}}">
+          <view class="nav-bar-title-picker">
+            <text class="nav-bar-title-text">{{titleOptions[titleIndex] || title}}</text>
+            <view class="nav-bar-title-arrow">▼</view>
+          </view>
+        </picker>
+      </view>
+      <view wx:else class="nav-bar-title">
+        {{title}}
+      </view>
+      <view class="nav-right">
+        <slot name="right"></slot>
+      </view>
+    </view>
+  </view>
+</view>
+<view wx:if="{{placeholder}}" style="height: {{statusBarHeight + navBarHeight}}px; background-color: {{background}};"></view>

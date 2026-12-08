@@ -1,0 +1,108 @@
+<custom-header title="专线详情" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="zxng-detail theme-{{theme}}">
+  <block wx:if="{{detail}}">
+    <view class="detail-section">
+      <view class="section-title">集团信息</view>
+      <view class="info-row">
+        <text class="info-label">集团名称</text>
+        <text class="info-value">{{detail.group_name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">集团编码</text>
+        <text class="info-value">{{detail.group_code}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">所属区县</text>
+        <text class="info-value">{{detail.district || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">客户经理</text>
+        <text class="info-value">{{detail.customer_manager || '暂无'}}</text>
+      </view>
+    </view>
+
+    <view class="detail-section">
+      <view class="section-title">专线信息</view>
+      <view class="info-row">
+        <text class="info-label">专线号码</text>
+        <text class="info-value">{{detail.line_number}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">专线类别</text>
+        <text class="info-value">{{detail.line_type || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">资费名称</text>
+        <text class="info-value">{{detail.tariff_name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">套餐类型</text>
+        <text class="info-value">{{detail.is_annual_package || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">专线开通时间</text>
+        <text class="info-value">{{detail.line_open_year || '暂无'}}年{{detail.line_open_month || '暂无'}}月</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">资费金额</text>
+        <text class="info-value">{{detail.tariff_amount || '暂无'}}</text>
+      </view>
+    </view>
+
+    <view class="detail-section">
+      <view class="section-title">续签信息</view>
+      <view class="info-row">
+        <text class="info-label">开户人员姓名</text>
+        <text class="info-value">{{detail.account_person_name || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">开户人员联系方式</text>
+        <text class="info-value">{{detail.account_person_contact || '暂无'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">是否续签</text>
+        <view class="renewal-toggle-group {{readonly ? 'renewal-toggle-group--readonly' : ''}}">
+          <view
+            class="renewal-toggle-item {{formData.is_renewal === '是' ? 'renewal-toggle-item--active' : ''}}"
+            data-value="是"
+            bindtap="{{readonly ? '' : 'onRenewalTap'}}"
+          >
+            <text>是</text>
+          </view>
+          <view
+            class="renewal-toggle-item {{formData.is_renewal === '否' ? 'renewal-toggle-item--active' : ''}}"
+            data-value="否"
+            bindtap="{{readonly ? '' : 'onRenewalTap'}}"
+          >
+            <text>否</text>
+          </view>
+        </view>
+      </view>
+      <view class="info-block">
+        <text class="info-label">情况说明</text>
+        <textarea
+          class="situation-textarea"
+          value="{{formData.situation_description}}"
+          placeholder="{{readonly ? '' : '请输入情况说明'}}"
+          placeholder-class="situation-placeholder"
+          maxlength="500"
+          auto-height
+          disabled="{{readonly}}"
+          bindinput="onSituationInput"
+        />
+      </view>
+      <button
+        wx:if="{{!readonly}}"
+        class="submit-button"
+        disabled="{{submitting}}"
+        bindtap="onSubmit"
+      >{{submitting ? '提交中...' : '提交'}}</button>
+    </view>
+  </block>
+
+  <view wx:else class="detail-empty">
+    <text class="detail-empty__title">未找到专线详情</text>
+    <text class="detail-empty__desc">请返回列表后重新进入。</text>
+  </view>
+</view>

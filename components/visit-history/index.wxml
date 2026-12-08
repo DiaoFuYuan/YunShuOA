@@ -1,0 +1,29 @@
+<view class="visit-history visit-history--{{variant}}">
+  <view class="visit-history__header">
+    <view class="visit-history__title-mark"></view>
+    <text class="visit-history__title">历史触客记录</text>
+    <text wx:if="{{!loading && !errorMessage && items.length}}" class="visit-history__count">{{items.length}}次</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="visit-history__state">正在加载触客记录...</view>
+  <view wx:elif="{{errorMessage}}" class="visit-history__state visit-history__state--error">
+    <text>{{errorMessage}}</text>
+    <text class="visit-history__retry" bindtap="retryLoad">重新加载</text>
+  </view>
+  <view wx:elif="{{!items.length}}" class="visit-history__state">暂无历史触客记录</view>
+  <view wx:else class="visit-history__timeline">
+    <view wx:for="{{items}}" wx:key="id" class="visit-history__item">
+      <view class="visit-history__rail">
+        <view class="visit-history__dot visit-history__dot--{{item.statusClass}}"></view>
+        <view wx:if="{{index < items.length - 1}}" class="visit-history__line"></view>
+      </view>
+      <view class="visit-history__content {{item.visitTime ? 'visit-history__content--timed' : ''}}">
+        <view class="visit-history__row">
+          <text class="visit-history__sequence">{{item.visitCount}}</text>
+          <text class="visit-history__status visit-history__status--{{item.statusClass}}">{{item.visitStatus}}</text>
+        </view>
+        <text wx:if="{{item.visitTime}}" class="visit-history__time">{{item.visitTime}}</text>
+      </view>
+    </view>
+  </view>
+</view>

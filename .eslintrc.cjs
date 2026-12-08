@@ -1,0 +1,38 @@
+module.exports = {
+  root: true,
+  env: {
+    es6: true,
+    node: true,
+    browser: true,
+  },
+  extends: ["airbnb-base"],
+  globals: {
+    wx: "readonly",
+    App: "readonly",
+    Page: "readonly",
+    Component: "readonly",
+    Behavior: "readonly",
+    getApp: "readonly",
+    getCurrentPages: "readonly",
+  },
+  parserOptions: {
+    ecmaVersion: 2020,
+    sourceType: "module",
+  },
+  rules: {
+    "no-console": "off",
+    "no-unused-vars": "off",
+    "eol-last": "off",
+    "no-trailing-spaces": "off",
+    "prefer-destructuring": "off",
+    "comma-dangle": "off",
+    "object-curly-newline": "off",
+    "function-paren-newline": "off",
+    "implicit-arrow-linebreak": "off",
+    "nonblock-statement-body-position": "off",
+    curly: "off",
+    quotes: "off",
+    "operator-linebreak": "off",
+    camelcase: "off",
+  },
+};

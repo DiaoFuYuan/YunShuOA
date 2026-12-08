@@ -1,0 +1,257 @@
+<view class="pp-page theme-{{theme}}">
+  <custom-header title="路线规划" showAvatar="{{false}}" bind:back="handleBack" />
+
+  <view class="pp-root">
+    <view wx:if="{{showNoGps}}" class="pp-no-gps">
+      <view class="pp-no-gps-card">
+        <view class="pp-no-gps-icon">
+          <t-icon name="location" size="96rpx" color="#94a3b8" />
+        </view>
+        <text class="pp-no-gps-title">无法获取定位</text>
+        <text class="pp-no-gps-desc">{{noGpsMessage || '为给您提供最佳服务，小程序需要获取您的当前位置'}}</text>
+        <view class="pp-no-gps-actions">
+          <view class="pp-no-gps-btn" bindtap="handleNoGpsRetry">重试</view>
+          <view class="pp-no-gps-btn pp-no-gps-btn-primary" wx:if="{{noGpsCanOpenSetting}}" bindtap="handleOpenLocationSetting">去设置</view>
+        </view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <!-- 地图展示区域 -->
+      <view class="pp-map-container">
+        <map
+          id="pathMap"
+          class="pp-map"
+          latitude="{{latitude}}"
+          longitude="{{longitude}}"
+          scale="{{scale}}"
+          markers="{{markers}}"
+          polyline="{{polyline}}"
+        ></map>
+      </view>
+
+      <scroll-view class="pp-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="pp-card">
+        <view class="pp-line"></view>
+
+        <view class="pp-row {{activeInput.type === 'start' ? 'pp-row-active' : ''}}">
+          <view class="pp-badge pp-badge-start">起</view>
+          <view class="pp-input-container">
+            <view class="pp-input-row">
+              <input
+                class="pp-field pp-field-primary"
+                value="{{route.start}}"
+                placeholder="输入起点"
+                placeholder-class="pp-placeholder"
+                data-type="start"
+                bindinput="onSearchInput"
+                bindfocus="onSearchFocus"
+              />
+              <view class="pp-input-clear" wx:if="{{activeInput.type === 'start' && route.start}}" bindtap="onClearInput" data-type="start">
+                <t-icon name="close-circle-filled" size="32rpx" color="#cbd5e1" />
+              </view>
+            </view>
+            <!-- 搜索建议下拉列表 (起点) -->
+            <view class="pp-dropdown" wx:if="{{showSearchPanel && activeInput.type === 'start'}}">
+              <scroll-view class="pp-dropdown-list" scroll-y>
+                <view class="pp-dropdown-item" bindtap="onUseCurrentLocation">
+                  <t-icon name="location" size="32rpx" color="var(--main-color)" />
+                  <text>我的位置</text>
+                </view>
+                <view class="pp-dropdown-item" wx:for="{{searchResults}}" wx:key="id" bindtap="onSelectLocation" data-item="{{item}}">
+                  <t-icon name="place" size="32rpx" color="#94a3b8" />
+                  <view class="pp-dropdown-info">
+                    <text class="pp-dropdown-name">{{item.title}}</text>
+                    <text class="pp-dropdown-address">{{item.address}}</text>
+                  </view>
+                </view>
+                <view class="pp-dropdown-empty" wx:if="{{route.start && !searchResults.length && !isSearching}}">未找到相关地点</view>
+              </scroll-view>
+            </view>
+          </view>
+        </view>
+
+        <block wx:for="{{route.stops}}" wx:key="id" wx:for-item="stop" wx:for-index="stopIndex">
+          <view class="pp-row {{activeInput.type === 'stop' && activeInput.index === stopIndex ? 'pp-row-active' : ''}}">
+            <view class="pp-badge pp-badge-way">{{stopIndex + 1}}</view>
+            <view class="pp-input-container">
+              <view class="pp-input-row">
+                <input
+                  class="pp-field"
+                  value="{{stop.value}}"
+                  placeholder="输入途径点"
+                  placeholder-class="pp-placeholder"
+                  data-index="{{stopIndex}}"
+                  data-type="stop"
+                  bindinput="onSearchInput"
+                  bindfocus="onSearchFocus"
+                />
+                <view class="pp-input-clear" wx:if="{{activeInput.type === 'stop' && activeInput.index === stopIndex && stop.value}}" bindtap="onClearInput" data-type="stop" data-index="{{stopIndex}}">
+                  <t-icon name="close-circle-filled" size="32rpx" color="#cbd5e1" />
+                </view>
+                <view class="pp-stop-del" bindtap="onRemoveStop" data-index="{{stopIndex}}">
+                  <t-icon name="close" size="36rpx" color="#94a3b8" />
+                </view>
+              </view>
+              <!-- 搜索建议下拉列表 (途径点) -->
+              <view class="pp-dropdown" wx:if="{{showSearchPanel && activeInput.type === 'stop' && activeInput.index === stopIndex}}">
+                <scroll-view class="pp-dropdown-list" scroll-y>
+                  <view class="pp-dropdown-item" wx:for="{{searchResults}}" wx:key="id" bindtap="onSelectLocation" data-item="{{item}}">
+                    <t-icon name="place" size="32rpx" color="#94a3b8" />
+                    <view class="pp-dropdown-info">
+                      <text class="pp-dropdown-name">{{item.title}}</text>
+                      <text class="pp-dropdown-address">{{item.address}}</text>
+                    </view>
+                  </view>
+                  <view class="pp-dropdown-empty" wx:if="{{stop.value && !searchResults.length && !isSearching}}">未找到相关地点</view>
+                </scroll-view>
+              </view>
+            </view>
+            <view class="pp-drag">
+              <t-icon name="drag-move" size="40rpx" color="#94a3b8" />
+            </view>
+          </view>
+        </block>
+
+        <view class="pp-row">
+          <view class="pp-add-icon">
+            <t-icon name="add-circle" size="44rpx" color="rgba(41,121,255,0.7)" />
+          </view>
+          <view class="pp-add-btn" bindtap="onAddStop">添加途径点</view>
+        </view>
+
+        <view class="pp-row {{activeInput.type === 'end' ? 'pp-row-active' : ''}}">
+          <view class="pp-badge pp-badge-end">终</view>
+          <view class="pp-input-container">
+            <view class="pp-input-row">
+              <input
+                class="pp-field"
+                value="{{route.end}}"
+                placeholder="输入终点"
+                placeholder-class="pp-placeholder"
+                data-type="end"
+                bindinput="onSearchInput"
+                bindfocus="onSearchFocus"
+              />
+              <view class="pp-input-clear" wx:if="{{activeInput.type === 'end' && route.end}}" bindtap="onClearInput" data-type="end">
+                <t-icon name="close-circle-filled" size="32rpx" color="#cbd5e1" />
+              </view>
+            </view>
+            <!-- 搜索建议下拉列表 (终点) -->
+            <view class="pp-dropdown" wx:if="{{showSearchPanel && activeInput.type === 'end'}}">
+              <scroll-view class="pp-dropdown-list" scroll-y>
+                <view class="pp-dropdown-item" wx:for="{{searchResults}}" wx:key="id" bindtap="onSelectLocation" data-item="{{item}}">
+                  <t-icon name="place" size="32rpx" color="#94a3b8" />
+                  <view class="pp-dropdown-info">
+                    <text class="pp-dropdown-name">{{item.title}}</text>
+                    <text class="pp-dropdown-address">{{item.address}}</text>
+                  </view>
+                </view>
+                <view class="pp-dropdown-empty" wx:if="{{route.end && !searchResults.length && !isSearching}}">未找到相关地点</view>
+              </scroll-view>
+            </view>
+          </view>
+        </view>
+  
+          <view class="pp-swap" bindtap="onRouteSwap">
+          <t-icon name="swap" size="40rpx" color="var(--main-color)" />
+        </view>
+      </view>
+
+      <view class="pp-section" wx:if="{{favorites.length}}">
+        <view class="pp-section-head">
+          <text class="pp-section-title">收藏点</text>
+        </view>
+        <view class="pp-list">
+          <block wx:for="{{favorites}}" wx:key="id" wx:for-item="item">
+            <view class="pp-list-item" bindtap="onPickFavorite" data-item="{{item}}">
+              <view class="pp-list-icon pp-list-icon-primary">
+                <t-icon name="{{item.icon}}" size="44rpx" color="var(--main-color)" />
+              </view>
+              <view class="pp-list-text">
+                <text class="pp-list-name">{{item.name}}</text>
+                <text class="pp-list-sub">{{item.address}}</text>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="pp-section" wx:if="{{history.length}}">
+        <view class="pp-section-head pp-section-head-between">
+          <text class="pp-section-title">历史记录</text>
+          <view class="pp-section-action" bindtap="onClearHistory">清空</view>
+        </view>
+        <view class="pp-list">
+          <block wx:for="{{history}}" wx:key="id" wx:for-item="item">
+            <view class="pp-list-item pp-list-item-divider" bindtap="onPickHistory" data-item="{{item}}">
+              <view class="pp-list-icon pp-list-icon-muted">
+                <t-icon name="time" size="44rpx" color="#64748b" />
+              </view>
+              <view class="pp-list-text">
+                <text class="pp-list-name">{{item.name}}</text>
+                <text class="pp-list-sub">{{item.address}}</text>
+              </view>
+              <view class="pp-list-arrow">
+                <t-icon name="arrow-up" size="40rpx" color="#64748b" class="pp-arrow-rotate" />
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="pp-spacer"></view>
+    </scroll-view>
+
+    <!-- 出行方式切换 (左侧竖向圆形按钮) -->
+    <view class="pp-modes-vertical">
+      <view 
+        class="pp-mode-circle {{transportMode === 'driving' ? 'pp-mode-active' : ''}}" 
+        bindtap="onChangeMode" 
+        data-mode="driving"
+      >
+        <image class="pp-mode-icon" mode="aspectFit" src="{{transportMode === 'driving' ? '/static/icons/mode-driving-active.svg' : '/static/icons/mode-driving.svg'}}" />
+      </view>
+      <view 
+        class="pp-mode-circle {{transportMode === 'bicycling' ? 'pp-mode-active' : ''}}" 
+        bindtap="onChangeMode" 
+        data-mode="bicycling"
+      >
+        <image class="pp-mode-icon" mode="aspectFit" src="{{transportMode === 'bicycling' ? '/static/icons/mode-bicycling-active.svg' : '/static/icons/mode-bicycling.svg'}}" />
+      </view>
+      <view 
+        class="pp-mode-circle {{transportMode === 'walking' ? 'pp-mode-active' : ''}}" 
+        bindtap="onChangeMode" 
+        data-mode="walking"
+      >
+        <image class="pp-mode-icon" mode="aspectFit" src="{{transportMode === 'walking' ? '/static/icons/mode-walking-active.svg' : '/static/icons/mode-walking.svg'}}" />
+      </view>
+    </view>
+
+    <view class="pp-bottom">
+      <view class="pp-bottom-actions">
+        <block wx:if="{{polyline.length > 0}}">
+          <view class="pp-primary pp-nav-btn" bindtap="onStartNavigation">
+            <t-icon name="map-navigation" size="44rpx" color="#ffffff" />
+            <text class="pp-primary-text">开始导航</text>
+          </view>
+          <view class="pp-secondary pp-replan-btn" bindtap="onStartPlan">
+            <t-icon name="refresh" size="36rpx" color="var(--main-color)" />
+            <text class="pp-secondary-text">重规划</text>
+          </view>
+        </block>
+        <view wx:else class="pp-primary" bindtap="onStartPlan">
+          <t-icon name="map-route-planning" size="44rpx" color="#ffffff" />
+          <text class="pp-primary-text">开始规划</text>
+        </view>
+        
+        <view class="pp-secondary" bindtap="onRouteReset">
+          <t-icon name="refresh" size="44rpx" color="var(--main-color)" />
+          <text class="pp-secondary-text">重置</text>
+        </view>
+      </view>
+    </view>
+  </block>
+  </view>
+
+</view>

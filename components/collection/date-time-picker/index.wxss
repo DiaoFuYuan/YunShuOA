@@ -1,0 +1,83 @@
+.dtp {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 210;
+  visibility: hidden;
+}
+
+.dtp.show {
+  visibility: visible;
+}
+
+.dtp__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 30, 60, 0.42);
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.dtp.show .dtp__mask {
+  opacity: 1;
+}
+
+.dtp__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 32rpx 32rpx 0 0;
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.dtp.show .dtp__panel {
+  transform: translateY(0);
+}
+
+.dtp__bar {
+  height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20rpx;
+  border-bottom: 1rpx solid #E6EDF5;
+}
+
+.dtp__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.dtp__action {
+  font-size: 29rpx;
+  color: #198aff;
+  padding: 16rpx 20rpx;
+}
+
+.dtp__action--cancel {
+  color: #64748b;
+}
+
+.dtp__view {
+  width: 100%;
+  height: 440rpx;
+}
+
+.dtp__item {
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 29rpx;
+  color: #1f2937;
+}
+
+.dtp__action { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }

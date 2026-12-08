@@ -1,0 +1,32 @@
+<view class="dtp {{visible ? 'show' : ''}}">
+  <view class="dtp__mask" bindtap="onCancel" catchtouchmove="noop"></view>
+  <view class="dtp__panel" catchtouchmove="noop">
+    <view class="dtp__bar">
+      <view class="dtp__action dtp__action--cancel" bindtap="onCancel">取消</view>
+      <view class="dtp__title">选择时间</view>
+      <view class="dtp__action" bindtap="onConfirm">确定</view>
+    </view>
+    <picker-view
+      class="dtp__view"
+      value="{{indexes}}"
+      bindchange="onChange"
+      indicator-style="height: 88rpx;"
+    >
+      <picker-view-column>
+        <view class="dtp__item" wx:for="{{years}}" wx:key="*this">{{item}}年</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dtp__item" wx:for="{{months}}" wx:key="*this">{{item}}月</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dtp__item" wx:for="{{days}}" wx:key="*this">{{item}}日</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dtp__item" wx:for="{{hours}}" wx:key="*this">{{item}}时</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="dtp__item" wx:for="{{minutes}}" wx:key="*this">{{item}}分</view>
+      </picker-view-column>
+    </picker-view>
+  </view>
+</view>

@@ -1,0 +1,88 @@
+<custom-header title="帮助中心" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" />
+
+<view class="page">
+  <view class="bg" aria-hidden="true">
+    <view class="bg-blob bg-blob-1"></view>
+    <view class="bg-blob bg-blob-2"></view>
+    <view class="bg-blob bg-blob-3"></view>
+  </view>
+
+  <view class="page-inner">
+    <view class="intro-card">
+      <view class="intro-left">
+        <text class="intro-title">操作指引</text>
+        <text class="intro-desc">按角色快速了解 DICT 支撑与数据可视化流程。</text>
+      </view>
+      <view class="intro-right" aria-hidden="true">
+        <hero-icon name="help-circle-filled" size="64rpx" color="rgba(255, 255, 255, 0.95)" />
+      </view>
+    </view>
+
+    <view class="tabs-wrap">
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="tabs-scroll">
+        <view class="tabs-row">
+          <view
+            wx:for="{{tabs}}"
+            wx:key="key"
+            class="tab-pill {{activeTab === item.key ? 'active' : ''}}"
+            bindtap="onTabTap"
+            data-key="{{item.key}}"
+          >
+            <hero-icon
+              name="{{item.icon}}"
+              size="32rpx"
+              color="{{activeTab === item.key ? '#ffffff' : 'var(--primary)'}}"
+            />
+            <text class="tab-text">{{item.title}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <block wx:for="{{activeSections}}" wx:key="key">
+      <view class="flow-card">
+        <view class="flow-head">
+          <view class="flow-icon">
+            <hero-icon name="{{item.icon}}" size="36rpx" color="#ffffff" />
+          </view>
+          <view class="flow-head-text">
+            <text class="flow-title">{{item.title}}</text>
+            <text class="flow-sub" wx:if="{{item.subTitle}}">{{item.subTitle}}</text>
+          </view>
+        </view>
+
+        <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="steps-scroll">
+          <view class="steps-row">
+            <block wx:for="{{item.steps}}" wx:key="label" wx:for-item="step" wx:for-index="stepIndex">
+              <view class="step">
+                <view class="step-badge">{{step.label}}</view>
+                <text class="step-desc">{{step.desc}}</text>
+              </view>
+              <view wx:if="{{stepIndex < item.steps.length - 1}}" class="step-sep"></view>
+            </block>
+          </view>
+        </scroll-view>
+      </view>
+    </block>
+
+    <view class="placeholder-card" wx:if="{{activePlaceholders && activePlaceholders.length}}">
+      <view class="placeholder-head">
+        <view class="placeholder-icon">
+          <hero-icon name="add-circle" size="36rpx" color="#ffffff" />
+        </view>
+        <view class="placeholder-head-text">
+          <text class="placeholder-title">占位区</text>
+          <text class="placeholder-sub">后续新增功能和操作说明可放这里</text>
+        </view>
+      </view>
+      <view class="placeholder-list">
+        <view class="placeholder-item" wx:for="{{activePlaceholders}}" wx:key="*this">
+          <view class="placeholder-dot"></view>
+          <text class="placeholder-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-link" bindtap="contactSupport">如需更多帮助，请联系管理员</view>
+  </view>
+</view>

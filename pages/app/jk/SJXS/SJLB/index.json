@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "商机列表",
+  "usingComponents": {
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-toast": "tdesign-miniprogram/toast/toast",
+    "custom-header": "/components/custom-header/index"
+  }
+}

@@ -1,0 +1,128 @@
+<custom-header
+  title="商机列表"
+  showAvatar="{{false}}"
+  bind:back="handleBack"
+/>
+
+<view class="container theme-{{theme}}">
+  <view class="sjxs-top-controls">
+    <view class="sjxs-top-controls__search-row">
+      <view class="sjxs-search-panel">
+        <t-icon name="search" size="34rpx" class="sjxs-search-panel__icon" />
+        <input
+          class="sjxs-search-input"
+          value="{{listSearchKeyword}}"
+          placeholder="搜索商机名称、场景、编码、产品信息"
+          placeholder-class="sjxs-search-placeholder"
+          confirm-type="search"
+          bindinput="onListSearchInput"
+          bindconfirm="onListSearchConfirm"
+        />
+        <view class="sjxs-search-clear {{listSearchKeyword ? '' : 'sjxs-search-clear--hidden'}}" bindtap="onListSearchClear">
+          <t-icon name="close-circle-filled" size="30rpx" color="#94a3b8" />
+        </view>
+      </view>
+      <view class="sjxs-top-controls__action" bindtap="handleCreateNewOpportunity">
+        <t-icon name="add" size="28rpx" color="#ffffff" />
+        <text>新建商机</text>
+      </view>
+    </view>
+
+    <view class="sjxs-top-controls__toolbar">
+      <view class="sjxs-tabs">
+        <view class="sjxs-tab {{listFilter === 'all' ? 'sjxs-tab--active' : ''}}" bindtap="onListFilterChange" data-filter="all">全部商机</view>
+        <view class="sjxs-tab {{listFilter === 'open' ? 'sjxs-tab--active' : ''}}" bindtap="onListFilterChange" data-filter="open">待蓄水</view>
+        <view class="sjxs-tab {{listFilter === 'pending' ? 'sjxs-tab--active' : ''}}" bindtap="onListFilterChange" data-filter="pending">审核中</view>
+        <view class="sjxs-tab {{listFilter === 'rejected' ? 'sjxs-tab--active' : ''}}" bindtap="onListFilterChange" data-filter="rejected">已驳回</view>
+        <view class="sjxs-tab {{listFilter === 'closed' ? 'sjxs-tab--active' : ''}}" bindtap="onListFilterChange" data-filter="closed">已蓄水</view>
+        <view class="sjxs-tab {{listFilter === 'draft' ? 'sjxs-tab--active' : ''}}" bindtap="onListFilterChange" data-filter="draft">草稿箱</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="opportunity-list">
+    <view wx:if="{{opportunityLoading}}" class="opportunity-loading">
+      <text class="opportunity-loading__text">正在加载商机列表...</text>
+    </view>
+    <block wx:elif="{{opportunityList.length}}">
+      <view
+        wx:for="{{pagedOpportunityList}}"
+        wx:key="id"
+        class="opportunity-card glass-card {{item.closed ? 'opportunity-card--closed' : 'opportunity-card--open'}}"
+        bindtap="onOpportunityCardTap"
+        data-id="{{item.id}}"
+      >
+        <view class="opportunity-card__top">
+          <view class="opportunity-work-order" wx:if="{{item.workOrderNo}}">
+            <text class="opportunity-work-order__value">{{item.workOrderNo}}</text>
+          </view>
+          <view class="opportunity-status-badge opportunity-status-badge--{{item.statusClassName}}">
+            {{item.statusText}}
+          </view>
+        </view>
+
+        <view class="opportunity-card__header-lite">
+          <view class="opportunity-card__group-name">{{item.groupNameText}}</view>
+          <view class="opportunity-card__hierarchy">
+            <view class="hierarchy-primary">{{item.groupTypeText}}</view>
+            <view class="hierarchy-secondary">{{item.specificIndustryText}}</view>
+          </view>
+        </view>
+
+        <view class="opportunity-card__body-lite">
+          <text class="opportunity-scene-main">{{item.sceneText}}</text>
+        </view>
+
+        <view class="opportunity-card__meta-lite">
+          <view class="opportunity-meta-pill">
+            <t-icon name="app" size="34rpx" color="#005bd8" class="opportunity-meta-icon" />
+            <view class="opportunity-meta-copy">
+              <text class="opportunity-meta-label">集团编码</text>
+              <text class="opportunity-meta-value">{{item.groupCode}}</text>
+            </view>
+          </view>
+          <view class="opportunity-meta-pill opportunity-meta-pill--primary">
+            <t-icon name="info-circle" size="34rpx" color="#005bd8" class="opportunity-meta-icon" />
+            <view class="opportunity-meta-copy">
+              <text class="opportunity-meta-label">商机</text>
+              <text class="opportunity-meta-value">{{item.potentialText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="opportunity-card__footer-lite">
+          <view class="opportunity-amount-panel">
+            <text class="opportunity-amount-panel__label">预计金额</text>
+            <view wx:if="{{item.amountValueText}}" class="opportunity-amount-panel__value">
+              <text class="opportunity-amount-panel__number">{{item.amountValueText}}</text>
+              <text class="opportunity-amount-panel__unit">万元</text>
+            </view>
+            <text wx:else class="opportunity-amount-panel__value opportunity-amount-panel__value--empty">{{item.amountText}}</text>
+          </view>
+          <view class="opportunity-card__action-circle">
+            <t-icon name="chevron-right" size="28rpx" color="#198aff" />
+          </view>
+        </view>
+
+      </view>
+    </block>
+
+    <view wx:else class="opportunity-empty">
+      <t-icon name="app" size="72rpx" color="#bfc7d4" />
+      <text class="opportunity-empty__title">{{listSearchKeyword ? '未找到匹配商机' : '当前暂无商机记录'}}</text>
+      <text class="opportunity-empty__desc">{{listSearchKeyword ? '试试更换关键字后重新搜索。' : '点击上方新建填报，创建第一条商机信息。'}}</text>
+    </view>
+  </view>
+
+  <view class="sjxs-pagination sjxs-pagination--floating">
+    <view class="sjxs-pagination__button {{opportunityPagination.hasPrev ? '' : 'sjxs-pagination__button--disabled'}}" bindtap="onOpportunityPagePrev">
+      <t-icon name="chevron-left" size="28rpx" color="{{opportunityPagination.hasPrev ? '#198aff' : '#cbd5e1'}}" />
+    </view>
+    <text class="sjxs-pagination__text">{{opportunityPagination.page}} / {{opportunityPagination.totalPages}}</text>
+    <view class="sjxs-pagination__button {{opportunityPagination.hasNext ? '' : 'sjxs-pagination__button--disabled'}}" bindtap="onOpportunityPageNext">
+      <t-icon name="chevron-right" size="28rpx" color="{{opportunityPagination.hasNext ? '#198aff' : '#cbd5e1'}}" />
+    </view>
+  </view>
+</view>
+
+<t-toast id="t-toast" />

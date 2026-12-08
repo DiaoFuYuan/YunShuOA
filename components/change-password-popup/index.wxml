@@ -1,0 +1,128 @@
+<t-popup
+  visible="{{visible}}"
+  placement="bottom"
+  duration="260"
+  close-on-overlay-click="{{!passwordSubmitting}}"
+  prevent-scroll-through
+  bind:visible-change="onVisibleChange"
+>
+  <view class="password-panel" style="--popup-primary: {{themeColor}};">
+    <view class="drag-handle" aria-hidden="true"></view>
+
+    <view class="panel-header">
+      <view class="panel-heading">
+        <text class="panel-title">修改密码</text>
+        <text class="panel-subtitle">修改成功后，当前账号将退出登录</text>
+      </view>
+      <view
+        class="close-button"
+        bindtap="close"
+        aria-role="button"
+        aria-label="关闭修改密码弹窗"
+      >
+        <view class="close-button-surface">
+          <hero-icon name="close" size="26rpx" color="#6e6e73" />
+        </view>
+      </view>
+    </view>
+
+    <view class="password-form">
+      <view class="form-item">
+        <text class="form-label">原密码</text>
+        <view class="input-wrap {{focusedField === 'oldPassword' ? 'is-focused' : ''}}">
+          <input
+            class="form-input"
+            password="{{!passwordVisible.oldPassword}}"
+            value="{{passwordForm.oldPassword}}"
+            placeholder="请输入原密码"
+            maxlength="64"
+            data-field="oldPassword"
+            bindinput="onPasswordInput"
+            bindfocus="onPasswordFocus"
+            bindblur="onPasswordBlur"
+            confirm-type="next"
+          />
+          <view
+            class="visibility-button"
+            data-field="oldPassword"
+            bindtap="togglePasswordVisible"
+            aria-role="button"
+            aria-label="{{passwordVisible.oldPassword ? '隐藏原密码' : '显示原密码'}}"
+          >
+            <hero-icon name="{{passwordVisible.oldPassword ? 'browse-off' : 'browse'}}" size="34rpx" color="#8e8e93" />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">新密码</text>
+        <view class="input-wrap {{focusedField === 'newPassword' ? 'is-focused' : ''}}">
+          <input
+            class="form-input"
+            password="{{!passwordVisible.newPassword}}"
+            value="{{passwordForm.newPassword}}"
+            placeholder="请输入新密码"
+            maxlength="64"
+            data-field="newPassword"
+            bindinput="onPasswordInput"
+            bindfocus="onPasswordFocus"
+            bindblur="onPasswordBlur"
+            confirm-type="next"
+          />
+          <view
+            class="visibility-button"
+            data-field="newPassword"
+            bindtap="togglePasswordVisible"
+            aria-role="button"
+            aria-label="{{passwordVisible.newPassword ? '隐藏新密码' : '显示新密码'}}"
+          >
+            <hero-icon name="{{passwordVisible.newPassword ? 'browse-off' : 'browse'}}" size="34rpx" color="#8e8e93" />
+          </view>
+        </view>
+        <text class="field-hint">至少6位，且不能与原密码相同</text>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">确认新密码</text>
+        <view class="input-wrap {{focusedField === 'confirmPassword' ? 'is-focused' : ''}}">
+          <input
+            class="form-input"
+            password="{{!passwordVisible.confirmPassword}}"
+            value="{{passwordForm.confirmPassword}}"
+            placeholder="请再次输入新密码"
+            maxlength="64"
+            data-field="confirmPassword"
+            bindinput="onPasswordInput"
+            bindfocus="onPasswordFocus"
+            bindblur="onPasswordBlur"
+            bindconfirm="submitPasswordChange"
+            confirm-type="done"
+          />
+          <view
+            class="visibility-button"
+            data-field="confirmPassword"
+            bindtap="togglePasswordVisible"
+            aria-role="button"
+            aria-label="{{passwordVisible.confirmPassword ? '隐藏确认密码' : '显示确认密码'}}"
+          >
+            <hero-icon name="{{passwordVisible.confirmPassword ? 'browse-off' : 'browse'}}" size="34rpx" color="#8e8e93" />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-error" wx:if="{{formError}}">
+        <hero-icon name="info-circle-filled" size="26rpx" color="#ff3b30" />
+        <text class="form-error-text">{{formError}}</text>
+      </view>
+
+      <button
+        class="submit-button"
+        loading="{{passwordSubmitting}}"
+        disabled="{{passwordSubmitting}}"
+        bindtap="submitPasswordChange"
+      >
+        {{passwordSubmitting ? '正在提交' : '确认修改'}}
+      </button>
+    </view>
+  </view>
+</t-popup>

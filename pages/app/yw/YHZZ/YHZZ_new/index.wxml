@@ -1,0 +1,301 @@
+<custom-header title="新建隐患工单" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="container theme-{{theme}}">
+  <view class="form-header">
+    <text class="title">新建隐患工单</text>
+    <text class="subtitle">请如实填写隐患整治追踪信息</text>
+  </view>
+
+  <view class="form-main">
+    <view class="form-section">
+      <view class="section-title">填报人信息</view>
+      <view
+        class="form-row"
+        wx:for="{{reporterFields}}"
+        wx:key="key"
+      >
+        <text class="form-label">{{item.label}}</text>
+        <text class="readonly-value {{item.valueClass}}">{{form[item.key] || item.emptyText}}</text>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">客户信息</view>
+      <view
+        class="form-row"
+        wx:for="{{customerFields}}"
+        wx:key="key"
+      >
+        <text class="form-label {{item.required ? 'required-label' : ''}}">{{item.label}}</text>
+        <picker
+          wx:if="{{item.options}}"
+          class="form-picker"
+          range="{{item.options}}"
+          value="{{pickerIndexes[item.key]}}"
+          data-field="{{item.key}}"
+          bindchange="onCustomerPickerChange"
+        >
+          <view class="picker-value {{form[item.key] ? '' : 'placeholder'}}">
+            <text>{{form[item.key] || item.placeholder}}</text>
+            <view class="picker-arrow"></view>
+          </view>
+        </picker>
+        <input
+          wx:else
+          class="form-input"
+          value="{{form[item.key]}}"
+          placeholder="{{item.placeholder}}"
+          placeholder-class="input-placeholder"
+          data-field="{{item.key}}"
+          bindinput="onFieldInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">隐患信息</view>
+      <view
+        class="form-row"
+        wx:for="{{hazardFields}}"
+        wx:key="key"
+        wx:if="{{item.key !== 'hazard_category_4' || hazardCascadeOptions.hazard_category_4.length}}"
+      >
+        <text class="form-label {{item.required ? 'required-label' : ''}}">{{item.label}}</text>
+        <view wx:if="{{item.key === 'hazard_location'}}" class="location-input-wrap">
+          <input
+            class="form-input location-input"
+            value="{{form[item.key]}}"
+            placeholder="{{item.placeholder}}"
+            placeholder-class="input-placeholder"
+            data-field="{{item.key}}"
+            bindinput="onFieldInput"
+          />
+          <button
+            class="location-btn {{locationLoading ? 'location-btn--loading' : ''}}"
+            bindtap="onHazardLocationTap"
+            disabled="{{locationLoading}}"
+            aria-label="定位隐患位置"
+          >
+            <view class="location-btn__icon-wrap">
+              <text wx:if="{{locationLoading}}" class="location-btn__refresh">↻</text>
+              <image
+                wx:else
+                class="location-btn__icon"
+                src="/static/fontawesome/solid/location-dot.svg"
+                mode="aspectFit"
+              />
+            </view>
+          </button>
+        </view>
+        <checkbox-group
+          wx:elif="{{item.key === 'hazard_big_category'}}"
+          class="hazard-category-options"
+          bindchange="onHazardBigCategoryChange"
+        >
+          <label
+            class="hazard-category-option"
+            wx:for="{{hazardBigCategoryOptions}}"
+            wx:key="value"
+            wx:for-item="option"
+          >
+            <checkbox
+              class="hazard-category-checkbox"
+              value="{{option.value}}"
+              checked="{{option.checked}}"
+              color="{{option.color}}"
+            />
+            <text class="hazard-category-text {{option.textClass}}">{{option.label}}</text>
+          </label>
+        </checkbox-group>
+        <picker
+          wx:elif="{{item.options}}"
+          class="form-picker"
+          range="{{item.options}}"
+          value="{{pickerIndexes[item.key]}}"
+          data-field="{{item.key}}"
+          bindchange="onHazardPickerChange"
+        >
+          <view class="picker-value {{form[item.key] ? '' : 'placeholder'}}">
+            <text class="picker-text">{{form[item.key] || item.placeholder}}</text>
+            <view class="picker-arrow"></view>
+          </view>
+        </picker>
+        <picker
+          wx:elif="{{item.cascadePicker}}"
+          class="form-picker"
+          range="{{hazardCascadeOptions[item.key]}}"
+          value="{{pickerIndexes[item.key]}}"
+          disabled="{{!hazardCascadeOptions[item.key].length}}"
+          data-field="{{item.key}}"
+          bindchange="onHazardPickerChange"
+        >
+          <view class="picker-value {{form[item.key] ? '' : 'placeholder'}} {{!hazardCascadeOptions[item.key].length ? 'picker-value--disabled' : ''}}">
+            <text class="picker-text">{{form[item.key] || (hazardCascadeOptions[item.key].length ? item.placeholder : '请先选择上一级')}}</text>
+            <view wx:if="{{hazardCascadeOptions[item.key].length}}" class="picker-arrow"></view>
+          </view>
+        </picker>
+        <input
+          wx:else
+          class="form-input"
+          value="{{form[item.key]}}"
+          placeholder="{{item.placeholder}}"
+          placeholder-class="input-placeholder"
+          data-field="{{item.key}}"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-row hazard-assessment-row">
+        <text class="form-label hazard-assessment-label required-label">隐患评估</text>
+        <checkbox-group
+          class="assessment-options"
+          bindchange="onHazardAssessmentChange"
+        >
+          <label
+            class="assessment-option"
+            wx:for="{{hazardAssessmentOptions}}"
+            wx:key="value"
+            wx:for-item="option"
+          >
+            <checkbox
+              class="assessment-checkbox"
+              value="{{option.value}}"
+              checked="{{option.checked}}"
+              color="{{option.color}}"
+            />
+            <text class="assessment-text {{option.textClass}}">{{option.label}}</text>
+          </label>
+        </checkbox-group>
+      </view>
+
+      <view
+        class="textarea-row"
+        wx:for="{{hazardTextFields}}"
+        wx:key="key"
+      >
+        <view class="textarea-label {{item.required ? 'required-label' : ''}}">{{item.label}}</view>
+        <textarea
+          class="form-textarea {{item.inputClass}}"
+          value="{{form[item.key]}}"
+          placeholder="{{item.placeholder}}"
+          placeholder-class="input-placeholder"
+          maxlength="{{item.maxlength}}"
+          data-field="{{item.key}}"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-row budget-cost-row">
+        <text class="form-label">是否需要预算成本</text>
+        <radio-group class="budget-cost-options" bindchange="onBudgetCostChange">
+          <label
+            class="budget-cost-option"
+            wx:for="{{budgetCostOptions}}"
+            wx:key="label"
+            wx:for-item="option"
+          >
+            <radio
+              class="budget-cost-radio"
+              value="{{option.value}}"
+              checked="{{option.checked}}"
+              color="#198aff"
+            />
+            <text class="budget-cost-text">{{option.label}}</text>
+          </label>
+        </radio-group>
+      </view>
+
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">
+        <text>隐患/故障现场图</text>
+      </view>
+      <view class="hazard-image-field">
+        <view class="hazard-image-grid">
+          <view
+            class="hazard-image-preview"
+            wx:for="{{hazardImageTempPaths}}"
+            wx:key="*this"
+            bindtap="previewHazardImage"
+            data-index="{{index}}"
+          >
+            <image class="hazard-image-preview__image" src="{{item}}" mode="aspectFill" />
+            <view
+              class="hazard-image-preview__delete"
+              catchtap="removeHazardImage"
+              data-index="{{index}}"
+              aria-label="删除第{{index + 1}}张截图"
+            >
+              <image class="hazard-image-preview__delete-icon" src="/static/fontawesome/solid/xmark.svg" mode="aspectFit" />
+            </view>
+          </view>
+          <button
+            wx:if="{{hazardImageTempPaths.length < 9}}"
+            class="hazard-image-add"
+            bindtap="chooseHazardImages"
+            disabled="{{submitting || uploading}}"
+            aria-label="添加隐患故障截图"
+          >
+            <view class="hazard-image-add__icon">
+              <t-icon name="camera" size="52rpx" color="#64748b" />
+            </view>
+            <text class="hazard-image-add__text">添加图片</text>
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-title">
+        <text>拟定解决措施</text>
+        <text class="section-required-mark">*</text>
+      </view>
+      <view class="textarea-row solution-section__content">
+        <textarea
+          class="form-textarea solution-section__textarea"
+          value="{{form.proposed_solution}}"
+          placeholder="请输入拟定解决措施..."
+          placeholder-class="input-placeholder"
+          maxlength="500"
+          data-field="proposed_solution"
+          bindinput="onFieldInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-footer">
+    <button class="submit-btn" bindtap="onSubmit" loading="{{submitting || uploading}}" disabled="{{submitting || uploading}}">
+      {{uploading ? '截图上传中...' : '提交工单'}}
+    </button>
+  </view>
+
+  <view
+    class="location-mask {{locationPickerVisible ? 'location-mask--show' : ''}}"
+    wx:if="{{locationPickerVisible}}"
+    bindtap="onLocationPickerClose"
+  ></view>
+  <view class="location-sheet {{locationPickerVisible ? 'location-sheet--show' : ''}}">
+    <view class="location-sheet__header">
+      <text class="location-sheet__title">选择附近地点（100米内）</text>
+      <view class="location-sheet__close" bindtap="onLocationPickerClose" hover-class="location-sheet__close--hover">✕</view>
+    </view>
+    <scroll-view scroll-y class="location-sheet__list">
+      <view
+        class="location-option"
+        wx:for="{{locationOptions}}"
+        wx:key="id"
+        bindtap="onLocationOptionTap"
+        data-index="{{index}}"
+        hover-class="location-option--hover"
+      >
+        <view class="location-option__main">
+          <text class="location-option__name">{{item.name || item.value}}</text>
+          <text wx:if="{{item.distanceText}}" class="location-option__distance">{{item.distanceText}}</text>
+        </view>
+        <text wx:if="{{item.address}}" class="location-option__address">{{item.address}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

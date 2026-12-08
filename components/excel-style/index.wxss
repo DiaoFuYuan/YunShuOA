@@ -1,0 +1,190 @@
+/** 苹果风格 Excel 表格 */
+.my-orders-table {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  padding: 4rpx;
+  margin-bottom: 24rpx;
+  box-sizing: border-box;
+  border: 1rpx solid #e5e7eb;
+}
+
+.table-scroll {
+  width: 100%;
+  white-space: nowrap;
+  display: block;
+}
+
+.excel-table {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 100%;
+  vertical-align: top;
+}
+
+.table-header,
+.table-row {
+  display: flex;
+  width: fit-content;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+.table-header {
+  background-color: #f0f7ff;
+  border-bottom: 1rpx solid #e5e7eb;
+}
+
+.table-row {
+  border-bottom: 1rpx solid #e5e7eb;
+  background-color: #ffffff;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-row:nth-child(even) {
+  background-color: #fafbff;
+}
+
+/* 单元格基础样式 */
+.th,
+.td {
+  padding: 16rpx 12rpx;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1rpx solid #e5e7eb;
+  box-sizing: border-box;
+}
+
+.th:last-child,
+.td:last-child {
+  border-right: none;
+}
+
+.th {
+  color: #007aff;
+  font-weight: 600;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
+}
+
+.td {
+  color: #1d1d1f;
+  min-height: 80rpx;
+}
+
+/* 固定列宽，确保对齐 */
+.th-date,
+.td-date {
+  width: 180rpx;
+  flex-shrink: 0;
+}
+
+.th-district,
+.td-district {
+  width: 140rpx;
+  flex-shrink: 0;
+}
+
+.th-reporter,
+.td-reporter {
+  width: 130rpx;
+  flex-shrink: 0;
+}
+
+.th-support,
+.td-support {
+  width: 130rpx;
+  flex-shrink: 0;
+}
+
+.th-status,
+.td-status {
+  width: 140rpx;
+  flex-shrink: 0;
+}
+
+/* 单元格文本截断通用样式 */
+.cell-text {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* 需求列根据内容自动伸缩 */
+.th-requirement,
+.td-requirement {
+  flex: 0 0 auto; /* 不缩放，根据内容撑开 */
+  min-width: 200rpx; /* 设置一个最小宽度保证表头文字完整 */
+  max-width: 600rpx; /* 设置最大宽度防止过长影响滑动体验 */
+  justify-content: center !important; /* 水平居中 */
+  padding-left: 20rpx !important;
+  padding-right: 20rpx !important;
+}
+
+.td-requirement {
+  flex-direction: column;
+  align-items: center; /* 垂直居中 */
+  white-space: nowrap; /* 强制内容不换行，以便撑开宽度 */
+  text-align: center;
+}
+
+.req-main {
+  width: 100%;
+  font-size: 24rpx;
+  color: #1d1d1f;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.td-status {
+  font-weight: 600;
+  font-size: 22rpx;
+}
+
+/* 状态颜色 */
+.td-status.closed {
+  color: #16a34a;
+}
+.td-status.resolved {
+  color: #007aff;
+}
+.td-status.pending {
+  color: #f59e0b;
+}
+.td-status.unreceived {
+  color: #ef4444;
+}
+
+/* 查看列 */
+.th-action,
+.td-action {
+  width: 100rpx;
+  flex-shrink: 0;
+}
+
+.view-btn {
+  color: #007aff;
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 8rpx 16rpx;
+  background: rgba(0, 122, 255, 0.1);
+  border-radius: 8rpx;
+}
+
+.view-btn:active {
+  background: rgba(0, 122, 255, 0.2);
+}
+
+/* 点击态 */
+.table-row:active {
+  background-color: #e8f3ff !important;
+}

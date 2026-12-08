@@ -1,0 +1,44 @@
+<custom-header title="我的工单" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="handleBack" />
+
+<view class="theme-{{theme}}">
+<view class="container">
+  <!-- 背景装饰 -->
+  <view class="bg-decoration">
+    <view class="circle circle-1"></view>
+    <view class="circle circle-2"></view>
+    <view class="circle circle-3"></view>
+  </view>
+
+  <!-- 顶部统计概览（可选） -->
+  <view class="header-summary">
+    <view class="welcome-text">工作台</view>
+    <view class="date-text">处理您的待办事项与业务申请</view>
+  </view>
+
+  <view class="card-grid">
+    <view class="card-item {{item.status}} layout-{{item.layout}}" wx:for="{{cards}}" wx:key="id" bindtap="onCardTap" data-item="{{item}}">
+      
+      <!-- 卡片头部：图标+标题 -->
+      <view class="card-header">
+        <view class="icon-wrapper" style="background: {{item.color}}15;">
+          <image class="card-icon" src="{{item.icon}}" mode="aspectFit"></image>
+        </view>
+        <view class="card-title">{{item.title}}</view>
+      </view>
+
+      <!-- 卡片内容：数字+描述 -->
+      <view class="card-content">
+        <block wx:if="{{item.status === 'active'}}">
+          <view class="card-num" style="color: {{item.color}}">{{item.count}}</view>
+          <view class="card-desc">{{item.desc}}</view>
+        </block>
+        <block wx:else>
+           <view class="pending-badge">敬请期待</view>
+           <view class="card-desc">{{item.desc}}</view>
+        </block>
+      </view>
+      
+    </view>
+  </view>
+</view>
+</view>

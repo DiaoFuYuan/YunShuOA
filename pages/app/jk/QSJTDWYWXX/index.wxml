@@ -1,0 +1,122 @@
+<custom-header title="全市集团单位业务信息" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="container theme-{{theme}}">
+  <view wx:if="{{loading}}" class="state-wrap">
+    <t-loading theme="circular" size="48rpx" text="加载中..." />
+  </view>
+
+  <view wx:elif="{{error}}" class="state-wrap">
+    <t-icon name="info-circle" size="80rpx" color="#c8c9cc" />
+    <text class="state-text">{{errorMessage}}</text>
+    <view class="retry-btn" bindtap="loadData">点击重试</view>
+  </view>
+
+  <view wx:else class="list-wrap">
+    <view class="search-row">
+      <view class="search-bar">
+        <common-search
+          value="{{searchKeyword}}"
+          placeholder="搜索单位名称、编码、业务"
+          showCancel="{{searchHasValue}}"
+          center="{{false}}"
+          bind:change="onSearchChange"
+          bind:cancel="onSearchCancel"
+        />
+      </view>
+      <view class="list-tools" wx:if="{{total > 0}}">
+        <view class="pager">
+          <view class="pager-btn {{hasPrevPage ? '' : 'pager-btn--disabled'}}" bindtap="onPagePrev">
+            <t-icon name="chevron-left" size="24rpx" color="{{hasPrevPage ? '#1677ff' : '#b8c2d2'}}" />
+          </view>
+          <text class="pager-text">{{currentPage}}/{{totalPages}}</text>
+          <view class="pager-btn {{hasNextPage ? '' : 'pager-btn--disabled'}}" bindtap="onPageNext">
+            <t-icon name="chevron-right" size="24rpx" color="{{hasNextPage ? '#1677ff' : '#b8c2d2'}}" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view
+      wx:for="{{pagedList}}"
+      wx:key="_index"
+      class="card-item"
+      bindtap="onItemTap"
+      data-index="{{index}}"
+    >
+      <view class="card-header">
+        <view class="card-title-wrap">
+          <view class="card-main-icon">
+            <t-icon name="location-1-filled" size="42rpx" color="#2f80ff" />
+          </view>
+          <view class="card-header-main">
+            <text class="card-title">{{item._group_name}}</text>
+            <text class="card-subtitle">{{item._group_code}}</text>
+          </view>
+        </view>
+        <view class="card-tag" wx:if="{{item._group_level}}">{{item._group_level}}</view>
+      </view>
+      <view class="card-metrics">
+        <view class="metric-total">
+          <view class="metric-total-icon">
+            <text class="yuan-symbol">¥</text>
+          </view>
+          <view class="metric-total-text">
+            <text class="metric-total-label">业务合计</text>
+            <text class="metric-total-tip">单位汇总</text>
+          </view>
+          <text class="metric-total-value">{{item._metrics.length > 0 ? item._total : '无'}}</text>
+        </view>
+        <view class="metric-grid" wx:if="{{item._metrics.length > 0}}">
+          <view
+            class="metric-cell"
+            wx:for="{{item._metrics}}"
+            wx:key="tipKey"
+            wx:for-item="m"
+            catchtap="onMetricTap"
+            data-tip-key="{{m.tipKey}}"
+          >
+            <view class="metric-icon">
+              <t-icon name="{{m.icon}}" size="30rpx" color="#3f86ff" />
+            </view>
+            <view class="metric-content">
+              <text class="metric-label">{{m.label}}</text>
+              <text class="metric-value">{{m.value}}</text>
+            </view>
+            <view class="metric-bubble" wx:if="{{activeMetricTipKey === m.tipKey}}">
+              <text class="metric-bubble-label">{{m.label}}</text>
+              <text class="metric-bubble-value">{{m.value}}元</text>
+            </view>
+          </view>
+        </view>
+        <view class="metric-empty" wx:else>
+          <text class="metric-empty-label">业务情况</text>
+          <text class="metric-empty-value">无</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{filteredList.length === 0 && !error}}" class="state-wrap state-wrap--empty">
+      <t-icon name="info-circle" size="80rpx" color="#c8c9cc" />
+      <text class="state-text">{{searchKeyword ? '未找到匹配记录' : '暂无数据'}}</text>
+    </view>
+  </view>
+
+  <view class="summary-panel summary-panel--fixed" wx:if="{{list.length > 0 && !loading && !error}}">
+    <view class="summary-panel-main">
+      <view class="summary-panel-icon">
+        <text class="yuan-symbol">¥</text>
+      </view>
+      <view class="summary-panel-body">
+        <text class="summary-panel-title">您当前业务总金额为</text>
+      </view>
+      <view class="summary-panel-amount-wrap">
+        <text class="summary-panel-amount">{{summaryAmount}}</text>
+        <text class="summary-panel-unit">元</text>
+      </view>
+    </view>
+    <view class="summary-panel-sub" wx:if="{{searchHasValue}}">
+      <text class="summary-panel-sub-label">当前筛选合计</text>
+      <text class="summary-panel-sub-value">{{filteredSummaryAmount}}</text>
+    </view>
+  </view>
+</view>

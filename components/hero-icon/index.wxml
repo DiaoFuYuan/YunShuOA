@@ -1,0 +1,7 @@
+<image
+  class="hero-icon__image"
+  src="{{src}}"
+  mode="aspectFit"
+  style="width: {{size}}; height: {{size}};"
+  aria-hidden="{{ariaHidden}}"
+/>

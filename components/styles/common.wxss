@@ -1,0 +1,117 @@
+/* 模块通用样式 */
+.module-container {
+  width: 100%;
+}
+
+.module {
+  background-color: #fff;
+  margin: 10px 0;
+  padding: 15px;
+}
+
+.module-title {
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 15px;
+  font-weight: 500;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+/* 4列布局 */
+.module-grid.col-4 {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.module-grid.col-4-order {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.module-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.module-item .icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+  color: #fff;
+}
+
+.module-item .icon-img {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0) invert(1);
+}
+
+.module-item .text {
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+}
+
+.module-item .badge {
+  position: absolute;
+  top: -5px;
+  right: 15px;
+  width: 20px;
+  height: 20px;
+  background-color: #ff3b30;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+}
+
+/* 图标样式 - Apple iOS Style Colors */
+.icon-money {
+  background-color: #007aff;
+} /* Blue */
+.icon-hall {
+  background-color: #ff9500;
+} /* Orange */
+.icon-follow {
+  background-color: #34c759;
+} /* Green */
+.icon-complaint {
+  background-color: #af52de;
+} /* Purple */
+.icon-start {
+  background-color: #007aff;
+} /* Blue */
+.icon-process {
+  background-color: #34c759;
+} /* Green */
+.icon-finish {
+  background-color: #ffcc00;
+} /* Yellow */
+.icon-cancel {
+  background-color: #ff3b30;
+} /* Red */
+.icon-plan {
+  background-color: #007aff;
+} /* Blue */
+.icon-maintain {
+  background-color: #ff9500;
+} /* Orange */
+.icon-location {
+  background-color: #007aff;
+} /* Blue */
+.icon-lock {
+  background-color: #8e8e93;
+} /* Gray */

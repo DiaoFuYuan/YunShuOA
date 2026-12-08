@@ -1,0 +1,209 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/app/index",
+    "pages/workorder/index",
+    "pages/my/index",
+    "pages/app/sc/XTZZ/index",
+    "pages/app/sc/XTZZ/navigation/index"
+  ],
+  "subpackages": [
+    {
+      "root": "pages/login",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/home/yhzz_data",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/home/sjc_data",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/common/webview",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/my-workorder",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/jk/DICT",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/jk/SJXS",
+      "pages": [
+        "index",
+        "SJLB/index",
+        "SJTB/index"
+      ]
+    },
+    {
+      "root": "pages/app/jk/QSJTDWYWXX",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/jk/CLYY",
+      "pages": [
+        "index",
+        "ZXNG/index",
+        "ZXNG/detail/index"
+      ]
+    },
+    {
+      "root": "pages/app/yw/YHZZ",
+      "pages": [
+        "YHZZ_store/index",
+        "YHZZ_store_detail/index",
+        "YHZZ_new/index"
+      ]
+    },
+    {
+      "root": "pages/app/yw/BGWH",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/network",
+      "pages": [
+        "WLWX/index",
+        "Fault_Inspection/index",
+        "path_plan/index"
+      ]
+    },
+    {
+      "root": "pages/app/sc/CKXS",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/sc/QJGL",
+      "pages": [
+        "index",
+        "QJBBGL/index",
+        "QJGDGL/index"
+      ]
+    },
+    {
+      "root": "pages/home/notice",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/home/notice-list",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/home/BGWH",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/remuneration",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/about",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/my-card",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/theme",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/help",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/feedback",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/my/settings",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/sc/LJSJ",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/app/sc/QZSJ",
+      "pages": ["index"]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/index": {
+      "network": "all",
+      "packages": [
+        "pages/login",
+        "pages/home/yhzz_data",
+        "pages/home/sjc_data"
+      ]
+    },
+    "pages/my/index": {
+      "network": "all",
+      "packages": [
+        "pages/my/my-workorder"
+      ]
+    }
+  },
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "hero-icon": "/components/hero-icon/index"
+  },
+  "window": {
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": true,
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "云枢捷联",
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
+  },
+  "permission": {
+    "scope.camera": {
+      "desc": "用于商机自拍打卡、触客截图拍摄和隐患解决现场拍照"
+    },
+    "scope.userLocation": {
+      "desc": "用于故障巡检、商机定位、隐患拍照定位和协同地图"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "startLocationUpdate",
+    "onLocationChange",
+    "chooseLocation"
+  ],
+  "tabBar": {
+    "custom": true,
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/app/index",
+        "text": "应用"
+      },
+      {
+        "pagePath": "pages/workorder/index",
+        "text": "工单"
+      },
+      {
+        "pagePath": "pages/my/index",
+        "text": "我的"
+      },
+      {
+        "pagePath": "pages/app/sc/XTZZ/index",
+        "text": "地图"
+      }
+    ]
+  },
+  "resolveAlias": {
+    "~/*": "/*"
+  },
+  "sitemapLocation": "sitemap.json",
+  "__usePrivacyCheck__": true,
+  "lazyCodeLoading": "requiredComponents"
+}

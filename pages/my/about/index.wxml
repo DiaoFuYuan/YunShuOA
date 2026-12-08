@@ -1,0 +1,64 @@
+<view class="about-layout">
+  <custom-header title="关于我们" showAvatar="{{false}}" useHeroicons="{{true}}" bind:back="onBack" />
+
+  <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="about-scroll-view">
+    <view class="page">
+      <!-- 背景装饰 -->
+      <view class="bg" aria-hidden="true">
+        <view class="bg-blob bg-blob-1"></view>
+        <view class="bg-blob bg-blob-2"></view>
+        <view class="bg-blob bg-blob-3"></view>
+      </view>
+
+      <view class="page-inner">
+        <!-- Logo 区域 -->
+        <view class="logo-section">
+          <view class="logo-wrapper">
+            <image class="logo" src="/static/icons/oa.svg" mode="aspectFit"></image>
+          </view>
+          <view class="app-name">云枢捷联</view>
+          <view class="app-slogan">智慧办公 · 数字化转型</view>
+        </view>
+
+        <!-- 系统信息卡片 -->
+        <view class="section">
+          <view class="info-list">
+            <view class="info-item">
+              <view class="info-label">系统版本</view>
+              <view class="info-value">{{version}}</view>
+            </view>
+            <view class="info-item">
+              <view class="info-label">研发团队</view>
+              <view class="info-value">{{team}}</view>
+            </view>
+            <view class="info-item">
+              <view class="info-label">发布日期</view>
+              <view class="info-value">{{date}}</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 产品简介卡片 -->
+        <view class="section">
+          <view class="section-header">
+            <hero-icon name="info-circle-filled" size="36rpx" color="var(--primary)" />
+            <text class="section-title">产品简介</text>
+          </view>
+          <view class="desc-content">
+            云枢捷联是一款致力于企业数字化转型的综合性智慧办公平台。我们通过集成先进的决策引擎、实时业务数据分析及自动化流程管理，为企业提供一站式的数字化解决方案。
+            <view class="desc-para">
+              核心功能涵盖智能业务查询、酬金透明化管理、自动化工单流转以及全天候智能顾问，旨在通过技术手段打破信息孤岛，全面提升办公效率，驱动业务智慧化增长。
+            </view>
+          </view>
+        </view>
+
+        <!-- 底部版权信息 -->
+        <view class="footer">
+          <view class="copyright">Copyright © 2026 YunShuOA Contributors</view>
+          <view class="copyright-id">示例站点备案号（部署时替换）</view>
+          <view class="copyright-owner">All Rights Reserved. MIT License</view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

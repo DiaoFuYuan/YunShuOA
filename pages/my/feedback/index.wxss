@@ -1,0 +1,195 @@
+/* 引入 My 页面的变量和基础样式 */
+page {
+  background: #eff6ff;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Segoe UI, Arial, Roboto, 'PingFang SC', 'miui', 'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: rgba(15, 23, 42, 0.62);
+  --muted-2: rgba(15, 23, 42, 0.45);
+  --border: rgba(15, 23, 42, 0.08);
+  --shadow: 0 18rpx 40rpx rgba(15, 23, 42, 0.08);
+  --shadow-soft: 0 12rpx 26rpx rgba(15, 23, 42, 0.06);
+  --primary: #2563eb;
+  --primary-2: #60a5fa;
+  --danger: #ef4444;
+  --btn-disabled: #e2e8f0;
+  --btn-disabled-text: #94a3b8;
+}
+
+.page {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* 背景装饰 */
+.bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 720rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 9999rpx;
+  filter: blur(100rpx);
+  opacity: 0.6;
+}
+
+.bg-blob-1 {
+  width: 520rpx;
+  height: 520rpx;
+  background: rgba(37, 99, 235, 0.45);
+  top: -160rpx;
+  right: -140rpx;
+}
+
+.bg-blob-2 {
+  width: 560rpx;
+  height: 560rpx;
+  background: rgba(96, 165, 250, 0.35);
+  top: 80rpx;
+  left: -200rpx;
+}
+
+.bg-blob-3 {
+  width: 420rpx;
+  height: 420rpx;
+  background: rgba(14, 165, 233, 0.22);
+  top: 320rpx;
+  right: -260rpx;
+}
+
+.page-inner {
+  position: relative;
+  z-index: 1;
+  padding: 28rpx 28rpx;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+}
+
+.section {
+  background: var(--surface);
+  border-radius: 30rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.05);
+  box-shadow: 0 14rpx 30rpx rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  margin-bottom: 32rpx;
+  transition: all 0.3s ease;
+}
+
+.section.focused {
+  border-color: var(--primary);
+  box-shadow: 0 14rpx 30rpx rgba(37, 99, 235, 0.08);
+}
+
+.field {
+  padding: 24rpx 32rpx;
+}
+
+.divider {
+  height: 2rpx;
+  background: rgba(15, 23, 42, 0.05);
+  margin: 0 32rpx;
+}
+
+.input {
+  height: 88rpx;
+  padding: 0;
+  font-size: 30rpx;
+  color: var(--text);
+  background: transparent;
+  width: 100%;
+}
+
+.textarea {
+  width: 100%;
+  height: 25vh;
+  padding: 16rpx 0;
+  font-size: 30rpx;
+  color: var(--text);
+  background: transparent;
+  line-height: 1.6;
+}
+
+.placeholder {
+  color: var(--muted-2);
+}
+
+.submit-btn {
+  margin-top: 48rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
+  background: var(--primary);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  border: none;
+  padding: 0;
+  box-shadow: 0 12rpx 36rpx rgba(37, 99, 235, 0.25);
+  transition: all 0.3s ease;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+.submit-btn[disabled] {
+  background: var(--btn-disabled);
+  color: var(--btn-disabled-text);
+  box-shadow: none;
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 6rpx 20rpx rgba(37, 99, 235, 0.2);
+}
+
+.footer-text {
+  margin-top: 32rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--muted-2);
+}
+
+.custom-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  padding: 24rpx 48rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  z-index: 999;
+}
+
+.footer-text {
+  margin-top: 24rpx;
+  text-align: center;
+  font-size: 26rpx; /* 13pt */
+  color: var(--text-secondary);
+}
+
+/* 自定义 Toast */
+.custom-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--accent-color);
+  color: #FFFFFF;
+  padding: 20rpx 40rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  z-index: 9999;
+  text-align: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+}

@@ -1,0 +1,598 @@
+<custom-header
+  title="{{pageTitle}}"
+  showAvatar="{{false}}"
+  bind:back="handleBack"
+/>
+
+<view class="container theme-{{theme}}">
+
+
+  <view class="form-main">
+      <view class="form-section">
+        <view class="section-title">填写人员</view>
+        <t-cell-group>
+          <t-input label="姓名" value="{{formData.reporter_name}}" align="right" disabled class="custom-input custom-cell" />
+          <t-input label="市/区县" value="{{formData.reporter_district}}" align="right" disabled class="custom-input custom-cell" />
+          <t-input label="部门/服务中心" value="{{formData.reporter_center}}" align="right" disabled class="custom-input custom-cell" />
+          <view class="report-location-field custom-cell">
+            <view class="report-location-label">
+              <text>填写地点</text>
+              <text class="report-location-required">*</text>
+            </view>
+            <!-- 地点信息与定位按钮保持同一行，避免自定义布局破坏表单对齐基线。 -->
+            <view class="report-location-value">
+              <view class="report-location-content">
+                <view wx:if="{{formData.report_location_name || formData.report_location_address}}" class="report-location-result">
+                  <text class="report-location-name">{{formData.report_location_address || formData.report_location_name}}</text>
+                  <text wx:if="{{formData.report_location_name && formData.report_location_name !== formData.report_location_address}}" class="report-location-address">{{formData.report_location_name}}</text>
+                  <text wx:if="{{formData.report_location_distance !== ''}}" class="report-location-distance">距当前定位 {{formData.report_location_distance}} 米</text>
+                </view>
+                <text wx:else class="report-location-placeholder">未定位</text>
+              </view>
+              <view class="report-location-action">
+                <button
+                  class="report-location-button {{formLocked ? 'report-location-button--disabled' : ''}} {{locationLoading ? 'report-location-button--loading' : ''}}"
+                  bindtap="onReportLocationTap"
+                  disabled="{{formLocked || locationLoading}}"
+                >
+                  <view class="report-location-button__icon-wrap">
+                    <text
+                      wx:if="{{locationLoading}}"
+                      class="report-location-button__refresh"
+                    >↻</text>
+                    <image
+                      wx:else
+                      class="report-location-button__icon"
+                      src="/static/fontawesome/solid/location-dot.svg"
+                      mode="aspectFit"
+                    />
+                  </view>
+                </button>
+              </view>
+            </view>
+          </view>
+          <view class="photo-checkin-field custom-cell">
+            <view class="photo-checkin-head">
+              <view class="photo-checkin-label">
+                <text>拍照打卡</text>
+              </view>
+              <text wx:if="{{!formData.photo_checkin_temp_path}}" class="photo-checkin-placeholder">未拍照</text>
+            </view>
+            <view class="photo-checkin-value photo-checkin-value--stacked">
+              <button
+                wx:if="{{!formData.photo_checkin_temp_path}}"
+                class="photo-checkin-add {{formLocked ? 'photo-checkin-add--disabled' : ''}} {{photoCheckinLoading ? 'photo-checkin-add--loading' : ''}}"
+                bindtap="handlePhotoCheckinTap"
+                disabled="{{formLocked || photoCheckinLoading}}"
+              >
+                <text wx:if="{{photoCheckinLoading}}" class="photo-checkin-add__refresh">↻</text>
+                <t-icon wx:else name="add" size="44rpx" color="#94a3b8" />
+              </button>
+              <view wx:if="{{!formData.photo_checkin_temp_path}}" class="photo-checkin-tip">
+                <text class="photo-checkin-tip__title">添加自拍照片</text>
+                <text class="photo-checkin-tip__desc">照片将自动添加填写人、时间和地点水印</text>
+              </view>
+              <view wx:else class="photo-checkin-preview" bindtap="handlePhotoCheckinPreviewTap">
+                <image
+                  class="photo-checkin-preview__image"
+                  src="{{formData.photo_checkin_temp_path}}"
+                  mode="aspectFill"
+                />
+                <view class="photo-checkin-preview__delete" catchtap="handlePhotoCheckinDeleteTap">
+                  <t-icon name="close" size="24rpx" color="#ffffff" />
+                </view>
+              </view>
+            </view>
+          </view>
+        </t-cell-group>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">集团基础信息</view>
+        <t-cell-group>
+          <t-cell title="集团类型" note="{{formData.group_type || '请选择'}}" arrow="{{!baseInfoLocked && !formLocked}}" bind:click="onPickerClick" data-key="group_type" required class="custom-cell" />
+          <t-cell title="具体行业" note="{{formData.specific_industry || '请选择'}}" arrow="{{!baseInfoLocked && !formLocked}}" bind:click="onPickerClick" data-key="specific_industry" required wx:if="{{formData.group_type}}" class="custom-cell" />
+
+          <block wx:if="{{formData.group_type === '商客' && (formData.specific_industry === '楼宇' || formData.specific_industry === '园区')}}">
+            <t-cell title="所属具体场景" note="{{formData.specific_scene || '请选择'}}" arrow="{{!baseInfoLocked && !formLocked}}" bind:click="onPickerClick" data-key="specific_scene" required class="custom-cell" />
+          </block>
+          <block wx:else>
+            <t-input label="所属具体场景" placeholder="请输入具体场景" value="{{formData.specific_scene}}" align="right" bind:change="onInputChange" data-key="specific_scene" required wx:if="{{formData.group_type}}" class="custom-input custom-cell" disabled="{{baseInfoLocked || formLocked}}" />
+          </block>
+
+          <view class="group-code-field custom-cell">
+            <view class="group-code-header">
+              <view class="group-code-title">
+                <text class="group-code-label">集团编码</text>
+                <text class="group-code-required">*</text>
+              </view>
+              <view class="group-code-mode">
+                <view
+                  class="group-code-mode-item {{groupCodeMode === '集团编码' ? 'group-code-mode-item--active' : ''}}"
+                  bindtap="onGroupCodeModeTap"
+                  data-mode="集团编码"
+                >
+                  <text>集团编码</text>
+                </view>
+                <view
+                  class="group-code-mode-item {{groupCodeMode === '陌拜' ? 'group-code-mode-item--active' : ''}}"
+                  bindtap="onGroupCodeModeTap"
+                  data-mode="陌拜"
+                >
+                  <text>陌拜</text>
+                </view>
+              </view>
+            </view>
+            <view class="group-code-tree">
+              <view class="group-code-tree-line"></view>
+              <view class="group-code-branch-item group-code-branch-item--code">
+                <view class="group-code-branch-marker"></view>
+                <input
+                  class="group-code-input"
+                  type="{{groupCodeMode === '陌拜' ? 'text' : 'number'}}"
+                  placeholder="{{groupCodeMode === '陌拜' ? '自动标记陌拜' : '请输入集团编码'}}"
+                  value="{{formData.group_code}}"
+                  bindinput="onInputChange"
+                  data-key="group_code"
+                  disabled="{{groupCodeMode === '陌拜' || ((baseInfoLocked || formLocked) && !closedGroupCodeEditable)}}"
+                />
+              </view>
+              <view class="group-code-branch-item group-code-branch-item--name">
+                <view class="group-code-branch-marker"></view>
+                <input
+                  class="group-name-input"
+                  type="text"
+                  placeholder="请输入集团名称"
+                  value="{{formData.group_name}}"
+                  bindinput="onInputChange"
+                  data-key="group_name"
+                  disabled="{{(baseInfoLocked || formLocked) && !closedGroupCodeEditable}}"
+                />
+              </view>
+            </view>
+          </view>
+          <t-cell title="所属类型" note="{{formData.ownership_type || '请选择'}}" arrow="{{!baseInfoLocked && !formLocked}}" bind:click="onPickerClick" data-key="ownership_type" required class="custom-cell" />
+          <t-input label="集团成员数量" placeholder="请输入数字" type="number" value="{{formData.member_count}}" align="right" bind:change="onInputChange" data-key="member_count" required class="custom-input custom-cell" disabled="{{baseInfoLocked || formLocked}}" />
+        </t-cell-group>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">本网业务使用情况</view>
+        <view class="local-business-container">
+          <view class="checkbox-label local-business-title">
+            <view class="title-icon-wrap">
+              <image class="title-icon" src="/static/fontawesome/solid/server.svg" mode="aspectFit" />
+            </view>
+            <text>当前使用本网业务情况</text>
+          </view>
+          <view class="local-business-content">
+            <view wx:if="{{localBusinessGroupName}}" class="local-business-company">
+              <view class="local-business-company-icon">
+                <image src="/static/fontawesome/solid/company-line-blue.svg" mode="aspectFit" />
+              </view>
+              <text class="local-business-company-name">{{localBusinessGroupName}}</text>
+            </view>
+            <view wx:if="{{localBusinessRows.length}}" class="local-business-list">
+              <view class="local-business-item" wx:for="{{localBusinessRows}}" wx:key="value">
+                <text class="local-business-name">{{item.label}}</text>
+                <text class="local-business-amount" wx:if="{{item.amount}}">{{item.amount}}元</text>
+              </view>
+            </view>
+            <view wx:else class="local-business-empty">
+              <text class="local-business-empty-text">{{localBusinessQueryMessage}}</text>
+              <view
+                wx:if="{{groupCodeMode === '集团编码'}}"
+                class="local-business-query-btn {{(formLocked && !closedGroupCodeEditable) || localBusinessQueryLoading ? 'local-business-query-btn--disabled' : ''}}"
+                bindtap="onGroupCodeConfirm"
+              >
+                <text>{{localBusinessQueryLoading ? '查询中' : '确定查询'}}</text>
+              </view>
+            </view>
+            <view wx:if="{{localBusinessTotalAmount}}" class="local-business-total">
+              <text class="local-business-total-label">本单位本网收入为：</text>
+              <text class="local-business-total-value">{{localBusinessTotalAmount}}元</text>
+            </view>
+            <view wx:if="{{localBusinessRows.length && localBusinessQueryMessage}}" class="local-business-message">
+              <text>{{localBusinessQueryMessage}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="checkbox-container customer-intent-container">
+          <view class="checkbox-label">
+            <view class="title-icon-wrap">
+              <image class="title-icon" src="/static/fontawesome/solid/file-lines.svg" mode="aspectFit" />
+            </view>
+            <text>本网业务其他情况说明或业务需求</text>
+          </view>
+          <view class="customer-intent-selected {{formLocked ? 'customer-intent-selected--locked' : ''}}">
+            <textarea
+              class="customer-intent-selected__input"
+              placeholder="请填写客户使用本网其他业务情况或者客户倾向本网业务情况，非必填。"
+              placeholder-class="customer-intent-selected__placeholder"
+              value="{{formData.current_business_requirements}}"
+              bindinput="onInputChange"
+              data-key="current_business_requirements"
+              maxlength="500"
+              disabled="{{formLocked}}"
+              cursor-spacing="80"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">异网业务使用情况</view>
+        <view class="checkbox-container">
+          <view class="checkbox-label">
+            <view class="title-icon-wrap">
+              <image class="title-icon" src="/static/fontawesome/solid/users-gear.svg" mode="aspectFit" />
+            </view>
+            <text>异网运营商</text>
+            <text style="color: #e34d59; margin-left: 4rpx;">*</text>
+          </view>
+          <view class="checkbox-content">
+            <t-checkbox-group value="{{formData.alien_operator}}" bind:change="onCheckboxChange" data-key="alien_operator" class="checkbox-group grid-3-columns">
+              <block wx:for="{{alienOperatorOptions}}" wx:key="value">
+                <t-checkbox wx:if="{{item.value !== '三方运营商'}}" value="{{item.value}}" label="{{item.label}}" icon="rectangle" class="custom-checkbox" borderless disabled="{{formLocked}}" />
+                <t-checkbox wx:else value="{{item.value}}" icon="rectangle" class="custom-checkbox custom-checkbox--third-party" borderless disabled="{{formLocked}}">
+                  <view class="third-party-operator-content">
+                    <text class="third-party-operator-label">{{item.label}}</text>
+                    <input
+                      wx:if="{{hasThirdPartyOperator}}"
+                      class="third-party-operator-input"
+                      placeholder="请输入名称"
+                      value="{{formData.third_party_operator_name}}"
+                      bindinput="onInputChange"
+                      data-key="third_party_operator_name"
+                      disabled="{{formLocked}}"
+                      catchtap="noop"
+                    />
+                  </view>
+                </t-checkbox>
+              </block>
+            </t-checkbox-group>
+          </view>
+
+          <view wx:if="{{selectedAlienOperatorOptions.length}}" class="checkbox-label checkbox-label--sub">
+            <view class="title-icon-wrap">
+              <image class="title-icon" src="/static/fontawesome/solid/clipboard-list.svg" mode="aspectFit" />
+            </view>
+            <text>选择要维护业务的异网运营商</text>
+          </view>
+          <view wx:if="{{selectedAlienOperatorOptions.length}}" class="operator-tabs">
+            <block wx:for="{{selectedAlienOperatorOptions}}" wx:key="value">
+              <view class="operator-tab {{activeAlienOperator === item.value ? 'operator-tab--active' : ''}}" bindtap="onAlienOperatorTabTap" data-value="{{item.value}}">
+                <text class="operator-tab__text">{{item.label}}</text>
+              </view>
+            </block>
+          </view>
+
+          <view wx:if="{{selectedAlienOperatorOptions.length}}" class="checkbox-label checkbox-label--sub">
+            <view class="title-icon-wrap">
+              <image class="title-icon" src="/static/fontawesome/solid/network-wired.svg" mode="aspectFit" />
+            </view>
+            <text>当前使用异网业务情况</text>
+            <text style="color: #e34d59; margin-left: 4rpx;">*</text>
+            <text class="operator-editing">{{activeAlienOperator ? '（当前编辑：' + activeAlienOperator + '）' : ''}}</text>
+          </view>
+          <view wx:if="{{activeAlienOperator}}" class="checkbox-content">
+            <t-checkbox-group value="{{formData.current_alien_business}}" bind:change="onCheckboxChange" data-key="current_alien_business" class="checkbox-group grid-4-columns">
+              <block wx:for="{{alienBusinessOptions}}" wx:key="value">
+                <t-checkbox wx:if="{{item.value !== '宽带类'}}" value="{{item.value}}" label="{{item.label}}" icon="rectangle" class="custom-checkbox" borderless disabled="{{formLocked}}" />
+                <t-checkbox wx:if="{{item.value === '专线'}}" value="宽带类" label="宽带类" icon="rectangle" class="custom-checkbox" borderless disabled="{{formLocked}}" />
+              </block>
+            </t-checkbox-group>
+          </view>
+          <view wx:else class="operator-hint">
+            <text>请先选择异网运营商</text>
+          </view>
+
+          <view wx:if="{{activeAlienOperator && activeAlienBusinessRows.length}}" class="operator-table">
+            <view class="operator-table__header">
+              <text class="operator-table__cell operator-table__cell--rowhead">业务</text>
+              <text class="operator-table__cell">办理路径</text>
+              <text class="operator-table__cell">资费价格/元</text>
+              <text class="operator-table__cell">合约到期时间</text>
+            </view>
+            <block wx:for="{{activeAlienBusinessRows}}" wx:key="business">
+              <view class="operator-table__row">
+                <view class="operator-table__cell operator-table__cell--rowhead operator-table__cell--business">{{item.business}}</view>
+                <view class="operator-table__cell operator-table__cell--interactive {{businessDetailEditContext.business === item.business && businessDetailEditContext.field === 'handling_path' ? 'operator-table__cell--active' : ''}}" bindtap="onBusinessDetailHandlePathTap" data-business="{{item.business}}">
+                  <text class="{{item.handling_path ? 'operator-table__value' : 'operator-table__placeholder'}}">{{item.handling_path || '点击选择'}}</text>
+                </view>
+                <view class="operator-table__cell operator-table__cell--inputwrap {{businessDetailEditContext.business === item.business && businessDetailEditContext.field === 'business_price' ? 'operator-table__cell--active' : ''}}">
+                  <view class="operator-table__price-field">
+                    <input
+                      class="operator-table__input {{businessDetailEditContext.business === item.business && businessDetailEditContext.field === 'business_price' ? 'operator-table__input--active' : ''}}"
+                      type="digit"
+                      placeholder="输入价格"
+                      value="{{item.business_price}}"
+                      bindinput="onInputChange"
+                      bindfocus="onBusinessDetailPriceFocus"
+                      bindblur="onBusinessDetailPriceBlur"
+                      data-key="business_detail_price"
+                      data-business="{{item.business}}"
+                      disabled="{{formLocked}}"
+                    />
+                    <text class="operator-table__price-unit">万</text>
+                  </view>
+                </view>
+                <picker class="operator-table__cell operator-table__cell--interactive" mode="date" fields="day"
+                  value="{{item.contract_expire || defaultAlienContractExpire}}" disabled="{{formLocked}}"
+                  data-operator="{{activeAlienOperator}}" data-business="{{item.business}}" bindchange="onDatePickerChange">
+                  <text class="{{item.contract_expire ? 'operator-table__value' : 'operator-table__placeholder'}}">{{item.contract_expire || '点击选择'}}</text>
+                </picker>
+              </view>
+            </block>
+          </view>
+          <view wx:elif="{{activeAlienOperator}}" class="operator-hint">
+            <text>请先勾选当前使用的异网业务，再逐项填写表格信息</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">商机与痛点</view>
+        <view class="checkbox-container">
+          <view class="checkbox-label">
+            <view class="title-tag">PAIN</view>
+            <text>当前客户痛点</text>
+            <text style="color: #e34d59; margin-left: 4rpx;">*</text>
+          </view>
+          <view class="checkbox-content">
+            <t-checkbox-group value="{{formData.pain_points}}" bind:change="onCheckboxChange" data-key="pain_points" class="checkbox-group-tags checkbox-group-tags--pain">
+              <block wx:for="{{painPointsOptions}}" wx:key="value">
+                <t-checkbox value="{{item.value}}" theme="card" class="custom-tag-checkbox" borderless disabled="{{formLocked}}">
+                  <view class="custom-card-checkbox-content">
+                    <view wx:if="{{item.icon}}" class="custom-card-icon-wrap">
+                      <image class="custom-card-icon" src="{{item.icon}}" mode="aspectFit" />
+                    </view>
+                    <text class="custom-card-label">{{item.label}}</text>
+                  </view>
+                </t-checkbox>
+              </block>
+            </t-checkbox-group>
+          </view>
+        </view>
+
+        <view class="checkbox-container">
+          <view class="checkbox-label">
+            <view class="title-tag title-tag--green">CHANCE</view>
+            <text>潜在商机</text>
+            <text style="color: #e34d59; margin-left: 4rpx;">*</text>
+          </view>
+          <view class="checkbox-content">
+            <t-checkbox-group value="{{formData.potential_opportunity}}" bind:change="onCheckboxChange" data-key="potential_opportunity" class="checkbox-group-tags checkbox-group-tags--chance">
+              <block wx:for="{{potentialOpportunityOptions}}" wx:key="value">
+                <t-checkbox value="{{item.value}}" theme="card" class="custom-tag-checkbox" borderless disabled="{{formLocked}}">
+                  <view class="custom-card-checkbox-content">
+                    <view wx:if="{{item.icon}}" class="custom-card-icon-wrap">
+                      <image class="custom-card-icon" src="{{item.icon}}" mode="aspectFit" />
+                    </view>
+                    <text class="custom-card-label">{{item.label}}</text>
+                  </view>
+                </t-checkbox>
+              </block>
+            </t-checkbox-group>
+          </view>
+        </view>
+
+        <t-cell-group>
+          <t-input label="潜在商机金额" placeholder="请输入整数或小数" suffix="万" type="digit" value="{{formData.opportunity_amount}}" align="right" bind:change="onInputChange" data-key="opportunity_amount" required class="custom-input custom-cell opportunity-amount-input" disabled="{{formLocked}}" />
+        </t-cell-group>
+      </view>
+
+      <view wx:if="{{editingOpportunityId}}" class="form-section">
+        <view class="section-title">产品信息</view>
+        <view class="section-toolbar">
+          <text class="section-toolbar__desc">支持新增多组产品类型与产品号，一组产品类型对应一个产品号。</text>
+          <view wx:if="{{!formLocked}}" class="section-toolbar__action" bindtap="onAddProductEntry">
+            <t-icon name="add" size="32rpx" color="#198aff" />
+            <text>添加产品</text>
+          </view>
+        </view>
+
+        <view class="product-list">
+          <block wx:if="{{formData.product_entries.length}}">
+            <view wx:for="{{formData.product_entries}}" wx:key="id" class="product-item">
+              <view class="product-item__index">产品{{index + 1}}</view>
+              <view class="product-item__body">
+                <t-input label="产品类型" placeholder="请输入产品类型" value="{{item.product_type}}" align="right" bind:change="onProductFieldChange" data-id="{{item.id}}" data-field="product_type" class="custom-input custom-cell" disabled="{{formLocked}}" />
+                <t-input label="产品号" placeholder="请输入产品号" value="{{item.product_code}}" align="right" bind:change="onProductFieldChange" data-id="{{item.id}}" data-field="product_code" class="custom-input custom-cell" disabled="{{formLocked}}" />
+              </view>
+              <view wx:if="{{!formLocked}}" class="product-item__remove" bindtap="onRemoveProductEntry" data-id="{{item.id}}">
+                <t-icon name="delete" size="34rpx" color="#e34d59" />
+              </view>
+            </view>
+          </block>
+
+          <view wx:else class="product-empty">
+            <t-icon name="app" size="68rpx" color="#bfc7d4" />
+            <text class="product-empty__title">还没有产品信息</text>
+            <text class="product-empty__desc">点击右侧添加产品，录入产品类型与产品号。</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <view class="section-title">关键人信息</view>
+        <t-cell-group>
+          <t-input label="关键人姓名" placeholder="请输入姓名" value="{{formData.key_person_name}}" align="right" bind:change="onInputChange" data-key="key_person_name" required class="custom-input custom-cell" disabled="{{formLocked}}" />
+          <t-input label="关键人职位" placeholder="请输入职位" value="{{formData.key_person_position}}" align="right" bind:change="onInputChange" data-key="key_person_position" required class="custom-input custom-cell" disabled="{{formLocked}}" />
+          <t-input label="联系电话" placeholder="请输入电话" type="number" value="{{formData.key_person_phone}}" align="right" bind:change="onInputChange" data-key="key_person_phone" required class="custom-input custom-cell" disabled="{{formLocked}}" />
+        </t-cell-group>
+        <view style="padding: 16rpx 32rpx; font-size: 24rpx; color: #999;">
+          注：关键人信息仅填写者和管理员可见
+        </view>
+      </view>
+
+      <view wx:if="{{showWorkflowEntry}}" class="form-section">
+        <view class="workflow-entry" bindtap="openWorkflowDrawer">
+          <view class="workflow-entry__header">
+            <view class="workflow-entry__title">
+              <t-icon name="info-circle" size="32rpx" color="#198aff" />
+              <text>工单流程</text>
+            </view>
+            <view class="workflow-entry__status workflow-entry__status--{{workflowDetailStatus}}">
+              {{workflowDetailStatusText}}
+            </view>
+          </view>
+          <view class="workflow-entry__body">查看审核进度记录</view>
+        </view>
+      </view>
+
+      <view class="submit-footer">
+        <block wx:if="{{editingOpportunityClosed}}">
+          <button
+            class="submit-btn"
+            bindtap="handleClosedGroupCodeUpdate"
+            loading="{{savingClosedGroupCode}}"
+            disabled="{{savingClosedGroupCode || savingDraft || submitting || localBusinessQueryLoading}}"
+          >
+            修改集团编码
+          </button>
+        </block>
+        <block wx:else>
+          <button
+            class="save-draft-btn"
+            bindtap="handleSaveDraft"
+            loading="{{savingDraft}}"
+            disabled="{{savingDraft || submitting}}"
+          >
+            {{editingOpportunityId ? '保存修改' : '保存草稿'}}
+          </button>
+          <button
+            class="submit-btn {{submitButtonDisabled ? 'submit-btn--disabled' : ''}}"
+            bindtap="handleSubmit"
+            loading="{{submitting && !submitButtonDisabled}}"
+            disabled="{{submitButtonDisabled || savingDraft || submitting}}"
+          >
+            {{submitButtonText}}
+          </button>
+        </block>
+      </view>
+    </view>
+</view>
+
+<view wx:if="{{photoCameraVisible}}" class="photo-camera-mask">
+  <camera
+    class="photo-camera-view"
+    device-position="{{photoCameraPosition}}"
+    flash="off"
+    binderror="onPhotoCameraError"
+  />
+  <cover-view class="photo-camera-watermark">
+    <cover-view
+      wx:for="{{photoCheckinWatermarkLines}}"
+      wx:key="index"
+      class="photo-camera-watermark__line"
+    >
+      {{item}}
+    </cover-view>
+  </cover-view>
+  <cover-view class="photo-camera-controls">
+    <cover-view class="photo-camera-control photo-camera-control--cancel" bindtap="closePhotoCheckinCamera">
+      取消
+    </cover-view>
+    <cover-view class="photo-camera-shutter {{photoCheckinLoading ? 'photo-camera-shutter--loading' : ''}}" bindtap="handlePhotoCheckinCapture">
+      <cover-view class="photo-camera-shutter__inner"></cover-view>
+    </cover-view>
+    <cover-view class="photo-camera-control photo-camera-control--spacer"></cover-view>
+  </cover-view>
+</view>
+
+<canvas
+  canvas-id="photoCheckinCanvas"
+  class="photo-checkin-canvas"
+  style="width: {{photoCheckinCanvasWidth}}px; height: {{photoCheckinCanvasHeight}}px;"
+/>
+
+<!-- Picker 弹窗 -->
+<t-picker
+  visible="{{pickerVisible}}"
+  value="{{pickerValue}}"
+  title="{{pickerTitle}}"
+  cancelBtn="取消"
+  confirmBtn="确定"
+  bind:confirm="onPickerChange"
+  bind:cancel="onPickerCancel"
+>
+  <t-picker-item options="{{pickerOptions}}" />
+</t-picker>
+
+<!-- 带搜索功能的选择弹窗 -->
+<t-popup visible="{{searchVisible}}" placement="bottom" bind:visible-change="onSearchVisibleChange">
+  <view class="search-popup">
+    <view class="search-header">
+      <view class="search-title">{{pickerTitle}}</view>
+      <t-search
+        value="{{searchValue}}"
+        placeholder="输入关键字搜索"
+        bind:change="onSearchChange"
+        bind:clear="onSearchClear"
+        focus="{{searchVisible}}"
+        shape="round"
+      />
+    </view>
+    <scroll-view scroll-y class="search-list">
+      <view wx:if="{{searchLoading}}" class="search-empty">
+        <text>地点搜索中...</text>
+      </view>
+      <block wx:if="{{searchOptions.length > 0}}">
+        <t-cell
+          wx:for="{{searchOptions}}"
+          wx:key="value"
+          title="{{item.label}}"
+          bind:click="onSearchSelect"
+          data-index="{{index}}"
+          data-value="{{item.value}}"
+          hover
+          class="{{formData[pickerKey] === item.value ? 'selected-item' : ''}}"
+        >
+          <t-icon slot="right-icon" name="check" wx:if="{{formData[pickerKey] === item.value}}" color="#0052d9" />
+        </t-cell>
+      </block>
+      <view wx:else class="search-empty">
+        <text>未找到相关数据</text>
+      </view>
+    </scroll-view>
+    <view class="search-footer" bind:tap="onSearchCancel">取消</view>
+  </view>
+</t-popup>
+
+<t-popup visible="{{workflowDrawerVisible}}" placement="right" bind:visible-change="onWorkflowDrawerVisibleChange">
+  <view class="workflow-drawer">
+    <view class="workflow-drawer__header">
+      <view class="workflow-drawer__title">
+        <t-icon name="info-circle" size="32rpx" color="#198aff" />
+        <text>工单流程审核记录</text>
+      </view>
+      <view class="workflow-drawer__status workflow-drawer__status--{{workflowDetailStatus}}">
+        {{workflowDetailStatusText}}
+      </view>
+    </view>
+
+    <view wx:if="{{workflowLoading}}" class="workflow-drawer__empty">正在加载审核记录...</view>
+    <scroll-view wx:else scroll-y class="workflow-record-list">
+      <block wx:if="{{workflowRecords.length}}">
+        <view wx:for="{{workflowRecords}}" wx:key="id" class="workflow-record">
+          <view class="workflow-record__dot"></view>
+          <view class="workflow-record__content">
+            <view class="workflow-record__top">
+              <text class="workflow-record__node">{{item.nodeName}}</text>
+              <text class="workflow-record__action">{{item.actionText}}</text>
+            </view>
+            <view class="workflow-record__meta">
+              <text wx:if="{{item.operatorName}}">{{item.operatorName}}</text>
+              <text wx:if="{{item.timeText}}">{{item.timeText}}</text>
+            </view>
+            <view wx:if="{{item.comment}}" class="workflow-record__comment">{{item.comment}}</view>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="workflow-drawer__empty">{{workflowDetailMessage || '暂无审核记录'}}</view>
+    </scroll-view>
+  </view>
+</t-popup>
+
+<t-toast id="t-toast" />

@@ -1,0 +1,53 @@
+<nav-bar title="通知公告" background="#ffffff" color="#333333" back="{{true}}" useHeroicons="{{true}}"></nav-bar>
+
+<view class="container theme-{{theme}}">
+  <view class="loading-box" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>正在加载...</text>
+  </view>
+
+  <block wx:else>
+    <view class="notice-list" wx:if="{{notices.length > 0}}">
+      <view class="notice-card" wx:for="{{notices}}" wx:key="id" bindtap="goToDetail" data-id="{{item.id}}">
+        <view class="card-body">
+          <view class="card-top">
+            <view class="type-icon {{item.type === '2' ? 'announcement' : 'notification'}}">
+              <image src="{{item.type === '2' ? '/static/heroicons/24/outline/megaphone-ff9500.svg' : '/static/heroicons/24/outline/bell-4080ff.svg'}}" mode="aspectFit" />
+            </view>
+          </view>
+          
+          <view class="card-main">
+            <view class="title-container">
+              <view class="card-header">
+                <view class="title">{{item.title}}</view>
+                <view class="tag-new" wx:if="{{item.isNew}}">NEW</view>
+              </view>
+              <view class="time">{{item.time}}</view>
+            </view>
+          </view>
+        </view>
+        
+        <view class="desc-container">
+          <view class="desc">{{item.desc}}</view>
+        </view>
+
+        <view class="card-footer">
+          <view class="author-info">
+            <image class="footer-icon" src="/static/heroicons/24/outline/user-94a3b8.svg" mode="aspectFit" />
+            <text>{{item.author}}</text>
+          </view>
+          <view class="more-link">
+            <text>查看详情</text>
+            <image class="arrow-icon" src="/static/heroicons/24/outline/chevron-right-4080ff.svg" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+      <view class="no-more">—— 已经到底啦 ——</view>
+    </view>
+    
+    <view class="empty-state" wx:else>
+      <image class="empty-icon" src="/static/heroicons/24/outline/folder-open-94a3b8.svg" mode="aspectFit" />
+      <text>暂无通知公告</text>
+    </view>
+  </block>
+</view>

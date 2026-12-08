@@ -1,0 +1,91 @@
+<custom-header title="专线存量纳管" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="container theme-{{theme}}">
+  <!-- 1. 顶部控件区：搜索栏 + 状态 Tab -->
+  <view class="zxng-top-controls">
+    <view class="zxng-top-controls__search-row">
+      <view class="zxng-search-panel">
+        <t-icon name="search" size="34rpx" class="zxng-search-panel__icon" />
+	        <input
+	          class="zxng-search-input"
+	          value="{{keyword}}"
+	          placeholder="搜索集团名称、集团编码、专线号码、资费"
+	          placeholder-class="zxng-search-placeholder"
+	          confirm-type="search"
+	          bindinput="onSearchInput"
+	          bindconfirm="onSearchConfirm"
+	        />
+        <view
+          class="zxng-search-clear {{keyword ? '' : 'zxng-search-clear--hidden'}}"
+          bindtap="onSearchClear"
+        >
+          <t-icon name="close-circle-filled" size="30rpx" color="#94a3b8" />
+        </view>
+      </view>
+    </view>
+
+    <view class="zxng-top-controls__toolbar">
+      <view class="zxng-tabs">
+        <view
+          wx:for="{{filterTabs}}"
+          wx:key="value"
+          class="zxng-tab {{activeFilter === item.value ? 'zxng-tab--active' : ''}}"
+          data-filter="{{item.value}}"
+          bindtap="onFilterChange"
+        >
+          <text class="zxng-tab__label">{{item.label}}</text>
+          <text class="zxng-tab__count">{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 列表主体 -->
+  <view class="zxng-list">
+    <!-- 加载中 -->
+    <view wx:if="{{loading && rawList.length === 0}}" class="zxng-loading">
+      <text class="zxng-loading__text">正在加载专线列表...</text>
+    </view>
+
+    <block wx:elif="{{list.length > 0}}">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="zxng-card glass-card"
+        data-id="{{item.id}}"
+        bindtap="onItemTap"
+      >
+        <!-- 右上角处理状态 -->
+        <view class="zxng-status-badge zxng-status-badge--{{item.statusCls}}">
+          {{item.statusText}}
+        </view>
+
+        <!-- 专线号码 -->
+        <view class="zxng-card__line-number">{{item.line_number}}</view>
+
+        <!-- 集团名称 -->
+        <view class="zxng-card__group-name">{{item.group_name}}</view>
+
+        <!-- 资费名称 -->
+        <view class="zxng-card__tariff-name">{{item.tariff_name}}</view>
+
+        <!-- 辅助信息 -->
+        <view class="zxng-card__meta">
+          <view class="zxng-card__meta-item zxng-card__meta-item--amount">{{item.tariff_amount}}元</view>
+          <view class="zxng-card__meta-item zxng-card__meta-item--type">{{item.line_type}}</view>
+          <view class="zxng-card__meta-item zxng-card__meta-item--code">{{item.group_code}}</view>
+          <view class="zxng-card__meta-arrow">
+            <t-icon name="chevron-right" size="32rpx" color="#bfc7d4" />
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空态 -->
+    <view wx:else class="zxng-empty">
+      <t-icon name="app" size="72rpx" color="#bfc7d4" />
+      <text class="zxng-empty__title">{{keyword ? '未找到匹配专线' : '当前暂无专线记录'}}</text>
+      <text class="zxng-empty__desc">{{keyword ? '试试更换关键字后重新搜索。' : '您名下暂无纳管专线记录。'}}</text>
+    </view>
+  </view>
+</view>

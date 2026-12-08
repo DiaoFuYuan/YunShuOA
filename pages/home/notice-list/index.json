@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "通知公告",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index"
+  }
+}

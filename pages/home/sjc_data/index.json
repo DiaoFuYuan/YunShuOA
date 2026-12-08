@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "商机池",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index",
+    "hero-icon": "/components/hero-icon/index",
+    "visit-history": "/components/visit-history/index"
+  }
+}

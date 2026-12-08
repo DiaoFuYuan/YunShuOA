@@ -1,0 +1,268 @@
+<nav-bar title="登录" background="transparent" color="#000000" iconColor="black"></nav-bar>
+
+<!-- 背景图片层 -->
+<view class="bg-image">
+  <image
+    wx:if="{{showRemoteBackground}}"
+    class="bg-image__remote"
+    src="{{bgImage}}"
+    mode="aspectFill"
+    binderror="onBackgroundImageError"
+  />
+  <view class="bg-overlay"></view>
+</view>
+
+<view class="container theme-{{theme}}">
+  <view class="login-wrapper">
+    <!-- Welcome Section -->
+    <view class="welcome-section">
+      <block wx:for="{{welcomeChars}}" wx:key="index">
+        <text class="welcome-char {{animationTrigger ? 'animate' : ''}}" style="animation-delay: {{index * 0.1}}s">{{item}}</text>
+      </block>
+    </view>
+
+    <!-- Logo Section -->
+    <view class="logo-section">
+      <image class="logo-img" src="{{logoUrl}}" mode="aspectFit"></image>
+      <!-- <text class="app-slogan">高效、轻松的协作数智化办公方式</text> -->
+      <text class="app-slogan notice-text">企业内部使用，非内部人员功能受限</text>
+    </view>
+
+    <!-- Form Section -->
+    <view class="form-section">
+      <!-- WeChat One-Click Login View -->
+      <block wx:if="{{loginType === 'wechat'}}">
+        <view class="wechat-login-wrapper" style="padding-top: 50rpx;">
+          <button class="login-btn wechat-primary-btn" open-type="getPhoneNumber" bindgetphonenumber="handleWeChatGetPhoneNumber">
+            <view class="btn-icon-wrapper">
+              <image class="btn-icon" src="/static/heroicons/24/outline/bolt-ffffff.svg" mode="aspectFit"></image>
+            </view>
+            <text>快捷登录</text>
+          </button>
+          <button class="login-btn phone-primary-btn" bindtap="switchToPhoneLogin">
+            <view class="btn-icon-wrapper">
+              <image class="btn-icon" src="/static/heroicons/24/outline/device-phone-mobile-2e83fb.svg" mode="aspectFit"></image>
+            </view>
+            <text class="phone-btn-text">手机号码登录</text>
+          </button>
+        </view>
+      </block>
+
+      <!-- Phone/Password/Code Login View -->
+      <block wx:else>
+        <!-- Input Card -->
+        <view class="input-section">
+          <!-- Phone Input -->
+          <view class="input-group">
+            <view class="input-box">
+              <view class="input-prefix">
+                <view class="label-prefix">
+                  <image class="prefix-icon" src="/static/heroicons/24/outline/user-6b7280.svg" mode="aspectFit"></image>
+                </view>
+                <text class="input-label-text">手机号</text>
+                <view class="vertical-line"></view>
+              </view>
+              <input 
+                class="input-field" 
+                type="text" 
+                value="{{phone}}"
+                placeholder="请输入手机号" 
+                placeholder-class="input-placeholder"
+                bindinput="onPhoneInput"
+              />
+            </view>
+          </view>
+
+          <!-- Code/Password Input -->
+          <view class="input-group">
+            <view class="input-box">
+              <view class="input-prefix">
+                <view class="label-prefix">
+                  <image class="prefix-icon" src="{{loginType === 'code' ? '/static/heroicons/24/outline/chat-bubble-bottom-center-text-6b7280.svg' : '/static/heroicons/24/outline/lock-closed-6b7280.svg'}}" mode="aspectFit"></image>
+                </view>
+                <text class="input-label-text">{{loginType === 'code' ? '验证码' : '密码'}}</text>
+                <view class="vertical-line"></view>
+              </view>
+              <input 
+                class="input-field" 
+                type="{{loginType === 'code' ? 'number' : 'text'}}" 
+                password="{{loginType === 'password' && !showPassword}}"
+                value="{{loginType === 'code' ? code : password}}"
+                placeholder="{{loginType === 'code' ? '请输入验证码' : '请输入密码'}}" 
+                placeholder-class="input-placeholder"
+                bindinput="{{loginType === 'code' ? 'onCodeInput' : 'onPasswordInput'}}"
+              />
+              <view
+                class="get-code-btn {{codeCooldown > 0 || codeSending ? 'disabled' : ''}}"
+                wx:if="{{loginType === 'code'}}"
+                bindtap="handleGetCode"
+              >
+                <text>{{codeCooldown > 0 ? (codeCooldown + 's') : (codeSending ? '发送中' : '获取验证码')}}</text>
+              </view>
+              <view class="password-toggle" wx:if="{{loginType === 'password'}}" bindtap="togglePasswordVisible">
+                <image class="toggle-icon" src="{{showPassword ? '/static/heroicons/24/outline/eye-6b7280.svg' : '/static/heroicons/24/outline/eye-slash-6b7280.svg'}}" mode="aspectFit"></image>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- No Account Hint (Outside Card) -->
+        <view class="no-account-hint">
+          <view class="hint-icon-wrapper">
+            <image class="hint-icon" src="/static/heroicons/24/outline/information-circle-6b7280.svg" mode="aspectFit"></image>
+          </view>
+          <text>若无企业内部登录账号，请联系管理员授权添加</text>
+        </view>
+
+        <!-- Login Button -->
+        <view class="login-btn" bindtap="handlePhoneLogin">
+          <text>登录</text>
+        </view>
+      </block>
+
+      <!-- Third Party Login Section -->
+      <block wx:if="{{loginType !== 'wechat'}}">
+        <view class="third-party-login">
+          <view class="third-party-title">其他登录方式</view>
+          <view class="third-party-methods">
+            <!-- 密码/验证码切换 -->
+            <view class="method-box" bindtap="switchLoginType" title="{{loginType === 'code' ? '密码登录' : '验证码登录'}}">
+              <image class="method-img" src="{{loginType === 'code' ? '/static/heroicons/24/outline/lock-closed-2e83fb.svg' : '/static/heroicons/24/outline/chat-bubble-bottom-center-text-2e83fb.svg'}}" mode="aspectFit"></image>
+            </view>
+            <!-- 切换到微信登录 -->
+            <view class="method-box wechat-btn" bindtap="switchToWechatLogin" title="微信登录">
+              <image class="method-img" src="/static/brand/wechat.svg" mode="aspectFit"></image>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- Footer -->
+    <view class="footer">
+      <view class="cancel-login-btn" bindtap="handleCancelLogin" hover-class="cancel-login-btn-hover" hover-stay-time="120">取消登录</view>
+      <view class="option-item footer-agreement">
+        <view class="checkbox {{isAgreed ? 'checked' : ''}}" bindtap="toggleAgreement">
+          <image wx:if="{{isAgreed}}" class="check-icon" src="/static/heroicons/24/outline/check-ffffff.svg" mode="aspectFit"></image>
+        </view>
+        <text class="option-text" bindtap="toggleAgreement">我同意</text>
+        <text class="option-link" bindtap="showTerms">《用户协议》</text>
+        <text class="option-text agreement-join">与</text>
+        <text class="option-link" bindtap="showTerms">《隐私政策》</text>
+      </view>
+      <view class="footer-meta">
+        <view class="footer-copyright">版权所有 © YunShuOA Contributors</view>
+        <view class="footer-icp">示例站点备案号（部署时替换）</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Password Slider Verification -->
+  <view class="password-verify-modal {{showPasswordVerify ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+    <view class="password-verify-mask"></view>
+    <view class="password-verify-card">
+      <view class="verify-header">
+        <view class="verify-mark">
+          <image class="verify-mark-icon" src="/static/heroicons/24/outline/shield-check-2e83fb.svg" mode="aspectFit"></image>
+        </view>
+        <view class="verify-title-group">
+          <text class="verify-title">安全验证</text>
+          <text class="verify-subtitle">密码校验已通过，请完成二次确认</text>
+        </view>
+        <view class="verify-close" bindtap="closePasswordVerify">
+          <image class="verify-close-icon" src="/static/heroicons/24/outline/x-mark-6b7280.svg" mode="aspectFit"></image>
+        </view>
+      </view>
+      <view class="verify-panel">
+        <movable-area class="verify-track {{sliderVerified ? 'verified' : ''}}">
+          <view class="verify-track-fill" style="width: {{sliderProgress}}%;"></view>
+          <text class="verify-track-text">{{sliderHint}}</text>
+          <movable-view
+            class="verify-thumb-wrap"
+            direction="horizontal"
+            x="{{sliderThumbX}}"
+            animation="{{sliderAnimating}}"
+            damping="18"
+            friction="2"
+            bindtouchstart="onSliderDragStart"
+            bindchange="onSliderChange"
+            bindtouchend="onSliderTouchEnd"
+            bindtouchcancel="onSliderTouchCancel"
+          >
+            <view class="verify-thumb {{sliderVerified ? 'verified' : ''}}">
+              <image class="verify-thumb-icon" src="{{sliderVerified ? '/static/heroicons/24/outline/check-ffffff.svg' : '/static/heroicons/24/outline/chevron-double-right-ffffff.svg'}}" mode="aspectFit"></image>
+            </view>
+          </movable-view>
+        </movable-area>
+        <view class="verify-meta">
+          <text>企业账号安全校验</text>
+          <text>仅本次登录有效</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Service Terms Modal -->
+  <view class="terms-modal {{showTermsModal ? 'show' : ''}}" catchtouchmove="preventTouchMove">
+    <view class="modal-mask" bindtap="handleTermsDecline"></view>
+    <view class="modal-content glass-card">
+      <view class="modal-header">
+        <text class="modal-title">服务条款</text>
+        <view class="close-btn" bindtap="handleTermsDecline">
+          <image class="close-icon" src="/static/heroicons/24/outline/x-mark-6b7280.svg" mode="aspectFit"></image>
+        </view>
+      </view>
+      <scroll-view class="modal-body" scroll-y="{{true}}" show-scrollbar="{{false}}">
+        <view class="terms-content">
+          <view class="terms-section">
+            <view class="terms-h1">欢迎使用云枢捷联OA</view>
+            <view class="terms-p">在您开始使用云枢捷联OA（以下简称“本产品”）之前，请务必仔细阅读并理解以下服务条款。您的登录、访问或使用行为将视为您已阅读并同意接受本协议的所有条款。</view>
+          </view>
+
+          <view class="terms-section">
+            <view class="terms-h2">1. 信息安全与保密义务（核心条款）</view>
+            <view class="terms-p red-text">本产品包含公司内部敏感业务数据、客户信息、技术文档及其他受保护的机密信息。作为使用者，您必须严格遵守以下保密规定：</view>
+            <view class="terms-li">• <text class="bold-text">禁止外泄：</text>严禁通过任何方式（包括但不限于截图、拍照、录屏、复制粘贴、第三方API抓取等）将本产品内的任何数据、图表、用户信息或业务逻辑分发、发布或泄露给任何第三方或用于非公司授权的用途。</view>
+            <view class="terms-li">• <text class="bold-text">账号安全：</text>您的账号仅限本人使用，禁止转借、租赁或与他人共享。因账号保管不善导致的泄密风险由您个人承担。</view>
+            <view class="terms-li">• <text class="bold-text">违规后果：</text>一旦发现任何违反保密义务的行为，示例企业 OA 运维团队将立即封禁您的账号，并保留追究法律责任（包括但不限于民事赔偿、解除劳动合同及刑事起诉）的权利。</view>
+          </view>
+
+          <view class="terms-section">
+            <view class="terms-h2">2. 开发者的承诺与权利</view>
+            <view class="terms-p">作为本产品的开发与维护方，我们深知信息安全的重要性：</view>
+            <view class="terms-li">• <text class="bold-text">隐私承诺：</text>开发者承诺将尽最大努力通过现有的技术手段和管理措施保护您的个人信息及业务数据安全。由于互联网环境的复杂性，开发者无法保证信息绝对安全，但郑重承诺除法律法规规定或配合公司审计需求外，<text class="bold-text">绝不</text>向任何第三方泄露、出售或非法提供任何用户信息及业务敏感信息。</view>
+            <view class="terms-li">• <text class="bold-text">管理权限：</text>为了保障系统的持续稳定运行、进行安全审计或根据业务迭代需要，作为统一开发维护方，我们拥有对系统内用户信息及业务数据进行统一管理、维护及必要调整的权利。</view>
+          </view>
+
+          <view class="terms-section">
+            <view class="terms-h2">3. 用户行为规范</view>
+            <view class="terms-p">您承诺在使用本产品时，将遵守国家法律法规及公司规章制度：</view>
+            <view class="terms-li">• 不得利用本产品从事任何违法活动；</view>
+            <view class="terms-li">• 不得干扰本产品的正常运行，包括但不限于恶意攻击服务器或破坏数据结构；</view>
+            <view class="terms-li">• 不得发布任何反动、色情、暴力或侮辱他人的言论。</view>
+          </view>
+
+          <view class="terms-section">
+            <view class="terms-h2">4. 免责声明</view>
+            <view class="terms-p">本产品尽力提供准确、稳定的服务，但不对因不可抗力、网络环境、系统维护等原因导致的数据丢失或服务中断承担责任。相关业务数据请以公司最终核定为准。</view>
+          </view>
+
+          <view class="terms-section">
+            <view class="terms-h2">5. 协议修改</view>
+            <view class="terms-p">我们有权根据业务发展需要修改本条款，并在产品内发布。若您继续使用，即视为同意修改后的条款。</view>
+          </view>
+
+          <view class="terms-footer">
+            <view class="terms-p">发布日期：2026年01月11日</view>
+            <view class="terms-p">生效日期：2026年01月11日</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-footer">
+        <view class="confirm-btn" bindtap="handleTermsAgree">
+          <text>我已阅读并知晓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

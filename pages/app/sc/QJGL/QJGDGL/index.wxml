@@ -1,0 +1,2 @@
+<import src="../index.wxml" />
+<include src="../index.wxml" />

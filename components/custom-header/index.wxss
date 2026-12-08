@@ -1,0 +1,116 @@
+.custom-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgba(249, 250, 251, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1rpx solid rgba(229, 231, 235, 0.5);
+  transition: all 0.3s;
+  width: 100%;
+}
+
+.global-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.global-watermark-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.global-watermark-item {
+  position: absolute;
+}
+
+.global-watermark-text {
+  width: 340rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-style: italic;
+  color: #0f172a; /* 使用实色，透明度完全由 JS 动态控制 */
+  white-space: nowrap;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+
+.header-side-left {
+  padding-left: 40rpx;
+}
+
+.header-side {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-width: 72rpx;
+}
+
+.header-side-right {
+  justify-content: flex-end;
+}
+
+.header-back-btn {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  color: #4b5563; /* var(--gray-600) fallback */
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.05);
+}
+
+.header-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.025em;
+}
+
+.header-title.is-left {
+  text-align: left;
+}
+
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 240rpx);
+  width: calc(100% - 240rpx);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.header-center--slot {
+  overflow: visible;
+}
+
+.header-avatar-box {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4rpx solid #fff;
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.05);
+  background-color: #e5e7eb; /* var(--gray-200) fallback */
+}
+
+.header-avatar {
+  width: 100%;
+  height: 100%;
+}

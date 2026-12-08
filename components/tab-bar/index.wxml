@@ -1,0 +1,18 @@
+<view class="tab-bar-shell">
+  <t-tab-bar value="{{ value }}" theme="label" split="{{ false }}" bind:change="handleChange" class="custom-tab-bar">
+    <t-tab-bar-item value="home" icon="{{ { name: '' } }}">
+      <image slot="icon" class="tabbar-icon-image" src="{{value === 'home' ? '/static/heroicons/24/outline/home-2563eb.svg' : '/static/heroicons/24/outline/home-000000-90.svg'}}" mode="aspectFit" />
+      首页
+    </t-tab-bar-item>
+    <t-tab-bar-item icon="{{ { name: 'app', size: '48rpx' } }}" value="app">应用</t-tab-bar-item>
+
+    <t-tab-bar-item value="workorder" class="workorder-tab-item" icon="{{ { name: '' } }}">
+      <image slot="icon" class="tabbar-icon-image" src="{{value === 'workorder' ? '/static/heroicons/24/outline/clipboard-document-check-2563eb.svg' : '/static/heroicons/24/outline/clipboard-document-check-000000-90.svg'}}" mode="aspectFit" />
+      工单
+    </t-tab-bar-item>
+    <t-tab-bar-item value="my" icon="{{ { name: '' } }}">
+      <image slot="icon" class="tabbar-icon-image" src="{{value === 'my' ? '/static/heroicons/24/outline/user-2563eb.svg' : '/static/heroicons/24/outline/user-000000-90.svg'}}" mode="aspectFit" />
+      我的
+    </t-tab-bar-item>
+  </t-tab-bar>
+</view>

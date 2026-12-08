@@ -1,0 +1,141 @@
+<view class="app-layout">
+  <custom-header title="应用市场" showBack="{{false}}" showAvatar="{{false}}" />
+
+  <view class="app-scroll-view">
+    <view class="page">
+      <view class="page-inner" bindtap="onFavoriteBlankTap">
+
+      <!-- Search Section -->
+      <view class="search-section">
+         <view class="search-box">
+             <t-icon name="search" size="36rpx" color="var(--muted)" />
+             <input 
+                 class="search-input" 
+                 placeholder="搜索应用..." 
+                 placeholder-class="search-placeholder" 
+                 bindinput="onSearchInput" 
+                 value="{{searchKeyword}}"
+             />
+             <t-icon wx:if="{{searchKeyword}}" name="close-circle-filled" size="36rpx" color="var(--muted)" bindtap="onClearSearch" />
+         </view>
+         <image src="/static/app/store2.svg" mode="aspectFit" class="store-icon"></image>
+      </view>
+
+      <image wx:if="{{appPosterUrl}}" class="app-poster" src="{{appPosterUrl}}" mode="aspectFit" />
+
+
+      <!-- App Lists -->
+      <view class="app-content">
+        <!-- Original Category List -->
+        <block wx:if="{{!isSearching}}">
+          <view class="category-panel" wx:if="{{categories.length > 0}}">
+            <view class="category-sidebar">
+              <view class="category-sidebar-indicator" style="transform: translateY({{(activeCategory + 1) * 100}}%);" aria-hidden="{{true}}"></view>
+              <view class="category-sidebar-item {{activeCategory === -1 ? 'category-sidebar-item--active' : ''}}" hover-class="category-sidebar-item--pressed" hover-start-time="0" hover-stay-time="70" bindtap="switchCategory" data-index="-1">
+                <text>常用</text>
+              </view>
+              <block wx:for="{{categories}}" wx:key="id" wx:for-item="category">
+                <view class="category-sidebar-item {{index === activeCategory ? 'category-sidebar-item--active' : ''}}" hover-class="category-sidebar-item--pressed" hover-start-time="0" hover-stay-time="70" bindtap="switchCategory" data-index="{{index}}">
+                  <text>{{category.name}}</text>
+                </view>
+              </block>
+            </view>
+            <view class="category-content">
+              <view class="category-section" wx:if="{{activeCategory === -1}}">
+                <view class="section-header category-section-header">
+                  <text class="section-title">常用应用</text>
+                  <view class="favorite-done-btn" wx:if="{{favoriteEditMode}}" hover-class="favorite-control--pressed" hover-start-time="0" hover-stay-time="90" bindtap="exitFavoriteEditMode">完成</view>
+                </view>
+                <view class="app-grid category-app-grid" wx:if="{{commonApps.length > 0}}">
+                  <block wx:for="{{commonApps}}" wx:key="commonId" wx:for-item="app" wx:for-index="appIndex">
+                    <view class="app-card {{favoriteEditMode ? 'app-card--favorite-mode' : ''}}" style="--category-entry-order: {{appIndex < 8 ? appIndex : 8}};" hover-class="app-card--pressed" hover-start-time="0" hover-stay-time="90" catchtap="onAppTap" bindtouchstart="onAppTouchStart" bindtouchend="onAppTouchEnd" bindtouchcancel="onAppTouchEnd" data-item="{{app}}">
+                      <view class="app-icon-box {{app.colorClass}}">
+                        <t-icon name="{{app.iconName}}" size="46rpx" color="var(--entry-ink)" aria-hidden="{{true}}" />
+                        <view class="app-badge app-badge-new" wx:if="{{app.isNewBadge}}">NEW</view>
+                        <view class="app-status" wx:if="{{!app.authorized}}">
+                          <t-icon name="lock-on" size="24rpx" color="var(--muted-2)" />
+                        </view>
+                        <view class="app-remove-action" wx:if="{{favoriteEditMode}}" hover-class="favorite-control--pressed" hover-stop-propagation="{{true}}" hover-start-time="0" hover-stay-time="90" catchtap="onRemoveCommonAppTap" data-item="{{app}}">
+                          <t-icon name="minus" size="24rpx" color="#ffffff" />
+                        </view>
+                      </view>
+                      <text class="app-name">{{app.name}}</text>
+                    </view>
+                  </block>
+                </view>
+                <view wx:else class="common-none category-common-none">
+                  <t-icon name="app" size="34rpx" color="#94a3b8" />
+                  <text>暂无应用，添加应用请常按应用。</text>
+                </view>
+              </view>
+              <block wx:for="{{categories}}" wx:key="id" wx:for-item="category">
+                <view class="category-section" wx:if="{{index === activeCategory}}">
+                  <view class="section-header category-section-header">
+                    <text class="section-title">{{category.name}}</text>
+                  </view>
+                  <view class="app-grid category-app-grid" wx:if="{{appsByCategory[category.id] && appsByCategory[category.id].length > 0}}">
+                    <block wx:for="{{appsByCategory[category.id]}}" wx:key="id" wx:for-item="app" wx:for-index="appIndex">
+                      <view class="app-card {{favoriteEditMode ? 'app-card--favorite-mode' : ''}}" style="--category-entry-order: {{appIndex < 8 ? appIndex : 8}};" hover-class="app-card--pressed" hover-start-time="0" hover-stay-time="90" catchtap="onAppTap" bindtouchstart="onAppTouchStart" bindtouchend="onAppTouchEnd" bindtouchcancel="onAppTouchEnd" data-item="{{app}}">
+                        <view class="app-icon-box {{app.colorClass}}">
+                          <t-icon name="{{app.iconName}}" size="46rpx" color="var(--entry-ink)" aria-hidden="{{true}}" />
+                          <view class="app-badge app-badge-new" wx:if="{{app.isNewBadge}}">NEW</view>
+                          <view class="app-status" wx:if="{{!app.authorized}}">
+                            <t-icon name="lock-on" size="24rpx" color="var(--muted-2)" />
+                          </view>
+                          <view class="app-favorite-action" wx:if="{{favoriteEditMode}}" hover-class="favorite-control--pressed" hover-stop-propagation="{{true}}" hover-start-time="0" hover-stay-time="90" catchtap="onFavoriteAppTap" data-item="{{app}}">
+                            <t-icon name="star-filled" size="24rpx" color="#ffffff" />
+                          </view>
+                        </view>
+                        <text class="app-name">{{app.name}}</text>
+                      </view>
+                    </block>
+                  </view>
+                  <view wx:else class="no-apps category-no-apps">
+                    <t-icon name="info-circle" size="48rpx" color="var(--muted-2)" />
+                    <text class="no-apps-text">暂无应用</text>
+                  </view>
+                </view>
+              </block>
+            </view>
+          </view>
+        </block>
+
+        <!-- Search Results -->
+        <block wx:else>
+          <view class="section">
+            <view class="section-header">
+              <text class="section-title">搜索结果</text>
+            </view>
+            <view class="app-grid" wx:if="{{filteredApps.length > 0}}">
+              <block wx:for="{{filteredApps}}" wx:key="id" wx:for-item="app">
+                <view class="app-card {{favoriteEditMode ? 'app-card--favorite-mode' : ''}}" hover-class="app-card--pressed" hover-start-time="0" hover-stay-time="90" catchtap="onAppTap" bindtouchstart="onAppTouchStart" bindtouchend="onAppTouchEnd" bindtouchcancel="onAppTouchEnd" data-item="{{app}}">
+                  <view class="app-icon-box {{app.colorClass}}">
+                    <t-icon name="{{app.iconName}}" size="46rpx" color="var(--entry-ink)" aria-hidden="{{true}}" />
+                    <view class="app-badge app-badge-new" wx:if="{{app.isNewBadge}}">NEW</view>
+                    <view class="app-status" wx:if="{{!app.authorized}}">
+                      <t-icon name="lock-on" size="24rpx" color="var(--muted-2)" />
+                    </view>
+                    <view class="app-favorite-action" wx:if="{{favoriteEditMode}}" hover-class="favorite-control--pressed" hover-stop-propagation="{{true}}" hover-start-time="0" hover-stay-time="90" catchtap="onFavoriteAppTap" data-item="{{app}}">
+                      <t-icon name="star-filled" size="24rpx" color="#ffffff" />
+                    </view>
+                  </view>
+                  <text class="app-name">{{app.name}}</text>
+                </view>
+              </block>
+            </view>
+            <view wx:else class="no-results">
+              <t-icon name="info-circle" size="96rpx" color="var(--muted-2)" />
+              <text class="no-results-text">暂无相关应用</text>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <view class="bottom-spacer"></view>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<tab-bar id="tab-bar" value="app"></tab-bar>

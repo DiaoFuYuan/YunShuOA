@@ -1,0 +1,473 @@
+<view class="workorder-page theme-{{theme}}">
+  <custom-header title="商机池" showBack="{{true}}" showAvatar="{{false}}" bind:back="handleBack" />
+
+  <view class="workorder-main">
+    <view class="workorder-segment">
+      <view
+        wx:for="{{workorderTabs}}"
+        wx:key="key"
+        class="workorder-segment__item {{activeWorkorderTab === item.key ? 'workorder-segment__item--active' : ''}}"
+        bindtap="onWorkorderTabTap"
+        data-key="{{item.key}}"
+        hover-class="workorder-segment__item--hover"
+        hover-stay-time="100"
+      >
+        <text class="workorder-segment__label">{{item.title}}</text>
+        <text class="workorder-segment__count">{{item.count}}</text>
+      </view>
+    </view>
+
+    <view class="workorder-list-heading">
+      <image class="workorder-list-heading__icon" src="/static/home/sjgl.svg" mode="aspectFit" />
+      <text class="workorder-list-heading__title">{{activeWorkorderTitle}}列表</text>
+    </view>
+
+    <view class="workorder-list-container">
+      <scroll-view scroll-y class="workorder-scroll" enable-back-to-top>
+        <view class="workorder-loading" wx:if="{{loading}}">
+          <text>正在加载工单...</text>
+        </view>
+
+        <view class="workorder-error" wx:elif="{{errorMessage}}">
+          <text>{{errorMessage}}</text>
+          <view class="workorder-retry" bindtap="retryLoad">重新加载</view>
+        </view>
+
+        <view class="workorder-list" wx:elif="{{visibleItems.length > 0}}">
+          <view
+            wx:for="{{visibleItems}}"
+            wx:key="id"
+            wx:for-item="point"
+            class="workorder-card"
+            hover-class="workorder-card--hover"
+            hover-stay-time="120"
+          >
+            <view class="workorder-card__top">
+              <view class="workorder-card__title-wrap">
+                <view class="workorder-card__title-line">
+                  <text class="workorder-card__title">
+                    <text wx:if="{{point.pointId}}" class="workorder-card__point-id">(#{{point.pointId}})</text><text>{{point.title}}</text>
+                  </text>
+                  <view class="workorder-card__status workorder-card__status--{{point.workOrderStatusClass}}">{{point.workOrderStatus}}</view>
+                </view>
+                <text class="workorder-card__type">{{point.district || '-'}} · {{point.serviceCenter || '-'}}</text>
+              </view>
+              <view class="workorder-card__top-actions">
+                <view
+                  class="workorder-card__distance"
+                  wx:if="{{point.distanceLabel}}"
+                  catchtap="navigateToWorkorderPoint"
+                  data-item="{{point}}"
+                >
+                  <hero-icon name="location" size="22rpx" color="#64748b" />
+                  <text>距离我 {{point.distanceLabel}}</text>
+                </view>
+              </view>
+            </view>
+
+            <view class="workorder-card__fields">
+              <view class="workorder-coordinate">
+                <text class="workorder-coordinate__label">经度</text>
+                <text class="workorder-coordinate__value">{{point.longitude}}</text>
+              </view>
+              <view
+                class="workorder-coordinate"
+              >
+                <text class="workorder-coordinate__label">纬度</text>
+                <text class="workorder-coordinate__value">{{point.latitude}}</text>
+              </view>
+            </view>
+
+            <view class="workorder-card__tags">
+              <text class="workorder-tag workorder-tag--operator">{{point.wifiOperator || '-'}}</text>
+              <text class="workorder-tag workorder-tag--signal">{{point.gridId || '-'}}</text>
+              <text class="workorder-tag workorder-tag--samples">{{point.microGridId || '-'}}</text>
+              <text class="workorder-tag workorder-tag--period" wx:if="{{point.concentrationPeriod}}">{{point.concentrationPeriod}}</text>
+            </view>
+
+            <view class="workorder-card__footer">
+              <view class="workorder-card__time">
+                <hero-icon name="time" size="26rpx" color="#94a3b8" />
+                <text class="workorder-card__meta">任务创建 {{point.taskCreatedAt || '-'}}</text>
+              </view>
+              <view
+                class="workorder-card__action {{detailLoading ? 'workorder-card__action--disabled' : ''}}"
+                catchtap="openWorkorderDetail"
+                data-item="{{point}}"
+              >
+                <text>查看详情</text>
+                <hero-icon name="chevron-right" size="28rpx" color="#2563eb" />
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="workorder-empty" wx:else>
+          <hero-icon name="document" size="64rpx" color="#94a3b8" />
+          <text>暂无{{activeWorkorderTitle}}</text>
+        </view>
+        <view class="workorder-bottom-spacer"></view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{detailVisible && detailMode === 'ckxs'}}" class="detail-overlay" bindtap="closeWorkorderDetail">
+    <view class="detail-panel" catchtap="noop">
+      <view class="detail-header">
+        <text class="detail-header__title">记录详情</text>
+        <view class="detail-header__close" bindtap="closeWorkorderDetail">
+          <hero-icon name="close" size="36rpx" color="#64748b" />
+        </view>
+      </view>
+
+      <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll">
+        <view class="detail-scroll-inner" wx:if="{{ckxsDetailRecord}}">
+          <view class="detail-section">
+            <view class="detail-status-row">
+              <view class="detail-status-badge detail-status-badge--{{ckxsDetailRecord._statusClass}}">
+                {{ckxsDetailRecord.work_order_status || '已蓄水'}}
+              </view>
+              <text class="detail-order-no">{{ckxsDetailRecord.work_order_no || '无工单号'}}</text>
+            </view>
+
+            <view wx:if="{{ckxsDetailRecord._showReturnReason}}" class="detail-return-reason">
+              <view class="detail-return-reason__header">
+                <hero-icon name="error-circle" size="28rpx" color="#e34d59" />
+                <text class="detail-return-reason__label">被拒绝原因</text>
+              </view>
+              <text class="detail-return-reason__content">{{ckxsDetailRecord._returnReasonDisplay}}</text>
+            </view>
+
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">关键人姓名</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.contact_name || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">关键人手机号</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.contact_phone || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">关键人住址</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.contact_address || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">单元门牌号</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.unit_door_number || '-'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">关联WiFi信息</view>
+            <view class="detail-info-group" wx:if="{{ckxsDetailWifiInfo}}">
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WIFI运营商</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.wifiOperator}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WiFi设备经度</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.longitude}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WiFi设备纬度</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.latitude}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">所属自然村CH端质差分析</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.gridId}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WIFI设备覆盖分析</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.microGridId}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">连接手机数</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.connectedDevices}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">用户集中时段</text>
+                <text class="detail-info-value">{{ckxsDetailWifiInfo.concentrationPeriod}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">蓄水信息</view>
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">号码归属</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.number_attribution || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">套餐档次</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.package_tier || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">实际消费</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.actual_consumption != null ? '¥' + ckxsDetailRecord.actual_consumption : '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">宽带成员数</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.broadband_member_count != null ? ckxsDetailRecord.broadband_member_count : '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">预约下次办理</text>
+                <text class="detail-info-value">{{ckxsDetailRecord._nextAppointmentDisplay || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">备注预约套餐</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.appointment_package_remark || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">客户意向</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.new_customer_intent || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">补充信息</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.supplementary_info || '-'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">提交信息</view>
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">提交人</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.submitter_name || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">提交人手机号</text>
+                <text class="detail-info-value">{{ckxsDetailRecord.submitter_phone || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">创建时间</text>
+                <text class="detail-info-value">{{ckxsDetailRecord._createTimeDisplay || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">更新时间</text>
+                <text class="detail-info-value">{{ckxsDetailRecord._updateTimeDisplay || '-'}}</text>
+              </view>
+            </view>
+
+            <block wx:if="{{ckxsDetailRecord.app_imgs_path || ckxsDetailRecord.inquiry_comparison_path}}">
+              <view class="detail-subtitle">附件</view>
+              <view class="detail-files">
+                <view class="detail-file-item" wx:if="{{ckxsDetailRecord.app_imgs_path}}">
+                  <text class="detail-file-label">APP图片</text>
+                  <view class="detail-file-preview" bindtap="previewCkxsAppImage">
+                    <image wx:if="{{ckxsDetailRecord._appImgLocalPath}}" class="detail-file-image" src="{{ckxsDetailRecord._appImgLocalPath}}" mode="aspectFit" />
+                    <view wx:else class="detail-file-loading"><text>加载中...</text></view>
+                  </view>
+                </view>
+                <view class="detail-file-item" wx:if="{{ckxsDetailRecord.inquiry_comparison_path}}">
+                  <text class="detail-file-label">问查算比单</text>
+                  <view class="detail-file-doc" bindtap="openCkxsInquiryFile">
+                    <hero-icon name="document" size="48rpx" color="#198aff" />
+                    <text class="detail-file-doc__name">{{ckxsDetailRecord._inquiryFileName}}</text>
+                    <text class="detail-file-doc__action">点击查看</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+
+            <visit-history
+              variant="panel"
+              task-id="{{detailRecord.taskId || detailRecord.task_id}}"
+              point-id="{{detailRecord.pointId || detailRecord.wifiDataId}}"
+            />
+
+            <view
+              class="detail-convert-action {{convertingRecordId ? 'detail-convert-action--disabled' : ''}}"
+              catchtap="confirmConvertOpportunity"
+            >
+              <text>商机转化</text>
+              <hero-icon name="check-circle" size="30rpx" color="#ffffff" />
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{detailVisible && detailMode === 'qjgl'}}" class="detail-overlay" bindtap="closeWorkorderDetail">
+    <view class="detail-panel" catchtap="noop">
+      <view class="detail-header">
+        <text class="detail-header__title">记录详情</text>
+        <view class="detail-header__close" bindtap="closeWorkorderDetail">
+          <hero-icon name="close" size="36rpx" color="#64748b" />
+        </view>
+      </view>
+
+      <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll">
+        <view class="detail-scroll-inner" wx:if="{{qjglDetailRecord}}">
+          <view class="detail-section">
+            <view class="detail-status-row">
+              <view class="detail-status-badge detail-status-badge--{{qjglDetailRecord.statusClass}}">
+                {{qjglDetailRecord.work_order_status || '已弃降'}}
+              </view>
+              <text class="detail-order-no">{{qjglDetailRecord.work_order_no || '无工单号'}}</text>
+            </view>
+
+            <view wx:if="{{qjglDetailRecord._showReturnReason}}" class="detail-return-reason">
+              <view class="detail-return-reason__header">
+                <hero-icon name="error-circle" size="28rpx" color="#e34d59" />
+                <text class="detail-return-reason__label">被拒绝原因</text>
+              </view>
+              <text class="detail-return-reason__content">{{qjglDetailRecord._returnReasonDisplay}}</text>
+            </view>
+
+            <view class="detail-subtitle">号码信息</view>
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">本网号码</text>
+                <text class="detail-info-value">{{qjglDetailRecord.local_number || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">异网号码</text>
+                <text class="detail-info-value">{{qjglDetailRecord.remote_number || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">异网归属</text>
+                <text class="detail-info-value">{{qjglDetailRecord.remote_attribution || '-'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">客户信息</view>
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">办理主体</text>
+                <text class="detail-info-value">{{qjglDetailRecord.handling_entity || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">客户姓名</text>
+                <text class="detail-info-value">{{qjglDetailRecord.customer_name || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">身份证号</text>
+                <text class="detail-info-value">{{qjglDetailRecord.id_number || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">住址</text>
+                <text class="detail-info-value">{{qjglDetailRecord.address || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">性别</text>
+                <text class="detail-info-value">{{qjglDetailRecord.gender || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">民族</text>
+                <text class="detail-info-value">{{qjglDetailRecord.ethnicity || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">客户意向</text>
+                <text class="detail-info-value">{{qjglDetailRecord.customer_intention || '-'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">关联点位信息</view>
+            <view class="detail-info-group" wx:if="{{qjglDetailPointInfo}}">
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WIFI运营商</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.wifiOperator}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WiFi设备经度</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.longitude}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WiFi设备纬度</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.latitude}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">所属自然村CH端质差分析</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.gridId}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">WIFI设备覆盖分析</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.microGridId}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">连接手机数</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.connectedDevices}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label detail-info-label--wifi">用户集中时段</text>
+                <text class="detail-info-value">{{qjglDetailPointInfo.concentrationPeriod}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">补充信息</view>
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">补充信息</text>
+                <text class="detail-info-value">{{qjglDetailRecord.supplementary_info || '-'}}</text>
+              </view>
+            </view>
+
+            <view class="detail-subtitle">提交信息</view>
+            <view class="detail-info-group">
+              <view class="detail-info-item">
+                <text class="detail-info-label">提交人</text>
+                <text class="detail-info-value">{{qjglDetailRecord.submitter_name || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">提交人手机号</text>
+                <text class="detail-info-value">{{qjglDetailRecord.submitter_phone || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">创建时间</text>
+                <text class="detail-info-value">{{qjglDetailRecord.createTimeDisplay || '-'}}</text>
+              </view>
+              <view class="detail-info-item">
+                <text class="detail-info-label">更新时间</text>
+                <text class="detail-info-value">{{qjglDetailRecord.updateTimeDisplay || '-'}}</text>
+              </view>
+            </view>
+
+            <block wx:if="{{qjglDetailRecord.videoPath || qjglDetailRecord.imagePaths.length > 0}}">
+              <view class="detail-subtitle">附件</view>
+              <view class="detail-files">
+                <view class="detail-file-item" wx:if="{{qjglDetailRecord.videoPath}}">
+                  <text class="detail-file-label">现场视频</text>
+                  <view class="detail-file-preview">
+                    <video wx:if="{{qjglDetailRecord.videoLocalPath}}" class="detail-file-video" src="{{qjglDetailRecord.videoLocalPath}}" controls object-fit="contain" />
+                    <view wx:else class="detail-file-loading">
+                      <text>{{qjglMediaLoading ? '加载中...' : '视频加载失败'}}</text>
+                    </view>
+                  </view>
+                </view>
+                <view class="detail-file-item" wx:if="{{qjglDetailRecord.imagePaths.length > 0}}">
+                  <text class="detail-file-label">现场照片({{qjglDetailRecord.imagePaths.length}}张)</text>
+                  <view class="detail-photo-grid" wx:if="{{qjglDetailRecord.imageItems.length > 0}}">
+                    <image
+                      wx:for="{{qjglDetailRecord.imageItems}}"
+                      wx:key="source"
+                      class="detail-photo-grid__image"
+                      src="{{item.localPath}}"
+                      mode="aspectFill"
+                      bindtap="previewQjglDetailImage"
+                      data-index="{{index}}"
+                    />
+                  </view>
+                  <view wx:else class="detail-file-loading">
+                    <text>{{qjglMediaLoading ? '加载中...' : '照片加载失败'}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+
+            <visit-history
+              variant="panel"
+              task-id="{{detailRecord.taskId || detailRecord.task_id}}"
+              point-id="{{detailRecord.pointId || detailRecord.wifiDataId}}"
+            />
+
+            <view
+              class="detail-convert-action {{convertingRecordId ? 'detail-convert-action--disabled' : ''}}"
+              catchtap="confirmConvertOpportunity"
+            >
+              <text>商机转化</text>
+              <hero-icon name="check-circle" size="30rpx" color="#ffffff" />
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

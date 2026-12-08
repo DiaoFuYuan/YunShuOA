@@ -1,0 +1,1 @@
+<common-tab-bar wx:if="{{!hidden}}" id="common-tab-bar" value="{{value}}" />

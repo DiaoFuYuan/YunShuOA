@@ -1,0 +1,5 @@
+page { background: #f5f5f7; }
+.navigation-loading { display: flex; padding-top: 42vh; flex-direction: column; align-items: center; gap: 28rpx; text-align: center; color: #8e8e93; font-size: 28rpx; }
+.navigation-loading__error { max-width: 620rpx; padding: 0 32rpx; color: #c9342f; font-size: 24rpx; line-height: 1.5; white-space: pre-wrap; }
+.navigation-loading button { min-width: 280rpx; min-height: 76rpx; margin: 0; padding: 0 32rpx; border: 0; border-radius: 18rpx; background: #1677ff; color: #fff; font-size: 28rpx; line-height: 76rpx; }
+.navigation-loading button::after { border: 0; }

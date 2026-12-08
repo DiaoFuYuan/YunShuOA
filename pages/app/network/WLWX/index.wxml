@@ -1,0 +1,125 @@
+<view class="wl-page theme-{{theme}}">
+  <custom-header
+    title="接单广场"
+    showAvatar="{{false}}"
+    titleColor="#0052d9"
+    iconColor="#111827"
+    backgroundColor="#ffffff"
+    bind:back="handleBack"
+  />
+
+  <view class="wl-root">
+    <view class="wl-toolbar">
+      <view class="wl-search">
+        <t-icon name="search" size="36rpx" color="#434654" />
+        <input
+          class="wl-search-input"
+          placeholder="搜索工单号、客户、地址"
+          placeholder-class="wl-placeholder"
+          value="{{keyword}}"
+          bindinput="onKeywordInput"
+          confirm-type="search"
+        />
+        <view class="wl-clear" wx:if="{{keyword}}" bindtap="clearKeyword">
+          <t-icon name="close-circle-filled" size="32rpx" color="#94a3b8" />
+        </view>
+      </view>
+    </view>
+
+    <scroll-view class="wl-filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="wl-filter-row">
+        <block wx:for="{{filters}}" wx:key="key">
+          <view
+            class="wl-filter {{activeFilter === item.key ? 'wl-filter-active' : ''}}"
+            bindtap="onFilterTap"
+            data-key="{{item.key}}"
+          >
+            <text>{{item.label}} ({{item.count}})</text>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+
+    <scroll-view class="wl-list" scroll-y enhanced show-scrollbar="{{false}}">
+      <block wx:for="{{visibleOrders}}" wx:key="id" wx:for-item="item">
+        <view class="wl-order-card {{item.status === 'finished' ? 'wl-order-card-finished' : ''}}">
+          <view class="wl-order-head">
+            <view class="wl-order-title-wrap">
+              <view class="wl-title-row">
+                <view class="wl-order-title">{{item.title}}</view>
+                <view class="wl-priority wl-priority-{{item.priority}}">{{item.priorityLabel}}</view>
+              </view>
+              <view class="wl-order-id">{{item.id}}</view>
+            </view>
+            <view class="wl-badge-wrap">
+              <view class="wl-status wl-status-{{item.statusClass}}">{{item.statusLabel}}</view>
+            </view>
+          </view>
+
+          <view class="wl-detail-list">
+            <view class="wl-detail-row">
+              <t-icon name="user" size="30rpx" color="#434654" />
+              <text>{{item.customer}}</text>
+              <text class="wl-phone">{{item.phone}}</text>
+            </view>
+            <view class="wl-detail-row">
+              <t-icon name="location" size="30rpx" color="#434654" />
+              <text class="wl-address">{{item.address}}</text>
+            </view>
+            <view class="wl-detail-row">
+              <t-icon name="time" size="30rpx" color="#434654" />
+              <text class="{{item.status === 'pending' ? 'wl-time-urgent' : 'wl-time'}}">{{item.appointmentTime}} 预约</text>
+            </view>
+          </view>
+
+          <view class="wl-tags">
+            <view class="wl-tag wl-tag-type">{{item.type}}</view>
+            <view
+              class="wl-tag wl-tag-extra wl-tag-extra-{{index % 4}}"
+              wx:for="{{item.tags}}"
+              wx:key="*this"
+              wx:for-index="index"
+            >
+              {{item}}
+            </view>
+          </view>
+
+          <view class="wl-actions">
+            <view class="wl-icon-btn" bindtap="onCallTap" data-customer="{{item.customer}}">
+              <t-icon name="call" size="36rpx" color="#434654" />
+            </view>
+            <view class="wl-icon-btn" bindtap="onNavigateTap">
+              <t-icon name="map-navigation" size="36rpx" color="#434654" />
+            </view>
+            <view
+              wx:if="{{item.status === 'pending'}}"
+              class="wl-primary-btn"
+              bindtap="onPrimaryAction"
+              data-id="{{item.id}}"
+              data-action="accept"
+            >
+              接单
+            </view>
+            <view
+              wx:elif="{{item.status === 'accepted'}}"
+              class="wl-primary-btn wl-finish-btn"
+              bindtap="onPrimaryAction"
+              data-id="{{item.id}}"
+              data-action="finish"
+            >
+              回单
+            </view>
+            <view wx:else class="wl-done-btn">已完结</view>
+          </view>
+        </view>
+      </block>
+
+      <view class="wl-empty" wx:if="{{!visibleOrders.length}}">
+        <t-icon name="inbox" size="88rpx" color="#cbd5e1" />
+        <text class="wl-empty-title">暂无匹配工单</text>
+        <text class="wl-empty-sub">请切换状态或调整搜索关键词</text>
+      </view>
+      <view class="wl-list-space"></view>
+    </scroll-view>
+  </view>
+</view>

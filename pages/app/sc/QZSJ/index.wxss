@@ -1,0 +1,201 @@
+@import "../../../../components/collection/styles/form.wxss";
+/* 取证页专有样式，共用表单样式见 collection/styles/form.wxss。 */
+
+.video-add-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+.field-inline {
+  margin-top: 12rpx;
+}
+.field-inline .link {
+  font-size: 24rpx;
+  color: var(--brand);
+}
+
+/* 自定义输入框内联（紧跟下拉 select 下方） */
+.input--inline {
+  margin-top: 16rpx;
+  font-size: 27rpx;
+  height: 72rpx;
+  border: 1rpx dashed #C2CEDC;
+  background: #FAFBFC;
+}
+
+/* 取证点/其他字段下方的示例提示 */
+.hint {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #64748b;
+  line-height: 1.55;
+  background: #f9f9f9;
+  border-radius: 10rpx;
+  padding: 14rpx 18rpx;
+}
+
+/* 相关条例已选摘要 */
+.related-summary {
+  background: var(--brand-light);
+  border: 1rpx solid var(--border);
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+.related-text {
+  flex: 1;
+  font-size: 27rpx;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.related-edit {
+  flex: none;
+  font-size: 24rpx;
+  color: var(--brand);
+  padding: 4rpx 14rpx;
+  background: #fff;
+  border: 1rpx solid var(--brand);
+  border-radius: 999rpx;
+}
+
+/* 自定义多选弹层 */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 35, 41, 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 999;
+}
+.sheet {
+  width: 100%;
+  max-height: 80vh;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  /* 为弹层操作按钮保留底部安全区。 */
+  padding: 32rpx 32rpx calc(env(safe-area-inset-bottom) + 24rpx);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.sheet-title {
+  font-size: 31rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+.sheet-body {
+  flex: 1;
+  min-height: 200rpx;
+  max-height: 48vh;
+}
+.clause-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 24rpx 12rpx;
+  border-bottom: 1rpx solid var(--border-light);
+  border-radius: 12rpx;
+}
+.clause-item.active {
+  background: #F0F6FF;
+}
+.clause-item:last-child { border-bottom: none; }
+.clause-check {
+  flex: none;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 10rpx;
+  border: 2rpx solid #B7C2D0;
+  margin-right: 20rpx;
+  margin-top: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  background: #fff;
+  box-sizing: border-box;
+}
+.clause-check.checked {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.clause-check__inner {
+  width: 18rpx;
+  height: 10rpx;
+  border-left: 4rpx solid #fff;
+  border-bottom: 4rpx solid #fff;
+  transform: rotate(-45deg);
+  margin-top: -4rpx;
+}
+.clause-text {
+  flex: 1;
+  font-size: 27rpx;
+  color: var(--text);
+  line-height: 1.6;
+}
+.sheet-tip {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: var(--text-2, #5C6675);
+  text-align: right;
+}
+.sheet-actions {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 16rpx;
+}
+.sheet-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 12rpx;
+  background: var(--brand);
+  color: #fff;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+.sheet-btn--ghost {
+  background: #F2F4F7;
+  color: var(--text-2);
+}
+
+/* 已选相关条例回显列表 */
+.clause-result {
+  margin-top: 16rpx;
+  background: #F6F9FE;
+  border: 1rpx solid #DCE6F2;
+  border-radius: 12rpx;
+  padding: 8rpx 20rpx;
+}
+.clause-result__item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 0;
+}
+.clause-result__item + .clause-result__item {
+  border-top: 1rpx dashed #DCE6F2;
+}
+.clause-result__badge {
+  flex: none;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  margin-top: 4rpx;
+}
+.clause-result__text {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text);
+  line-height: 1.6;
+}

@@ -1,0 +1,580 @@
+<template name="recordStatus">
+  <!-- Status -->
+  <view class="detail-status-row">
+    <view class="detail-status-badge detail-status-badge--{{detailRecord._statusClass}}">
+      {{detailRecord.work_order_status || '待处理'}}
+    </view>
+    <text class="detail-order-no">{{detailRecord.work_order_no || '无工单号'}}</text>
+  </view>
+
+  <view wx:if="{{detailRecord._returned || detailRecord.previousReturnReason}}" class="detail-return-reason">
+    <view class="detail-return-reason__header">
+      <hero-icon name="error-circle" size="28rpx" color="#e34d59" />
+      <text class="detail-return-reason__label">{{detailRecord.previousReturnReason ? '上次被拒绝原因' : '被拒绝原因'}}</text>
+    </view>
+    <text class="detail-return-reason__content">{{detailRecord.previousReturnReason || detailRecord._returnReasonDisplay}}</text>
+  </view>
+</template>
+
+<custom-header
+  title="{{listOnly ? '弃降工单管理' : '弃降管理'}}"
+  showAvatar="{{false}}"
+  bind:back="handleBack"
+/>
+
+<view class="qjgl-page theme-{{theme}}">
+  <scroll-view scroll-y class="qjgl-scroll">
+    <!-- ═══════ 切换胶囊 ═══════ -->
+    <view wx:if="{{!listOnly}}" class="tab-capsule">
+      <view
+        class="tab-capsule__item {{currentTab === 'qjbbgl' ? 'tab-capsule__item--active' : ''}}"
+        data-tab="qjbbgl"
+        bindtap="onTabChange"
+      >
+        <t-icon name="edit-1" size="36rpx" color="{{currentTab === 'qjbbgl' ? '#ffffff' : '#64748b'}}" />
+        <text>弃降报备管理</text>
+      </view>
+      <view
+        class="tab-capsule__item {{currentTab === 'qjgdgl' ? 'tab-capsule__item--active' : ''}}"
+        data-tab="qjgdgl"
+        bindtap="onTabChange"
+      >
+        <t-icon name="task" size="36rpx" color="{{currentTab === 'qjgdgl' ? '#ffffff' : '#64748b'}}" />
+        <text>弃降工单管理</text>
+      </view>
+    </view>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!--  TAB: 弃降报备管理 (QJBBGL)                           -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <view wx:if="{{currentTab === 'qjbbgl'}}">
+      <view wx:if="{{boundWorkorderTask}}" class="bound-workorder-card">
+        <view class="bound-workorder-card__header">
+          <text>绑定工单任务</text>
+        </view>
+        <view class="bound-workorder-card__grid">
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">工单小区ID</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.villageId}}</text>
+          </view>
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">经度</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.longitude}}</text>
+          </view>
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">纬度</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.latitude}}</text>
+          </view>
+          <view class="bound-workorder-card__item">
+            <text class="bound-workorder-card__label">运营商类别</text>
+            <text class="bound-workorder-card__value">{{boundWorkorderTask.wifiOperator}}</text>
+          </view>
+        </view>
+      </view>
+
+      <include src="./reportForm.wxml" />
+    </view>
+
+    <!-- ════════════════════════════════════════════════════ -->
+    <!--  TAB: 弃降工单管理 (QJGDGL)                           -->
+    <!-- ════════════════════════════════════════════════════ -->
+    <view wx:elif="{{currentTab === 'qjgdgl'}}" class="qjgd-container">
+      <!-- Search Bar -->
+      <view class="qjgd-search-bar">
+        <view class="qjgd-search-input-wrap">
+          <t-icon name="search" size="32rpx" color="#94a3b8" />
+          <input
+            class="qjgd-search-input"
+            placeholder="搜索工单号/姓名/手机号"
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+            bindconfirm="onSearchConfirm"
+            confirm-type="search"
+          />
+          <view wx:if="{{searchKeyword}}" class="qjgd-search-clear" bindtap="onSearchClear">
+            <t-icon name="close-circle-filled" size="30rpx" color="#94a3b8" />
+          </view>
+        </view>
+        <view class="qjgd-filter-btn {{statusFilter ? 'qjgd-filter-btn--active' : ''}}" bindtap="onFilterPickerTap">
+          <t-icon name="filter" size="32rpx" color="{{statusFilter ? '#198aff' : '#64748b'}}" />
+          <text>{{statusFilter || '状态'}}</text>
+        </view>
+      </view>
+
+      <!-- Loading -->
+      <view wx:if="{{loading}}" class="qjgd-loading">
+        <text>正在加载...</text>
+      </view>
+
+      <!-- Empty -->
+      <view wx:elif="{{!loading && records.length === 0}}" class="qjgd-empty">
+        <t-icon name="inbox" size="80rpx" color="#94a3b8" />
+        <text class="qjgd-empty__text">暂无登记记录</text>
+        <text class="qjgd-empty__desc">切换到「弃降报备管理」新建记录</text>
+      </view>
+
+      <!-- Record List -->
+      <view wx:else class="qjgd-list">
+        <view
+          wx:for="{{records}}" wx:key="id"
+          class="qjgd-card"
+          bindtap="onRecordTap"
+          data-id="{{item.id}}"
+        >
+          <view class="qjgd-card__header">
+            <text class="qjgd-card__order-no">{{item.work_order_no || '无工单号'}}</text>
+            <view class="qjgd-card__status qjgd-card__status--{{item._statusClass}}">
+              {{item.work_order_status || '待处理'}}
+            </view>
+          </view>
+          <view class="qjgd-card__body">
+            <view class="qjgd-card__row">
+              <text class="qjgd-card__label">客户姓名</text>
+              <text class="qjgd-card__value">{{item.customer_name || '-'}}</text>
+            </view>
+            <view class="qjgd-card__row">
+              <text class="qjgd-card__label">本网号码</text>
+              <text class="qjgd-card__value">{{item.local_number || '-'}}</text>
+            </view>
+            <view class="qjgd-card__row">
+              <text class="qjgd-card__label">异网号码</text>
+              <text class="qjgd-card__value">{{item.remote_number || '-'}}</text>
+            </view>
+            <view class="qjgd-card__row">
+              <text class="qjgd-card__label">异网归属</text>
+              <text class="qjgd-card__value">{{item.remote_attribution || '-'}}</text>
+            </view>
+            <view class="qjgd-card__row">
+              <text class="qjgd-card__label">身份证号</text>
+              <text class="qjgd-card__value">{{item.id_number || '-'}}</text>
+            </view>
+          </view>
+          <view class="qjgd-card__footer">
+            <text class="qjgd-card__time">{{item._createTimeDisplay || item._updateTimeDisplay || '-'}}</text>
+            <button wx:if="{{item._returned}}" size="mini" class="qjgd-card__resubmit" data-id="{{item.id}}" catchtap="onReturnedRecordTap">编辑并重新提交</button>
+            <t-icon wx:else name="chevron-right" size="28rpx" color="#94a3b8" />
+          </view>
+        </view>
+      </view>
+
+      <!-- Status Filter Picker -->
+      <view wx:if="{{filterPickerVisible}}" class="qjgd-picker-mask" bindtap="onFilterPickerCancel">
+        <view class="qjgd-picker-panel" catchtap="">
+          <view class="qjgd-picker-header">
+            <text class="qjgd-picker-cancel" bindtap="onFilterPickerCancel">取消</text>
+            <text class="qjgd-picker-title">选择状态</text>
+            <text class="qjgd-picker-confirm" bindtap="onFilterPickerConfirm">确定</text>
+          </view>
+          <picker-view
+            class="qjgd-picker-view"
+            value="{{[filterPickerIndex]}}"
+            bindchange="onFilterPickerChange"
+          >
+            <picker-view-column>
+              <view
+                wx:for="{{statusOptions}}" wx:key="value"
+                class="qjgd-picker-item"
+              >
+                <text>{{item.label}}</text>
+                <text wx:if="{{item.value === '' && total > 0}}" class="qjgd-picker-badge">{{total}}</text>
+                <text wx:elif="{{statusCounts[item.value] > 0}}" class="qjgd-picker-badge">{{statusCounts[item.value]}}</text>
+              </view>
+            </picker-view-column>
+          </picker-view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ═══ Fixed Pagination Bar ═══ -->
+  <view wx:if="{{currentTab === 'qjgdgl' && records.length > 0 && totalPages >= 1 && !loading}}" class="qjgd-pagination">
+    <view class="qjgd-page-btn {{pageNum <= 1 ? 'qjgd-page-btn--disabled' : ''}}" bindtap="goPrevPage">
+      <t-icon name="chevron-left" size="28rpx" color="{{pageNum <= 1 ? '#b0b7c3' : '#1f2937'}}" />
+    </view>
+    <text class="qjgd-page-total">{{pageNum}} / {{totalPages}}</text>
+    <view class="qjgd-page-btn {{pageNum >= totalPages ? 'qjgd-page-btn--disabled' : ''}}" bindtap="goNextPage">
+      <t-icon name="chevron-right" size="28rpx" color="{{pageNum >= totalPages ? '#b0b7c3' : '#1f2937'}}" />
+    </view>
+  </view>
+
+  <!-- ════════════════════════════════════════════════════ -->
+  <!--  DETAIL OVERLAY                                     -->
+  <!-- ════════════════════════════════════════════════════ -->
+  <view wx:if="{{detailVisible}}" class="detail-overlay" bindtap="closeDetail">
+    <view class="detail-panel" catchtap="onDetailOverlayTap">
+      <!-- Header -->
+      <view class="detail-header">
+        <text class="detail-header__title">{{editing ? '编辑记录' : '记录详情'}}</text>
+        <view class="detail-header__close" bindtap="closeDetail">
+          <t-icon name="close" size="36rpx" color="#64748b" />
+        </view>
+      </view>
+
+      <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll" style="height: {{detailScrollHeight}}px;" wx:if="{{!editing}}">
+        <view class="detail-scroll-inner">
+        <!-- View Mode -->
+        <view class="detail-section" wx:if="{{detailRecord}}">
+          <template is="recordStatus" data="{{detailRecord: detailRecord}}" />
+
+          <!-- 号码信息 -->
+          <view class="detail-subtitle">号码信息</view>
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">本网号码</text>
+              <text class="detail-info-value">{{detailRecord.local_number || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">异网号码</text>
+              <text class="detail-info-value">{{detailRecord.remote_number || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">异网归属</text>
+              <text class="detail-info-value">{{detailRecord.remote_attribution || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- 客户信息 -->
+          <view class="detail-subtitle">客户信息</view>
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">办理主体</text>
+              <text class="detail-info-value">{{detailRecord.handling_entity || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">客户姓名</text>
+              <text class="detail-info-value">{{detailRecord.customer_name || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">身份证号</text>
+              <text class="detail-info-value">{{detailRecord.id_number || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">住址</text>
+              <text class="detail-info-value">{{detailRecord.address || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">性别</text>
+              <text class="detail-info-value">{{detailRecord.gender || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">民族</text>
+              <text class="detail-info-value">{{detailRecord.ethnicity || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">客户意向</text>
+              <text class="detail-info-value">{{detailRecord.customer_intention || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- 补充信息 -->
+          <view class="detail-subtitle">补充信息</view>
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">补充信息</text>
+              <text class="detail-info-value">{{detailRecord.supplementary_info || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- 提交信息 -->
+          <view class="detail-subtitle">提交信息</view>
+          <view class="detail-info-group">
+            <view class="detail-info-item">
+              <text class="detail-info-label">提交人</text>
+              <text class="detail-info-value">{{detailRecord.submitter_name || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">提交人手机号</text>
+              <text class="detail-info-value">{{detailRecord.submitter_phone || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">创建时间</text>
+              <text class="detail-info-value">{{detailRecord._createTimeDisplay || '-'}}</text>
+            </view>
+            <view class="detail-info-item">
+              <text class="detail-info-label">更新时间</text>
+              <text class="detail-info-value">{{detailRecord._updateTimeDisplay || '-'}}</text>
+            </view>
+          </view>
+
+          <!-- 附件 -->
+          <view class="detail-subtitle">附件</view>
+          <view class="detail-files">
+            <view class="detail-file-item" wx:if="{{detailRecord.video_path}}">
+              <text class="detail-file-label">现场视频</text>
+              <view class="detail-file-preview">
+                <video wx:if="{{detailRecord._videoLocalPath}}" class="detail-file-video" src="{{detailRecord._videoLocalPath}}" controls object-fit="contain" />
+                <view wx:else class="detail-file-loading"><text>加载中...</text></view>
+              </view>
+            </view>
+            <!-- Photos -->
+            <view class="detail-file-item" wx:if="{{detailRecord._imagePaths.length > 0}}">
+              <text class="detail-file-label">现场照片({{detailRecord._imagePaths.length}}张)</text>
+              <view class="detail-photo-grid">
+                <image
+                  wx:for="{{detailRecord._imagePaths}}" wx:key="index" wx:for-index="idx"
+                  class="detail-photo-grid__image"
+                  src="{{detailRecord['_imageLocalPath_' + idx] || item}}"
+                  mode="aspectFill"
+                  bindtap="previewDetailImage"
+                  data-index="{{idx}}"
+                />
+              </view>
+            </view>
+          </view>
+
+          <visit-history
+            variant="panel"
+            task-id="{{detailRecord.task_id || detailRecord.taskId || detailRecord.wifi_task_id}}"
+            point-id="{{detailRecord.wifi_data_id || detailRecord.wifiDataId}}"
+          />
+
+          <!-- Actions -->
+          <view class="detail-actions">
+            <button class="detail-btn detail-btn--edit" bindtap="enterEditMode">{{detailRecord._returned ? '编辑并重新提交' : '编辑'}}</button>
+            <button class="detail-btn detail-btn--delete" bindtap="handleDelete" loading="{{deleting}}" disabled="{{deleting}}">删除</button>
+          </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- Edit Mode -->
+      <scroll-view wx:if="{{returnedEditor}}" scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll" style="height: {{detailScrollHeight}}px;">
+        <view class="detail-scroll-inner">
+          <template is="recordStatus" data="{{detailRecord: detailRecord}}" />
+        </view>
+        <include src="./reportForm.wxml" />
+      </scroll-view>
+
+      <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="detail-scroll" style="height: {{detailScrollHeight}}px;" wx:if="{{editing && !returnedEditor}}">
+        <view class="detail-scroll-inner">
+        <view class="edit-form">
+          <!-- 号码信息 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>号码信息</text></view>
+            <view class="qjgl-field-group">
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>本网号码</text></view>
+                <input class="qjgl-input" type="number" maxlength="11" placeholder="本网号码"
+                  value="{{editFormData.local_number}}" bindinput="onEditInputChange" data-key="local_number" />
+              </view>
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>异网号码</text></view>
+                <input class="qjgl-input" type="number" maxlength="11" placeholder="异网号码"
+                  value="{{editFormData.remote_number}}" bindinput="onEditInputChange" data-key="remote_number" />
+              </view>
+              <view class="qjgl-field qjgl-field--stack">
+                <view class="qjgl-field__label"><text>异网归属</text></view>
+                <radio-group class="carrier-group" bindchange="onEditCarrierChange">
+                  <label class="carrier-item {{editFormData.remote_attribution === item ? 'carrier-item--active' : ''}}"
+                    wx:for="{{carrierOptions}}" wx:key="item">
+                    <radio value="{{item}}" checked="{{editFormData.remote_attribution === item}}" color="#198aff" />
+                    <image class="carrier-item__icon" src="{{carrierIcons[item]}}" mode="aspectFit" />
+                    <text>{{item}}</text>
+                  </label>
+                </radio-group>
+              </view>
+            </view>
+          </view>
+
+          <!-- 客户信息 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>客户信息</text></view>
+            <view class="qjgl-field-group">
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>办理主体</text></view>
+                <input class="qjgl-input" placeholder="办理主体"
+                  value="{{editFormData.handling_entity}}" bindinput="onEditInputChange" data-key="handling_entity" />
+              </view>
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>客户姓名</text></view>
+                <input class="qjgl-input" placeholder="客户姓名"
+                  value="{{editFormData.customer_name}}" bindinput="onEditInputChange" data-key="customer_name" />
+              </view>
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>身份证号</text></view>
+                <input class="qjgl-input" type="idcard" maxlength="18" placeholder="身份证号"
+                  value="{{editFormData.id_number}}" bindinput="onEditInputChange" data-key="id_number" />
+              </view>
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>住址</text></view>
+                <input class="qjgl-input" placeholder="住址"
+                  value="{{editFormData.address}}" bindinput="onEditInputChange" data-key="address" />
+              </view>
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>性别</text></view>
+                <picker
+                  class="qjgl-picker"
+                  mode="selector"
+                  range="{{genderOptions}}"
+                  value="{{editGenderPickerIndex}}"
+                  bindchange="onEditGenderPickerChange"
+                  bindtap="onEditGenderPickerTap"
+                >
+                  <view class="qjgl-picker__value {{editFormData.gender ? '' : 'is-placeholder'}}">
+                    <text>{{editFormData.gender || '请选择性别'}}</text>
+                    <t-icon name="chevron-down" size="30rpx" color="#a76f78" />
+                  </view>
+                </picker>
+              </view>
+              <view class="qjgl-field">
+                <view class="qjgl-field__label"><text>民族</text></view>
+                <input class="qjgl-input" placeholder="民族"
+                  value="{{editFormData.ethnicity}}" bindinput="onEditInputChange" data-key="ethnicity" />
+              </view>
+              <view class="qjgl-field qjgl-field--intention">
+                <view class="qjgl-field__label"><text>客户意向</text></view>
+                <checkbox-group class="intention-group" bindchange="onEditIntentionChange">
+                  <label class="intention-item {{editFormData.customer_intention === '高' ? 'intention-item--active intention-item--high' : ''}}">
+                    <checkbox value="高" checked="{{editFormData.customer_intention === '高'}}" color="#198aff" />
+                    <text>高</text>
+                  </label>
+                  <label class="intention-item {{editFormData.customer_intention === '中' ? 'intention-item--active intention-item--mid' : ''}}">
+                    <checkbox value="中" checked="{{editFormData.customer_intention === '中'}}" color="#198aff" />
+                    <text>中</text>
+                  </label>
+                  <label class="intention-item {{editFormData.customer_intention === '低' ? 'intention-item--active intention-item--low' : ''}}">
+                    <checkbox value="低" checked="{{editFormData.customer_intention === '低'}}" color="#198aff" />
+                    <text>低</text>
+                  </label>
+                </checkbox-group>
+              </view>
+            </view>
+          </view>
+
+          <!-- 替换附件 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>替换附件（可选）</text></view>
+            <view class="qjgl-field-group">
+              <!-- Edit ID Card -->
+              <view class="photo-checkin-field">
+                <view class="photo-checkin-head">
+                  <view class="photo-checkin-label"><text>客户身份证</text></view>
+                </view>
+                <view class="photo-checkin-value id-card-upload-area">
+                  <view wx:if="{{!editIdCardImageTempPath}}" class="id-card-placeholder" bindtap="chooseEditIdCardImage">
+                    <image class="id-card-placeholder__img" src="/pages/app/sc/QJGL/img/sfz.png" mode="aspectFit" />
+                    <view class="id-card-placeholder__overlay">
+                      <t-icon name="add" size="48rpx" color="#198aff" />
+                      <text class="id-card-placeholder__text">点击替换身份证</text>
+                    </view>
+                  </view>
+                  <view wx:else class="id-card-preview" bindtap="previewEditIdCardImage">
+                    <image class="id-card-preview__img" src="{{editIdCardImageTempPath}}" mode="aspectFit" />
+                    <view class="photo-checkin-preview__delete" catchtap="removeEditIdCardImage">
+                      <t-icon name="close" size="24rpx" color="#ffffff" />
+                    </view>
+                  </view>
+                </view>
+              </view>
+
+              <!-- Edit Photos -->
+              <view class="photo-checkin-field">
+                <view class="photo-checkin-head">
+                  <view class="photo-checkin-label">
+                    <text>现场视频</text>
+                  </view>
+                  <text class="photo-checkin-placeholder">{{editVideoTempPath ? '已选择' : '未选择'}}</text>
+                </view>
+                <view class="photo-checkin-value {{editVideoTempPath ? 'photo-checkin-value--has-video' : ''}}">
+                  <button wx:if="{{!editVideoTempPath}}" class="photo-checkin-add" bindtap="chooseEditVideo">
+                    <t-icon name="video" size="44rpx" color="#94a3b8" />
+                  </button>
+                  <view wx:if="{{!editVideoTempPath}}" class="photo-checkin-tip">
+                    <text class="photo-checkin-tip__desc">选择新视频以替换原视频</text>
+                  </view>
+                  <view
+                    wx:if="{{editVideoTempPath}}"
+                    class="photo-checkin-preview photo-checkin-preview--video-full"
+                    bindtap="previewEditVideo"
+                  >
+                    <image
+                      wx:if="{{editVideoThumbPath}}"
+                      class="photo-checkin-preview__image photo-checkin-preview__image--video-cover"
+                      src="{{editVideoThumbPath}}"
+                      mode="aspectFill"
+                    />
+                    <view wx:else class="photo-checkin-video-thumb">
+                      <view class="photo-checkin-video-thumb__cover">
+                        <view class="photo-checkin-video-thumb__play">
+                          <t-icon name="play-circle" size="58rpx" color="#ffffff" />
+                        </view>
+                      </view>
+                      <view class="photo-checkin-video-thumb__meta">
+                        <text class="photo-checkin-video-thumb__title">现场视频</text>
+                        <text class="photo-checkin-video-thumb__desc">{{editVideoName || '点击预览视频'}}</text>
+                      </view>
+                    </view>
+                    <view class="photo-checkin-preview__play-badge">
+                      <t-icon name="play-circle" size="54rpx" color="#ffffff" />
+                    </view>
+                    <view class="photo-checkin-preview__delete" catchtap="removeEditVideo">
+                      <t-icon name="close" size="24rpx" color="#ffffff" />
+                    </view>
+                  </view>
+                </view>
+              </view>
+
+              <view class="photo-checkin-field">
+                <view class="photo-checkin-head">
+                  <view class="photo-checkin-label">
+                    <text>现场照片</text>
+                  </view>
+                  <text class="photo-checkin-placeholder">{{editImageTempPaths.length > 0 ? '已选' + editImageTempPaths.length + '张' : '未选择'}}</text>
+                </view>
+                <view class="photo-checkin-value photo-checkin-value--stacked">
+                  <button class="photo-checkin-add" bindtap="chooseEditImages" wx:if="{{editImageTempPaths.length < 9}}">
+                    <t-icon name="add" size="44rpx" color="#94a3b8" />
+                  </button>
+                  <view wx:if="{{editImageTempPaths.length === 0}}" class="photo-checkin-tip">
+                    <text class="photo-checkin-tip__desc">选择新照片以替换（将会替换全部照片）</text>
+                  </view>
+                  <view
+                    wx:for="{{editImageTempPaths}}" wx:key="index"
+                    class="photo-checkin-preview"
+                    bindtap="previewEditImage"
+                    data-index="{{index}}"
+                  >
+                    <image class="photo-checkin-preview__image" src="{{item}}" mode="aspectFill" />
+                    <view class="photo-checkin-preview__delete" catchtap="removeEditImage" data-index="{{index}}">
+                      <t-icon name="close" size="24rpx" color="#ffffff" />
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 补充信息 -->
+          <view class="form-section form-section--compact">
+            <view class="section-title"><text>补充信息</text></view>
+            <view class="qjgl-field-group">
+              <view class="textarea-block">
+                <textarea class="qjgl-textarea" placeholder="如有补充信息，请输入"
+                  value="{{editFormData.supplementary_info}}"
+                  bindinput="onEditInputChange" data-key="supplementary_info" maxlength="500" />
+              </view>
+            </view>
+          </view>
+
+          <!-- Edit Actions -->
+          <view class="detail-actions">
+            <button class="detail-btn detail-btn--cancel" bindtap="cancelEdit">取消</button>
+            <button class="detail-btn detail-btn--save" bindtap="handleSaveEdit"
+              loading="{{saving || editUploading}}" disabled="{{saving || editUploading}}">
+              {{editUploading ? uploadStatus : saving ? '正在保存…' : detailRecord._returned ? '重新提交' : '保存修改'}}
+            </button>
+          </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- ═══ File Viewer Component ═══ -->
+      <file-viewer
+        visible="{{fileViewerVisible}}"
+        fileUrl="{{fileViewerUrl}}"
+        fileName="{{fileViewerName}}"
+        bind:close="closeFileViewer"
+      />
+    </view>
+  </view>
+</view>

@@ -1,0 +1,4 @@
+<view class="webview-page">
+  <custom-header title="{{title}}" showBack useHeroicons="{{true}}" showAvatar="{{false}}" bind:back="handleBack" />
+  <web-view src="{{url}}" binderror="handleWebviewError" />
+</view>

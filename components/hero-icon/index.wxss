@@ -1,0 +1,11 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.hero-icon__image {
+  display: block;
+  flex: none;
+}

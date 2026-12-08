@@ -1,0 +1,37 @@
+# 本地环境与密钥
+.env
+.env.*
+*.pem
+*.key
+
+# 依赖与小程序 npm 构建产物
+node_modules/
+miniprogram_npm/
+
+# 微信开发者工具私有配置（含本机路径、启动条件）
+project.private.config.json
+
+# 编辑器 / 工具目录
+.idea/
+.vscode/
+.trae/
+.roo/
+.figma/
+.shared/
+
+# 构建与输出
+output/
+outputs/
+
+# 个人向素材（不随开源仓库发布）
+docs/douyin/
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/

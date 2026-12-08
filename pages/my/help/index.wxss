@@ -1,0 +1,499 @@
+/* 引入 My 页面的变量和基础样式 */
+page {
+  background: #eff6ff;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Segoe UI, Arial, Roboto, 'PingFang SC', 'miui', 'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: rgba(15, 23, 42, 0.62);
+  --muted-2: rgba(15, 23, 42, 0.45);
+  --border: rgba(15, 23, 42, 0.08);
+  --shadow: 0 18rpx 40rpx rgba(15, 23, 42, 0.08);
+  --shadow-soft: 0 12rpx 26rpx rgba(15, 23, 42, 0.06);
+  --primary: #2563eb;
+  --primary-2: #60a5fa;
+  --danger: #ef4444;
+}
+
+.page {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* 背景装饰 */
+.bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 9999rpx;
+  filter: blur(100rpx);
+  opacity: 0.6;
+}
+
+.bg-blob-1 {
+  width: 520rpx;
+  height: 520rpx;
+  background: rgba(37, 99, 235, 0.45);
+  top: -160rpx;
+  right: -140rpx;
+}
+
+.bg-blob-2 {
+  width: 560rpx;
+  height: 560rpx;
+  background: rgba(96, 165, 250, 0.35);
+  top: 80rpx;
+  left: -200rpx;
+}
+
+.bg-blob-3 {
+  width: 420rpx;
+  height: 420rpx;
+  background: rgba(14, 165, 233, 0.22);
+  top: 320rpx;
+  right: -260rpx;
+}
+
+.page-inner {
+  position: relative;
+  z-index: 1;
+  padding: 28rpx 28rpx;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+}
+
+.nav-action {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 16rpx;
+}
+
+.nav-icon {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.8;
+}
+
+.search-box-wrapper {
+  margin-bottom: 24rpx;
+}
+
+.search-box {
+  height: 88rpx;
+  background-color: var(--surface);
+  border: 2rpx solid var(--border);
+  border-radius: 24rpx;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  box-shadow: var(--shadow-soft);
+  transition: all 0.3s ease;
+}
+
+.search-box.focused {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4rpx rgba(37, 99, 235, 0.1);
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.5;
+}
+
+.search-input {
+  height: 100%;
+  flex: 1;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  font-size: 30rpx;
+  color: var(--text);
+}
+
+.search-clear {
+  font-size: 28rpx;
+  color: var(--primary);
+  padding-left: 16rpx;
+  font-weight: 500;
+}
+
+.section {
+  background: var(--surface);
+  border-radius: 30rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.05);
+  box-shadow: 0 14rpx 30rpx rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  margin-bottom: 28rpx;
+}
+
+.category-item {
+  height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32rpx;
+  border-bottom: 2rpx solid var(--border);
+}
+
+.category-item:last-child {
+  border-bottom: none;
+}
+
+.cat-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.cat-icon {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.8;
+}
+
+.cat-name {
+  font-size: 30rpx;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.cat-arrow {
+  font-size: 24rpx;
+  color: var(--muted-2);
+  transition: transform 0.3s;
+}
+
+.cat-arrow.active {
+  transform: rotate(90deg);
+  color: var(--primary);
+}
+
+.faq-item {
+  border-bottom: 2rpx solid var(--border);
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.question-row {
+  padding: 32rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.question-text {
+  flex: 1;
+  font-size: 30rpx;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.q-arrow {
+  font-size: 24rpx;
+  color: var(--muted-2);
+  transition: transform 0.3s;
+}
+
+.q-arrow.expanded {
+  transform: rotate(90deg);
+  color: var(--primary);
+}
+
+.answer-wrapper {
+  background: #f8fafc;
+}
+
+.answer-text {
+  padding: 24rpx 32rpx 32rpx;
+  font-size: 28rpx;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.no-result {
+  padding: 60rpx;
+  text-align: center;
+  color: var(--muted);
+  font-size: 28rpx;
+}
+
+.footer-link {
+  margin-top: 40rpx;
+  text-align: center;
+  color: var(--primary);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.intro-card {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(96, 165, 250, 0.86));
+  border-radius: 28rpx;
+  padding: 28rpx;
+  box-shadow: 0 18rpx 40rpx rgba(37, 99, 235, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 22rpx;
+}
+
+.intro-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.intro-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1rpx;
+}
+
+.intro-desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.intro-right {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tabs-wrap {
+  margin-bottom: 20rpx;
+}
+
+.tabs-scroll {
+  width: 100%;
+}
+
+.tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 6rpx 2rpx;
+}
+
+.tab-pill {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2rpx solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10rpx 22rpx rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+.tab-pill.active {
+  background: rgba(37, 99, 235, 0.95);
+  border-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.22);
+}
+
+.tab-text {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: rgba(15, 23, 42, 0.82);
+}
+
+.tab-pill.active .tab-text {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.flow-card {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(59, 130, 246, 0.88));
+  border-radius: 28rpx;
+  padding: 24rpx;
+  box-shadow: 0 18rpx 44rpx rgba(37, 99, 235, 0.16);
+  margin-bottom: 18rpx;
+  overflow: hidden;
+}
+
+.flow-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.flow-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.flow-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.96);
+  letter-spacing: 1rpx;
+}
+
+.flow-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.steps-scroll {
+  margin-top: 18rpx;
+  width: 100%;
+}
+
+.steps-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.step {
+  width: 520rpx;
+  padding: 18rpx 18rpx 20rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.step-badge {
+  align-self: flex-start;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 24rpx;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.step-desc {
+  font-size: 26rpx;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.step-sep {
+  width: 18rpx;
+  flex-shrink: 0;
+}
+
+.placeholder-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 28rpx;
+  padding: 24rpx;
+  border: 2rpx dashed rgba(37, 99, 235, 0.28);
+  box-shadow: 0 14rpx 30rpx rgba(15, 23, 42, 0.06);
+  margin-top: 12rpx;
+}
+
+.placeholder-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.placeholder-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 22rpx;
+  background: rgba(37, 99, 235, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.placeholder-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.placeholder-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: rgba(15, 23, 42, 0.9);
+}
+
+.placeholder-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(15, 23, 42, 0.6);
+}
+
+.placeholder-list {
+  margin-top: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.placeholder-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+
+.placeholder-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.7);
+  margin-top: 10rpx;
+  flex-shrink: 0;
+}
+
+.placeholder-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: rgba(15, 23, 42, 0.72);
+}
+
+.footer-link {
+  margin-top: 34rpx;
+  text-align: center;
+  color: rgba(37, 99, 235, 0.95);
+  font-size: 28rpx;
+  font-weight: 700;
+}

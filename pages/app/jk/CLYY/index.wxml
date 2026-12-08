@@ -1,0 +1,53 @@
+<custom-header title="存量运营" showAvatar="{{false}}" bind:back="handleBack" />
+
+<view class="cl-page theme-{{theme}}">
+  <view class="cl-search">
+    <t-icon name="search" size="34rpx" color="#8a95a8" />
+    <input
+      class="cl-search__input"
+      value="{{keyword}}"
+      placeholder="搜索存量业务卡单"
+      placeholder-class="cl-search__placeholder"
+      bindinput="onSearchInput"
+      confirm-type="search"
+    />
+    <view class="cl-search__clear {{keyword ? '' : 'cl-search__clear--hidden'}}" bindtap="onSearchClear">
+      <t-icon name="close-circle-filled" size="30rpx" color="#9aa4b5" />
+    </view>
+  </view>
+
+  <view class="cl-section-title">
+    <view class="cl-section-title__bar"></view>
+    <text>业务卡单</text>
+  </view>
+
+  <view class="cl-card-list" wx:if="{{filteredCards.length > 0}}">
+    <view
+      wx:for="{{filteredCards}}"
+      wx:key="id"
+      class="cl-card {{item.enabled ? '' : 'cl-card--disabled'}}"
+      data-id="{{item.id}}"
+      bindtap="onCardTap"
+    >
+      <view class="cl-card__icon cl-card__icon--{{item.color}}">
+        <image src="{{item.icon}}" mode="aspectFit" class="cl-card__icon-img" />
+      </view>
+      <view class="cl-card__body">
+        <view class="cl-card__title-row">
+          <text class="cl-card__title">{{item.title}}</text>
+          <text class="cl-card__tag cl-card__tag--{{item.color}}">{{item.tag}}</text>
+        </view>
+        <text class="cl-card__desc">{{item.desc}}</text>
+      </view>
+      <view class="cl-card__arrow">
+        <t-icon name="chevron-right" size="36rpx" color="#8c96a8" />
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="cl-empty">
+    <t-icon name="search" size="70rpx" color="#b6c0ce" />
+    <text class="cl-empty__title">未找到业务卡单</text>
+    <text class="cl-empty__desc">请更换关键字后重试</text>
+  </view>
+</view>

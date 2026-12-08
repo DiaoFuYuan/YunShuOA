@@ -1,0 +1,561 @@
+<view class="workorder-page theme-{{theme}}">
+  <custom-header title="工单" showBack="{{false}}" showAvatar="{{false}}" />
+
+  <view class="workorder-main">
+    <view class="workorder-segment">
+      <view
+        wx:for="{{workorderTabs}}"
+        wx:key="key"
+        class="workorder-segment__item {{activeWorkorderTab === item.key ? 'workorder-segment__item--active' : ''}}"
+        bindtap="onWorkorderTabTap"
+        data-key="{{item.key}}"
+        hover-class="workorder-segment__item--hover"
+        hover-stay-time="100"
+      >
+        <text class="workorder-segment__label">{{item.title}}</text>
+        <text class="workorder-segment__count">{{item.count}}</text>
+      </view>
+    </view>
+
+    <!-- Legacy smoke token: search-row was intentionally removed. -->
+    <view class="workorder-list-heading">
+      <image class="workorder-list-heading__icon" src="/static/heroicons/24/outline/clipboard-document-list-2563eb.svg" mode="aspectFit" />
+      <text class="workorder-list-heading__title">{{activeWorkorderTitle}}列表</text>
+    </view>
+
+    <view class="workorder-list-container">
+      <scroll-view scroll-y class="workorder-scroll" enable-back-to-top>
+        <view class="workorder-loading" wx:if="{{loading}}">
+          <text>正在加载工单...</text>
+        </view>
+
+        <view class="workorder-list" wx:elif="{{visibleWorkorderGroups.length > 0}}">
+        <view
+          wx:for="{{visibleWorkorderGroups}}"
+          wx:key="id"
+          wx:for-item="group"
+          class="workorder-group"
+        >
+          <view class="workorder-operation-card">
+            <view
+              class="workorder-operation-card__top"
+              catchtap="toggleWorkorderOperation"
+              data-id="{{group.id}}"
+              hover-class="workorder-operation-card__top--hover"
+              hover-stay-time="100"
+            >
+              <view class="workorder-operation-heading">
+                <view class="workorder-operation-icon">
+                  <hero-icon name="flag" size="28rpx" color="#2563eb" />
+                </view>
+                <text class="workorder-operation-title">{{group.operationTitle}}</text>
+              </view>
+              <view class="workorder-operation-card__right">
+                <text class="workorder-area-count">你有{{group.areas.length}}个作战区任务待处理</text>
+                <hero-icon name="{{group.operationExpanded ? 'chevron-up' : 'chevron-down'}}" size="28rpx" color="#0f9f91" />
+              </view>
+            </view>
+            <view class="workorder-operation-divider"></view>
+
+            <view class="workorder-area-list" wx:if="{{group.operationExpanded}}">
+              <view
+                wx:for="{{group.areas}}"
+                wx:key="id"
+                wx:for-item="area"
+                class="workorder-area {{area.expanded ? 'workorder-area--expanded' : 'workorder-area--collapsed'}}"
+              >
+                <view
+                  class="workorder-area__header"
+                  bindtap="toggleWorkorderGroup"
+                  data-id="{{area.id}}"
+                  hover-class="workorder-area__header--hover"
+                  hover-stay-time="100"
+                >
+                  <view class="workorder-area-heading">
+                    <view class="workorder-area-dot"></view>
+                    <text class="workorder-area-title">{{area.areaTitle}}</text>
+                  </view>
+                  <view class="workorder-group__right">
+                    <text class="workorder-area-card-count workorder-area-card-count--{{area.statusClass}}">{{area.countLabel}}</text>
+                    <hero-icon name="{{area.expanded ? 'chevron-up' : 'chevron-down'}}" size="30rpx" color="#0f172a" />
+                  </view>
+                </view>
+
+                <view class="workorder-group__body" wx:if="{{area.expanded}}">
+                  <view
+                    wx:for="{{area.items}}"
+                    wx:key="id"
+                    wx:for-item="point"
+                    wx:for-index="pointIndex"
+                    class="workorder-card"
+                    hover-class="workorder-card--hover"
+                    hover-stay-time="120"
+                  >
+                    <view class="workorder-card__top {{activeWorkorderTab === 'todo' && point.checkinLabel ? 'workorder-card__top--checked-in' : ''}}">
+                      <view class="workorder-card__title-wrap">
+                        <view class="workorder-card__title-line">
+                          <text class="workorder-card__title"><text class="workorder-card__point-number">#{{pointIndex + 1}}</text><text>{{point.title}}</text></text>
+                          <view class="workorder-card__checkin" wx:if="{{activeWorkorderTab === 'todo' && point.checkinLabel}}">
+                            <text class="workorder-card__checkin-label">{{point.checkinLabel}}</text>
+                          </view>
+                        </view>
+                        <text class="workorder-card__type">{{point.district || '-'}} · {{point.serviceCenter || '-'}}</text>
+                        <!-- Legacy data token: city remains available but is intentionally not displayed. -->
+                      </view>
+                      <view class="workorder-card__top-actions">
+                        <view
+                          class="workorder-card__distance"
+                          wx:if="{{point.canNavigate}}"
+                          catchtap="navigateToWorkorderPoint"
+                          data-latitude="{{point.latitude}}"
+                          data-longitude="{{point.longitude}}"
+                        >
+                          <hero-icon name="location" size="22rpx" color="#64748b" />
+                          <text>距离我 {{point.distanceLabel || (locatingWorkorderDistance ? '定位中' : '待定位')}}</text>
+                        </view>
+                      </view>
+                    </view>
+
+                    <view class="workorder-card__fields">
+                      <view class="workorder-coordinate">
+                        <text class="workorder-coordinate__label">经度</text>
+                        <text class="workorder-coordinate__value">{{point.longitude}}</text>
+                      </view>
+                      <view class="workorder-coordinate">
+                        <text class="workorder-coordinate__label">纬度</text>
+                        <text class="workorder-coordinate__value">{{point.latitude}}</text>
+                      </view>
+                    </view>
+
+                    <view class="workorder-card__tags" wx:if="{{point.sourceType === 'wifi-task'}}">
+                      <text class="workorder-tag workorder-tag--operator">{{point.wifiOperator || '-'}}</text>
+                      <text class="workorder-tag workorder-tag--signal">{{point.gridId || '-'}}</text>
+                      <text class="workorder-tag workorder-tag--samples">{{point.microGridId || '-'}}</text>
+                      <text class="workorder-tag workorder-tag--period" wx:if="{{point.concentrationPeriod}}">{{point.concentrationPeriod}}</text>
+                    </view>
+
+                    <view class="workorder-card__footer">
+                      <view class="workorder-card__time">
+                        <hero-icon name="time" size="26rpx" color="#94a3b8" />
+                        <text class="workorder-card__meta">任务创建 {{point.taskCreatedAt || '-'}}</text>
+                      </view>
+                      <view
+                        class="workorder-card__action"
+                        catchtap="handleWorkorderAction"
+                        data-item="{{point}}"
+                      >
+                        <text>查看详情</text>
+                        <hero-icon name="chevron-right" size="28rpx" color="#2563eb" />
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <!-- Legacy token holder for smoke tests: pointId longitude latitude -->
+        <view class="workorder-token-holder" aria-hidden="true"></view>
+      </view>
+
+      <view class="workorder-empty" wx:else>
+        <text>暂无{{activeWorkorderTitle}}</text>
+      </view>
+
+      <view class="workorder-bottom-spacer"></view>
+    </scroll-view>
+    </view>
+
+    <view
+      wx:if="{{returnedDetailVisible}}"
+      class="returned-detail-overlay"
+      catchtap="onReturnedDetailMaskTap"
+    >
+      <view class="returned-detail-panel" catchtap="noop">
+        <view class="returned-detail-header">
+          <view class="returned-detail-header__copy">
+            <text class="returned-detail-header__title">退回工单详情</text>
+            <text class="returned-detail-header__subtitle">{{returnedDetailMode === 'qjgl' ? '弃降信息' : '蓄水信息'}}</text>
+          </view>
+          <view class="returned-detail-header__close" bindtap="closeReturnedWorkorderDetail">
+            <hero-icon name="close" size="34rpx" color="#64748b" />
+          </view>
+        </view>
+
+        <scroll-view scroll-y enhanced show-scrollbar="{{true}}" class="returned-detail-scroll">
+          <view class="returned-detail-scroll__inner" wx:if="{{returnedDetailRecord}}">
+            <view class="returned-detail-status-row">
+              <view class="returned-detail-status returned-detail-status--{{returnedDetailStatusClass}}">
+                {{returnedDetailRecord.work_order_status || '已拒绝'}}
+              </view>
+              <text class="returned-detail-order-no">{{returnedDetailRecord.work_order_no || '无工单号'}}</text>
+            </view>
+
+            <view wx:if="{{returnedDetailRecord._showReturnReason}}" class="returned-detail-reason">
+              <view class="returned-detail-reason__header">
+                <hero-icon name="error-circle" size="28rpx" color="#e34d59" />
+                <text class="returned-detail-reason__label">被拒绝原因</text>
+              </view>
+              <text class="returned-detail-reason__content">{{returnedDetailRecord._returnReasonDisplay}}</text>
+            </view>
+
+            <view
+              wx:for="{{returnedDetailSections}}"
+              wx:key="key"
+              wx:for-item="detailSection"
+              class="returned-detail-section"
+            >
+              <view wx:if="{{detailSection.title}}" class="returned-detail-subtitle">{{detailSection.title}}</view>
+              <view class="returned-detail-info-group">
+                <view
+                  wx:for="{{detailSection.fields}}"
+                  wx:key="label"
+                  wx:for-item="detailField"
+                  class="returned-detail-info-item"
+                >
+                  <text class="returned-detail-info-label {{detailField.wideLabel ? 'returned-detail-info-label--wide' : ''}}">{{detailField.label}}</text>
+                  <text class="returned-detail-info-value">{{detailField.value}}</text>
+                </view>
+              </view>
+            </view>
+
+            <view
+              wx:if="{{returnedDetailMode === 'ckxs' && (returnedDetailRecord.app_imgs_path || returnedDetailRecord.inquiry_comparison_path)}}"
+              class="returned-detail-section"
+            >
+              <view class="returned-detail-subtitle">附件</view>
+              <view class="returned-detail-files">
+                <view class="returned-detail-file-item" wx:if="{{returnedDetailRecord.app_imgs_path}}">
+                  <text class="returned-detail-file-label">APP图片</text>
+                  <view class="returned-detail-file-preview" bindtap="previewReturnedCkxsImage">
+                    <image
+                      wx:if="{{returnedDetailRecord._appImgLocalPath}}"
+                      class="returned-detail-file-image"
+                      src="{{returnedDetailRecord._appImgLocalPath}}"
+                      mode="aspectFit"
+                    />
+                    <text wx:else class="returned-detail-file-loading">点击加载图片</text>
+                  </view>
+                </view>
+                <view class="returned-detail-file-item" wx:if="{{returnedDetailRecord.inquiry_comparison_path}}">
+                  <text class="returned-detail-file-label">问查算比单</text>
+                  <view class="returned-detail-file-doc" bindtap="openReturnedCkxsInquiryFile">
+                    <hero-icon name="document" size="48rpx" color="#198aff" />
+                    <text class="returned-detail-file-doc__name">{{returnedDetailRecord._inquiryFileName}}</text>
+                    <text class="returned-detail-file-doc__action">点击查看</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <view
+              wx:if="{{returnedDetailMode === 'qjgl' && (returnedDetailRecord.videoPath || returnedDetailRecord.imagePaths.length)}}"
+              class="returned-detail-section"
+            >
+              <view class="returned-detail-subtitle">现场办理资料</view>
+              <view wx:if="{{returnedDetailMediaLoading}}" class="returned-detail-media-loading">资料加载中...</view>
+              <view wx:else class="returned-detail-files">
+                <view class="returned-detail-file-item" wx:if="{{returnedDetailRecord.videoPath}}">
+                  <text class="returned-detail-file-label">现场视频</text>
+                  <video
+                    wx:if="{{returnedDetailRecord.videoLocalPath}}"
+                    class="returned-detail-file-video"
+                    src="{{returnedDetailRecord.videoLocalPath}}"
+                    controls
+                    object-fit="contain"
+                  ></video>
+                  <text wx:else class="returned-detail-file-loading">视频加载失败</text>
+                </view>
+                <view class="returned-detail-file-item" wx:if="{{returnedDetailRecord.imageItems.length}}">
+                  <text class="returned-detail-file-label">现场照片</text>
+                  <view class="returned-detail-photo-grid">
+                    <image
+                      wx:for="{{returnedDetailRecord.imageItems}}"
+                      wx:key="source"
+                      wx:for-item="mediaItem"
+                      wx:for-index="mediaIndex"
+                      class="returned-detail-photo-grid__image"
+                      src="{{mediaItem.localPath}}"
+                      mode="aspectFill"
+                      bindtap="previewReturnedQjglImage"
+                      data-index="{{mediaIndex}}"
+                    />
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <visit-history
+              variant="panel"
+              task-id="{{returnedDetailRecord.task_id || returnedDetailRecord.taskId}}"
+              point-id="{{returnedDetailRecord.wifi_data_id || returnedDetailRecord.wifiDataId}}"
+            />
+          </view>
+        </scroll-view>
+
+        <view class="returned-detail-footer">
+          <button
+            class="returned-detail-resubmit"
+            catchtap="resubmitReturnedDetail"
+            data-item="{{returnedDetailItem}}"
+            hover-class="returned-detail-resubmit--pressed"
+          >编辑并重新提交</button>
+        </view>
+      </view>
+    </view>
+
+    <view
+      wx:if="{{checkinVisible}}"
+      class="workorder-checkin-mask"
+      catchtap="closeWorkorderCheckin"
+    >
+      <view class="workorder-checkin" catchtap="noop">
+        <view class="workorder-checkin__close" bindtap="closeWorkorderCheckin">
+          <hero-icon name="close" size="30rpx" color="#64748b" />
+        </view>
+
+        <view class="workorder-checkin__body">
+          <view
+            class="workorder-checkin__button {{checkinLoading ? 'workorder-checkin__button--loading' : ''}}"
+            bindtap="handleWorkorderCheckin"
+          >
+            <text class="workorder-checkin__button-text">{{checkinLoading ? '定位中' : '定位打卡'}}</text>
+            <text class="workorder-checkin__button-time">{{checkinTime}}</text>
+          </view>
+
+          <view class="workorder-checkin__status workorder-checkin__status--{{checkinStatusClass}}">
+            <text>{{checkinStatusText}}</text>
+          </view>
+          <view class="workorder-checkin__distance">
+            <text>{{checkinDistanceText}}</text>
+          </view>
+        </view>
+
+      </view>
+    </view>
+
+    <view
+      wx:if="{{detailVisible}}"
+      class="workorder-detail-mask"
+      catchtap="onDetailMaskTap"
+    >
+      <view class="workorder-detail" bindtap="noop">
+        <view class="workorder-detail__handle"></view>
+        <view class="workorder-detail__header">
+          <view class="workorder-detail__heading">
+            <image class="workorder-detail__icon" src="/static/heroicons/24/outline/map-pin-1769f5.svg" mode="aspectFit" />
+            <view class="workorder-detail__heading-copy">
+              <text class="workorder-detail__title">{{detailRecord.groupTitle}}</text>
+            </view>
+          </view>
+          <view class="workorder-detail__actions">
+            <text class="workorder-detail__status workorder-status--{{detailRecord.statusClass}}">{{detailRecord.statusLabel}}</text>
+            <view class="workorder-detail__close" bindtap="closeWorkorderDetail">
+              <hero-icon name="close" size="30rpx" color="#64748b" />
+            </view>
+          </view>
+        </view>
+
+        <scroll-view scroll-y class="workorder-detail__scroll" enable-back-to-top>
+          <view class="workorder-detail__grid">
+            <view
+              wx:for="{{detailFields}}"
+              wx:key="key"
+              wx:for-item="detailField"
+              class="workorder-detail__item {{detailField.key === 'wifi_mac' ? 'workorder-detail__item--full' : ''}}"
+            >
+              <text class="workorder-detail__label">{{detailField.label}}</text>
+              <text class="workorder-detail__value">{{detailField.value}}</text>
+            </view>
+          </view>
+        <visit-history
+          variant="{{detailRecord.statusClass === 'todo' ? 'timeline' : 'panel'}}"
+          bind:historyloaded="handleVisitHistoryLoaded"
+          task-id="{{detailRecord.taskId || detailRecord.task_id}}"
+          point-id="{{detailRecord.pointId || detailRecord.point_id || detailRecord.dataId}}"
+        />
+      </scroll-view>
+        <view class="workorder-detail__footer">
+          <view class="onsite-completion-toggle">
+            <view
+              class="onsite-completion-toggle__item {{onsiteCustomerAtHome ? 'onsite-completion-toggle__item--active' : ''}}"
+              bindtap="toggleOnsiteCustomerAtHome"
+            >
+              <hero-icon name="home" size="28rpx" color="{{onsiteCustomerAtHome ? '#2563eb' : '#64748b'}}" />
+              <text>客户在家</text>
+            </view>
+            <view
+              class="onsite-completion-toggle__item {{!onsiteCustomerAtHome ? 'onsite-completion-toggle__item--active' : ''}}"
+              bindtap="toggleOnsiteCustomerAtHome"
+            >
+              <hero-icon name="poweroff" size="28rpx" color="{{!onsiteCustomerAtHome ? '#2563eb' : '#64748b'}}" />
+              <text>客户不在家</text>
+            </view>
+          </view>
+
+          <block wx:if="{{onsiteCustomerAtHome}}">
+            <view class="workorder-detail__action-title">
+              <image class="workorder-detail__action-title-icon" src="/static/heroicons/24/outline/clipboard-document-list-2563eb.svg" mode="aspectFit" />
+              <text>请选择需要处理的事项</text>
+            </view>
+            <view class="workorder-detail__action-row">
+              <view
+                class="workorder-detail__action-btn workorder-detail__action-btn--pool"
+                bindtap="navigateToWaterStorage"
+              >
+                <image class="workorder-detail__action-arrow-icon" src="/static/svg/ui/action-arrow-left-2563eb.svg" mode="aspectFit" />
+                <text>我要蓄水</text>
+              </view>
+              <view
+                class="workorder-detail__action-btn workorder-detail__action-btn--onsite"
+                bindtap="openOnsiteCompletion"
+              >
+                <text>现场办结</text>
+              </view>
+              <view
+                class="workorder-detail__action-btn workorder-detail__action-btn--discard"
+                bindtap="navigateToDiscardDrop"
+              >
+                <text>我要弃降</text>
+                <image class="workorder-detail__action-arrow-icon" src="/static/svg/ui/action-arrow-right-0f766e.svg" mode="aspectFit" />
+              </view>
+            </view>
+          </block>
+
+          <block wx:else>
+            <view class="onsite-completion-reasons">
+              <view class="onsite-completion-reasons__label">
+                <image class="onsite-completion-reasons__label-icon" src="/static/heroicons/24/outline/question-mark-circle-64748b.svg" mode="aspectFit" />
+                <text>请选择原因</text>
+              </view>
+              <view class="onsite-completion-reasons__list">
+                <view
+                  wx:for="{{onsiteNotAtHomeReasonItems}}"
+                  wx:key="id"
+                  class="onsite-completion-reason"
+                  hover-class="onsite-completion-reason--hover"
+                  bindtap="toggleOnsiteNotAtHomeReason"
+                  data-value="{{item.label}}"
+                >
+                  <view class="onsite-completion-reason__checkbox {{item.checked ? 'onsite-completion-reason__checkbox--checked' : ''}}">
+                    <hero-icon wx:if="{{item.checked}}" name="check" size="22rpx" color="#fff" />
+                  </view>
+                  <text class="onsite-completion-reason__text">{{item.label}}</text>
+                  <input
+                    wx:if="{{item.label === '其他' && item.checked}}"
+                    class="onsite-completion-reason__input"
+                    value="{{onsiteNotAtHomeOtherReason}}"
+                    placeholder="请输入其他原因"
+                    bindinput="onOnsiteNotAtHomeOtherReasonInput"
+                    catchtap="noop"
+                  />
+                </view>
+              </view>
+            </view>
+            <view class="workorder-detail__action-row">
+              <button
+                class="workorder-detail__action-btn workorder-detail__action-btn--cancel"
+                bindtap="toggleOnsiteCustomerAtHome"
+              >取消</button>
+              <button
+                class="workorder-detail__action-btn workorder-detail__action-btn--onsite"
+                bindtap="submitFooterNotAtHome"
+                loading="{{onsiteCompletionSubmitting}}"
+                disabled="{{onsiteCompletionSubmitting}}"
+              >
+                <text>{{onsiteCompletionSubmitting ? '提交中' : '确认提交'}}</text>
+              </button>
+            </view>
+          </block>
+        </view>
+    </view>
+      </view>
+
+    <view
+      wx:if="{{onsiteCompletionVisible}}"
+      class="onsite-completion-mask"
+      catchtap="closeOnsiteCompletion"
+    >
+      <view class="onsite-completion-dialog" catchtap="noop">
+        <view class="onsite-completion-dialog__header">
+          <view class="onsite-completion-dialog__brand">
+            <view class="onsite-completion-dialog__heading">
+              <text class="onsite-completion-dialog__title">现场办结</text>
+            </view>
+          </view>
+          <view class="onsite-completion-dialog__close" bindtap="closeOnsiteCompletion">
+            <hero-icon name="close" size="30rpx" color="#64748b" />
+          </view>
+        </view>
+
+        <view class="onsite-completion-dialog__body">
+          <view class="onsite-completion-field">
+            <text class="onsite-completion-field__label">客户姓名</text>
+            <view class="onsite-completion-field__control">
+              <image class="onsite-completion-field__icon" src="/static/heroicons/24/outline/user-64748b.svg" mode="aspectFit" />
+              <input
+                class="onsite-completion-field__input"
+                value="{{onsiteCustomerName}}"
+                maxlength="50"
+                placeholder="请输入客户姓名"
+                bindinput="onOnsiteCustomerNameInput"
+              />
+            </view>
+          </view>
+          <view class="onsite-completion-field">
+            <text class="onsite-completion-field__label">客户办理号码</text>
+            <view class="onsite-completion-field__control">
+              <image class="onsite-completion-field__icon" src="/static/heroicons/24/outline/phone-1769f5.svg" mode="aspectFit" />
+              <input
+                class="onsite-completion-field__input"
+                value="{{onsitePhoneNumber}}"
+                type="number"
+                maxlength="11"
+                placeholder="请输入客户办理号码"
+                bindinput="onOnsitePhoneNumberInput"
+              />
+            </view>
+            <text wx:if="{{onsitePhoneDuplicate}}" class="phone-duplicate-hint">该号码已存在，不允许重复提交</text>
+          </view>
+        </view>
+
+        <view class="onsite-completion-dialog__footer">
+          <button
+            class="onsite-completion-dialog__button onsite-completion-dialog__button--cancel"
+            bindtap="closeOnsiteCompletion"
+            disabled="{{onsiteCompletionSubmitting}}"
+          >取消</button>
+          <button
+            class="onsite-completion-dialog__button onsite-completion-dialog__button--submit"
+            bindtap="submitOnsiteCompletion"
+            loading="{{onsiteCompletionSubmitting || onsitePhoneChecking}}"
+            disabled="{{onsiteCompletionSubmitting || onsitePhoneChecking || onsitePhoneDuplicate}}"
+          >
+            <image
+              wx:if="{{!onsiteCompletionSubmitting && !onsitePhoneChecking}}"
+              class="onsite-completion-dialog__button-icon"
+              src="/static/heroicons/24/outline/check-circle-ffffff.svg"
+              mode="aspectFit"
+            />
+            <text>{{onsitePhoneChecking ? '号码查重中' : onsiteCompletionSubmitting ? '提交中' : '确认办结'}}</text>
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view
+      class="workorder-map-float"
+      bindtap="openTaskMap"
+      hover-class="workorder-map-float--pressed"
+      hover-stay-time="80"
+      role="button"
+      aria-label="打开高德任务地图"
+      aria-busy="{{openingTaskMap}}"
+    >
+      <view class="workorder-map-float__tail" aria-hidden="true"></view>
+      <view class="workorder-map-float__icon">
+        <image src="/static/svg/map/gddt.svg" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+</view>

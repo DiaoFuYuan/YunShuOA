@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "专线详情",
+  "usingComponents": {
+    "custom-header": "/components/custom-header/index"
+  }
+}

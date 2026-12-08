@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "号卡酬金发展",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index"
+  }
+}
